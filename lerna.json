@@ -2,7 +2,7 @@
   "packages": [
     "packages/*"
   ],
-  "version": "5.58.10",
+  "version": "5.58.11",
   "command": {
     "bootstrap": {
       "npmClientArgs": [
