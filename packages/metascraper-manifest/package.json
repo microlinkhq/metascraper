@@ -31,7 +31,7 @@
     "webapp"
   ],
   "dependencies": {
-    "@keyvhq/memoize": "~2.2.7",
+    "@keyvhq/memoize": "~2.3.0",
     "@kikobeats/got": "~11.8.9",
     "@metascraper/helpers": "workspace:*",
     "async-memoize-one": "~1.2.1",
