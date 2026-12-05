@@ -1,5 +1,7 @@
 'use strict'
 
+const { filenameOf } = require('./url-path')
+
 const PLACEHOLDER_FILENAMES = new Set([
   '1x1.gif',
   '1x1.png',
@@ -42,8 +44,6 @@ const DATA_SCHEME = 'data:'
 const LOWERCASE_BIT = 0x20
 
 const MAX_DATA_URI_HEADER_LENGTH = 256
-
-const URL_SUFFIX_START = /[?#]|$/
 
 const startsWith = (bytes, signature) =>
   bytes.subarray(0, signature.length).equals(signature)
@@ -90,12 +90,8 @@ const isPlaceholderDataUri = value => {
   return dimensions !== undefined && isTinyDimensions(dimensions)
 }
 
-const filenameOf = url => {
-  const end = url.search(URL_SUFFIX_START)
-  return url.slice(url.lastIndexOf('/', end) + 1, end).toLowerCase()
-}
-
-const isPlaceholderFilename = url => PLACEHOLDER_FILENAMES.has(filenameOf(url))
+const isPlaceholderFilename = url =>
+  PLACEHOLDER_FILENAMES.has(filenameOf(url).toLowerCase())
 
 const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url))
 

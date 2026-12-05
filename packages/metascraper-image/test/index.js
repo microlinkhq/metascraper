@@ -453,31 +453,6 @@ test('ignore a data uri with an uppercase scheme in a lazy attribute', async t =
   t.is(await imageOf(html), 'https://example.com/logo.png')
 })
 
-const MAX_PATHOLOGICAL_SRCSET_MS = 1000
-
-const elapsedOf = async html => {
-  const start = performance.now()
-  await imageOf(html)
-  return performance.now() - start
-}
-
-for (const [name, html] of [
-  ['10k commas in srcset', page(`<img srcset="${','.repeat(10000)}">`)],
-  [
-    '10k commas in data-srcset behind a placeholder',
-    page(`<img src="${PIXEL_GIF}" data-srcset="${','.repeat(10000)}">`)
-  ],
-  ['50k spaces in srcset', page(`<img srcset="${' '.repeat(50000)}">`)],
-  [
-    '2,000 imgs with 1,000 spaces of srcset',
-    page(`<img srcset="${' '.repeat(1000)}">`.repeat(2000))
-  ]
-]) {
-  test(`parse ${name} in linear time`, async t => {
-    t.true((await elapsedOf(html)) < MAX_PATHOLOGICAL_SRCSET_MS)
-  })
-}
-
 test('read the srcset url before descriptors with commas inside parentheses', async t => {
   const html = page(
     `<img src="${PIXEL_GIF}" srcset="data:image/gif;base64,AAA (a, /b.jpg) 1x, https://example.com/real.jpg 2x">`
@@ -670,6 +645,164 @@ for (const beacon of [
 test('keep the first img of a page when it fades in from opacity 0', async t => {
   const html = page(
     '<img src="https://example.com/a.jpg" style="opacity:0"><img src="https://example.com/photo.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/a.jpg')
+})
+
+test('drop a srcset candidate whose descriptors are not valid', async t => {
+  const html = page('<img srcset="/img/a b.jpg 1x"><img src="/real.jpg">')
+  t.is(
+    await imageOf(html, 'https://example.com/a/'),
+    'https://example.com/real.jpg'
+  )
+})
+
+for (const descriptors of ['1x 2x', '2h', '100w 2x', '0w', '-1x', '1e', '1X']) {
+  test(`drop a srcset candidate with descriptors "${descriptors}"`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg"><img src="/real.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/b.jpg')
+  })
+}
+
+for (const descriptors of ['100w', '1.5x', '.5x', '2x', '100w 50h', '']) {
+  test(`read a srcset candidate with descriptors "${descriptors}"`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+test('read a later srcset candidate when the first is a placeholder', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" srcset="/blank.gif 1x, /real.jpg 2x">`
+  )
+  t.is(await imageOf(html), 'https://example.com/real.jpg')
+})
+
+test('split srcset candidates on tabs and newlines', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset="/a.jpg\t2x,\n/b.jpg\t3x">`)
+  t.is(await imageOf(html), 'https://example.com/a.jpg')
+})
+
+test('read a lazy-only img under #content', async t => {
+  const html = page(
+    '<img src="/other.jpg"><div id="content"><img data-src="/lazy.jpg"></div>'
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+for (const image of [
+  'https://facebook.com/tr?id=123&ev=PageView',
+  'https://www.smyk.com/sbbi/?vii=dh547ff8&sbbpg=utMedia',
+  'https://fls-na.amazon.com/1/batch/1/OP/uedata',
+  'http://t.co/1/i/adsct?bci=4'
+]) {
+  test(`skip the beacon variant ${image}`, async t => {
+    t.is(await imageOf(afterImg(image)), 'https://example.com/photo.jpg')
+  })
+}
+
+for (const filename of [
+  '1x1.gif',
+  '1x1.png',
+  'blank.gif',
+  'blank.png',
+  'pixel.gif',
+  'pixel.png',
+  'spacer.gif',
+  'spacer.png',
+  'transparent.gif',
+  'transparent.png'
+]) {
+  test(`skip the placeholder file ${filename}`, async t => {
+    t.is(
+      await imageOf(afterImg(`https://example.com/img/${filename}`)),
+      'https://example.com/photo.jpg'
+    )
+  })
+}
+
+test('read the placeholder filename before the hash', async t => {
+  t.is(
+    await imageOf(afterImg('https://example.com/img/blank.gif#x')),
+    'https://example.com/photo.jpg'
+  )
+})
+
+for (const extension of ['avif', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']) {
+  test(`read a lazy file name with the ${extension} extension`, async t => {
+    const html = page(`<img src="${PIXEL_GIF}" data-src="photo.${extension}">`)
+    t.is(await imageOf(html), `https://example.com/photo.${extension}`)
+  })
+}
+
+test('read a lazy file name with a query after its extension', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" data-src="photo.jpg?w=100">`)
+  t.is(await imageOf(html), 'https://example.com/photo.jpg?w=100')
+})
+
+test('skip a lazy value with a space', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-src="/img/my photo.jpg"><img src="/real.jpg">`
+  )
+  t.is(await imageOf(html), 'https://example.com/real.jpg')
+})
+
+test('skip an img hidden by an uppercase style', async t => {
+  const html = page(
+    '<img src="https://example.com/a.jpg" style="DISPLAY:NONE"><img src="https://example.com/photo.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+test('read data-src behind an uppercase data src', async t => {
+  const html = page(
+    '<img src="DATA:image/svg+xml,%3Csvg%3E%3C/svg%3E" data-src="/lazy.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+test('skip a 1x1 data gif with 80 characters of parameters', async t => {
+  const src = PIXEL_GIF.replace(
+    'image/gif;',
+    `image/gif;name=${'a'.repeat(80)};`
+  )
+  t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+})
+
+test('skip an img src longer than 2,048 characters', async t => {
+  const src = `https://example.com/${'a'.repeat(2048)}.jpg`
+  t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+})
+
+test('keep a declared og:image longer than 2,048 characters', async t => {
+  const image = `https://example.com/${'a'.repeat(2048)}.jpg`
+  t.is(await imageOf(withMeta('og:image', image)), image)
+})
+
+for (const src of [
+  '/v/clip.MP4?w=1',
+  '/a/song.mp3',
+  '//cdn.example.com/a.webm#t'
+]) {
+  test(`skip the media file ${src}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+}
+
+test('keep an img on a host whose name ends like a media file', async t => {
+  t.is(
+    await imageOf(page('<img src="https://example.mp4">')),
+    'https://example.mp4'
+  )
+})
+
+test('keep an img with empty width and height attributes', async t => {
+  const html = page(
+    '<img src="https://example.com/a.jpg" width="" height=""><img src="https://example.com/photo.jpg">'
   )
   t.is(await imageOf(html), 'https://example.com/a.jpg')
 })

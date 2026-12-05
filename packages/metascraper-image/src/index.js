@@ -8,18 +8,38 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-const { isDeclaredPlaceholder, isGuessedPlaceholder } = require('./placeholder')
+const {
+  isDataUri,
+  isDeclaredPlaceholder,
+  isGuessedPlaceholder
+} = require('./placeholder')
+const { isMediaPath } = require('./url-path')
 const { createImgSource, isInvisible } = require('./img')
 
-const withoutPlaceholders = isPlaceholder => (value, opts) => {
-  if (typeof value === 'string' && isPlaceholder(value)) return undefined
-  const result = image(value, opts)
-  return result === undefined || isPlaceholder(result) ? undefined : result
-}
+const MAX_GUESSED_URL_LENGTH = 2048
+
+const isRejectedUrl = (value, maxLength) =>
+  !isDataUri(value) && (value.length > maxLength || isMediaPath(value))
+
+const withoutPlaceholders =
+  (isPlaceholder, maxLength = Infinity) =>
+    (value, opts) => {
+      if (
+        typeof value === 'string' &&
+      (isPlaceholder(value) || isRejectedUrl(value, maxLength))
+      ) {
+        return undefined
+      }
+      const result = image(value, opts)
+      return result === undefined || isPlaceholder(result) ? undefined : result
+    }
 
 const declaredImage = withoutPlaceholders(isDeclaredPlaceholder)
 
-const guessedImage = withoutPlaceholders(isGuessedPlaceholder)
+const guessedImage = withoutPlaceholders(
+  isGuessedPlaceholder,
+  MAX_GUESSED_URL_LENGTH
+)
 
 const toImage = toRule(declaredImage)
 
