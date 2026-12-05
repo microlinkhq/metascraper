@@ -13,7 +13,7 @@ const filenameOf = pathname => pathname.slice(pathname.lastIndexOf('/') + 1)
 const extensionOf = pathname => {
   const filename = filenameOf(pathname)
   const dot = filename.lastIndexOf('.')
-  return dot === -1 ? '' : filename.slice(dot + 1).toLowerCase()
+  return dot === -1 ? '' : filename.slice(dot + 1)
 }
 
 const lookupMediaExtension = extension => {
