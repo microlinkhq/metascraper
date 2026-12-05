@@ -7,7 +7,6 @@ const mime = require('mime').default
 const mimeExtension = mime.getExtension.bind(mime)
 const capitalize = require('microsoft-capitalize')
 const isRelativeUrl = require('is-relative-url').default
-const fileExtension = require('file-extension')
 const _normalizeUrl = require('normalize-url').default
 const { jsonrepair } = require('jsonrepair')
 const smartquotes = require('smartquotes')
@@ -21,19 +20,7 @@ const isUri = require('is-uri')
 const { URL } = require('url')
 const tldts = require('tldts')
 
-const METASCRAPER_RE2 = process.env.METASCRAPER_RE2
-  ? process.env.METASCRAPER_RE2 === 'true'
-  : undefined
-
-const urlRegexForTest = require('url-regex-safe')({
-  exact: true,
-  parens: true,
-  re2: METASCRAPER_RE2
-})
-
-const urlRegexForMatch = require('url-regex-safe')({
-  re2: METASCRAPER_RE2
-})
+const { urlRegexForTest, urlRegexForMatch } = require('./url-regex')
 
 const {
   chain,
@@ -330,6 +317,16 @@ const isContentType =
 const isVideoContentType = isContentType(Object.keys(videoExtensions))
 
 const isAudioContentType = isContentType(Object.keys(audioExtensions))
+
+const lastSeparatorIndex = str =>
+  Math.max(str.lastIndexOf('.'), str.lastIndexOf('/'), str.lastIndexOf('\\'))
+
+const fileExtension = (filename, opts) => {
+  if (!filename) return ''
+  const str = `${filename}`
+  const ext = str.slice(lastSeparatorIndex(str) + 1)
+  return opts?.preserveCase ? ext : ext.toLowerCase()
+}
 
 const extension = (str = '') => {
   const url = urlObject(

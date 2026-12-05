@@ -378,10 +378,10 @@ console.log(metadata)
 
 #### METASCRAPER_RE2
 
-Type: `boolean`<br>
-Default: `true`
+Type: `string`<br>
+Default: unset
 
-It attemptt to load re2 to use instead of RegExp.
+When it is exactly `'true'`, URL validation and URL matching use [re2](https://github.com/uhop/node-re2) instead of `RegExp`, falling back to `RegExp` if re2 cannot be loaded. Any other value, or no value, uses `RegExp`.
 
 ## Benchmark
 
