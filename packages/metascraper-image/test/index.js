@@ -806,13 +806,13 @@ test('skip a 1x1 data gif with a 60-character charset', async t => {
   t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
 })
 
-test('skip an img src longer than 2,048 characters', async t => {
-  const src = `https://example.com/${'a'.repeat(2048)}.jpg`
+test('skip an img src longer than 8,192 characters', async t => {
+  const src = `https://example.com/${'a'.repeat(8192)}.jpg`
   t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
 })
 
-test('keep a declared og:image longer than 2,048 characters', async t => {
-  const image = `https://example.com/${'a'.repeat(2048)}.jpg`
+test('keep a declared og:image longer than 8,192 characters', async t => {
+  const image = `https://example.com/${'a'.repeat(8192)}.jpg`
   t.is(await imageOf(withMeta('og:image', image)), image)
 })
 
@@ -844,27 +844,53 @@ test('skip an img whose src is blank', async t => {
   t.is(await imageOf(afterImg(' ')), 'https://example.com/photo.jpg')
 })
 
+const SIGNED_IMAGE_URL = `https://prod-files-secure.s3.us-west-2.amazonaws.com/abc/def/photo.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIA%2F20261205%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261205T000000Z&X-Amz-Expires=3600&X-Amz-Security-Token=${'IQoJb3JpZ2luX2VjE'.repeat(
+  110
+)}&X-Amz-Signature=abc&X-Amz-SignedHeaders=host`
+
+test('read a signed article hero over an earlier header logo', async t => {
+  const html = page(
+    `<header><img src="/logo.png"></header><article><img src="${SIGNED_IMAGE_URL}"></article>`
+  )
+  t.true(SIGNED_IMAGE_URL.length > 2048)
+  t.is(await imageOf(html), SIGNED_IMAGE_URL)
+})
+
+test('read a signed img that is the only img of the page', async t => {
+  t.is(await imageOf(page(`<img src="${SIGNED_IMAGE_URL}">`)), SIGNED_IMAGE_URL)
+})
+
+test('read a next/image url that wraps a signed url', async t => {
+  const src = `/_next/image?url=${encodeURIComponent(
+    SIGNED_IMAGE_URL
+  )}&w=3840&q=75`
+  t.is(
+    await imageOf(page(`<article><img src="${src}"></article>`)),
+    `https://example.com${src}`
+  )
+})
+
 const urlOfLength = length =>
   `https://example.com/${'a'.repeat(
     length - 'https://example.com/.jpg'.length
   )}.jpg`
 
-test('keep an img src of exactly 2,048 characters', async t => {
-  const src = urlOfLength(2048)
+test('keep an img src of exactly 8,192 characters', async t => {
+  const src = urlOfLength(8192)
   t.is(await imageOf(afterImg(src)), src)
 })
 
-test('skip an img src of 2,049 characters', async t => {
+test('skip an img src of 8,193 characters', async t => {
   t.is(
-    await imageOf(afterImg(urlOfLength(2049))),
+    await imageOf(afterImg(urlOfLength(8193))),
     'https://example.com/photo.jpg'
   )
 })
 
-test('keep a data uri img src longer than 2,048 characters', async t => {
+test('keep a data uri img src longer than 8,192 characters', async t => {
   const bytes = Buffer.concat([
     Buffer.from(pngOf(2, 2).split(',')[1], 'base64'),
-    Buffer.alloc(3000)
+    Buffer.alloc(9000)
   ])
   const src = toDataUri('png', bytes)
   t.is(await imageOf(page(`<img src="${src}">`)), src)
@@ -996,7 +1022,14 @@ for (const descriptors of ['1e-2x', '1e+2x']) {
   })
 }
 
-for (const descriptors of ['1ex', '1e+x', '1ax', '1.5w', '100w 1.5h']) {
+for (const descriptors of [
+  '1ex',
+  '1e+x',
+  '1ax',
+  '0x10x',
+  '1.5w',
+  '100w 1.5h'
+]) {
   test(`drop a srcset candidate with the malformed number "${descriptors}"`, async t => {
     const html = page(
       `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg">`
@@ -1071,3 +1104,16 @@ test('skip an img whose file name is only a media extension, as image() does', a
     'https://example.com/photo.jpg'
   )
 })
+
+test('read a data: that is not the scheme as part of the url', async t => {
+  t.is(
+    await imageOf(afterImg('/img/blank.gif?u=data:x')),
+    'https://example.com/photo.jpg'
+  )
+})
+
+for (const src of ['/v/clip.v1.mp4', '/a/song.final.mp3']) {
+  test(`skip the media file ${src} with several dots`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+}

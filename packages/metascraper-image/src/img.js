@@ -48,9 +48,7 @@ const isValidFloat = value => {
   if (value[index] === 'e' || value[index] === 'E') {
     index++
     if (value[index] === '-' || value[index] === '+') index++
-    const exponentEnd = skipDigits(value, index)
-    if (exponentEnd === index) return false
-    index = exponentEnd
+    index = skipDigits(value, index)
   }
   return index === value.length
 }
