@@ -898,3 +898,34 @@ test('leave the parentheses state at the first closing parenthesis', async t => 
   const html = page(`<img src="${PIXEL_GIF}" srcset="/a.jpg ((x), /b.jpg 1x">`)
   t.is(await imageOf(html), 'https://example.com/b.jpg')
 })
+
+test('drop a srcset candidate with a 0h descriptor', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" srcset="/a.jpg 100w 0h, /b.jpg 100w">`
+  )
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
+})
+
+test('split srcset descriptors on a form feed', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset="/real.jpg&#12;2x">`)
+  t.is(await imageOf(html), 'https://example.com/real.jpg')
+})
+
+test('read only the first author img, as master does', async t => {
+  const html = page(
+    '<img alt="Author photo" data-src="/author.jpg"><img src="/hero.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('skip a rejected first author img without reading the next one', async t => {
+  const html = page(
+    '<img src="/hero.jpg"><img alt="author" src="/blank.gif"><img alt="author" src="/me.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('skip a placeholder data uri src with leading spaces', async t => {
+  const html = page(`<img src=" ${PIXEL_GIF}"><img src="/real.jpg">`)
+  t.is(await imageOf(html), 'https://example.com/real.jpg')
+})
