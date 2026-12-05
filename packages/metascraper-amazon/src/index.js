@@ -3,6 +3,7 @@
 const {
   $filter,
   author,
+  isUrl,
   lang,
   memoizeOne,
   parseUrl,
@@ -52,17 +53,7 @@ const MAIN_IMAGE_SELECTORS = [
   '#imgTagWrapperId img'
 ]
 
-const DATA_SCHEME = 'data:'
-
-const isDataUri = value =>
-  value.slice(0, DATA_SCHEME.length).toLowerCase() === DATA_SCHEME
-
-const mainImageAttr = ($, name) => {
-  for (const selector of MAIN_IMAGE_SELECTORS) {
-    const value = $(selector).attr(name)
-    if (value && !isDataUri(value)) return value
-  }
-}
+const MAIN_IMAGE_ATTRIBUTES = ['data-old-hires', 'src']
 
 const lastLabels = (labels, count) => labels.slice(-count).join('.')
 
@@ -99,6 +90,17 @@ const toAuthor = toRule(author)
 const toTitle = toRule(title, { removeSeparator: false })
 const toLang = toRule(lang)
 
+const linkedUrl = (value, opts) => {
+  const absolute = url(value, opts)
+  return isUrl(absolute) ? absolute : undefined
+}
+
+const toLinkedUrl = toRule(linkedUrl)
+
+const MAIN_IMAGE_RULES = MAIN_IMAGE_ATTRIBUTES.flatMap(name =>
+  MAIN_IMAGE_SELECTORS.map(selector => toLinkedUrl($ => $(selector).attr(name)))
+)
+
 module.exports = () => {
   const rules = {
     lang: [toLang(($, url) => getDomainLanguage(url))],
@@ -115,8 +117,7 @@ module.exports = () => {
     ],
     publisher: () => 'Amazon',
     image: [
-      toUrl($ => mainImageAttr($, 'data-old-hires')),
-      toUrl($ => mainImageAttr($, 'src')),
+      ...MAIN_IMAGE_RULES,
       toUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
       toUrl($ => $('.a-dynamic-image').attr('src'))
     ]

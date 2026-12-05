@@ -168,3 +168,20 @@ test('read the next main image selector behind a data uri', async t => {
   })
   t.is(metadata.image, 'https://m.media-amazon.com/images/I/book._SY466_.jpg')
 })
+
+for (const src of [` ${PIXEL_GIF}`, 'javascript:void(0)', 'about:blank', '']) {
+  test(`read #imgBlkFront behind a #landingImage src of ${JSON.stringify(
+    src.slice(0, 12)
+  )}`, async t => {
+    const html = `<!DOCTYPE html><html><head></head><body>
+<img class="a-dynamic-image" src="https://m.media-amazon.com/images/I/other._AC_SS260_.jpg">
+<img id="landingImage" src="${src}">
+<img id="imgBlkFront" src="https://m.media-amazon.com/images/I/book._SY466_.jpg">
+</body></html>`
+    const metadata = await metascraper({
+      html,
+      url: 'https://www.amazon.com/dp/B0123456789'
+    })
+    t.is(metadata.image, 'https://m.media-amazon.com/images/I/book._SY466_.jpg')
+  })
+}

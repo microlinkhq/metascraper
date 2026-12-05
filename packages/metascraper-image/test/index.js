@@ -1123,7 +1123,9 @@ for (const style of [
   'display:none;DISPLAY:inline',
   'visibility:hidden;visibility:visible',
   'display:none !important;display:block !important',
-  'display:block;display:none;display:block'
+  'display:block;display:none;display:block',
+  'display:none !importantx;display:block',
+  'display:none important;display:block'
 ]) {
   test(`keep an img whose later declaration overrides ${style}`, async t => {
     const html = page(
@@ -1137,6 +1139,8 @@ for (const style of [
   'display:block;display:none',
   'display:none!important;display:block',
   'display:none !IMPORTANT;display:block',
+  'display:none ! important;display:block',
+  'display:none !  important  ;display:block',
   'visibility:hidden !important;visibility:visible',
   'visibility:collapse',
   'color;display:none',

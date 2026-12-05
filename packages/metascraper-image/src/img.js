@@ -13,7 +13,7 @@ const HIDDEN_VALUES = {
   visibility: new Set(['hidden', 'collapse'])
 }
 
-const IMPORTANT = '!important'
+const IMPORTANT = 'important'
 
 const TEMPLATE_OR_WHITESPACE = /[\s{}]/
 
@@ -33,10 +33,11 @@ const declarationOf = text => {
     .slice(colon + 1)
     .trim()
     .toLowerCase()
-  const important = value.endsWith(IMPORTANT)
+  const bang = value.lastIndexOf('!')
+  const important = bang !== -1 && value.slice(bang + 1).trim() === IMPORTANT
   return {
     property,
-    value: important ? value.slice(0, -IMPORTANT.length).trimEnd() : value,
+    value: important ? value.slice(0, bang).trimEnd() : value,
     important
   }
 }
