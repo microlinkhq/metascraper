@@ -1139,7 +1139,9 @@ for (const style of [
   'display:none !IMPORTANT;display:block',
   'visibility:hidden !important;visibility:visible',
   'visibility:collapse',
-  'color;display:none'
+  'color;display:none',
+  'display:none;display',
+  '__proto__:x;display:none'
 ]) {
   test(`skip an img whose effective style is hidden in ${style}`, async t => {
     const html = page(

@@ -42,14 +42,13 @@ const declarationOf = text => {
 }
 
 const effectiveValuesOf = style => {
-  const effective = {}
+  const effective = new Map()
   for (const text of style.split(';')) {
     const declaration = declarationOf(text)
     if (declaration === undefined) continue
-    if (HIDDEN_VALUES[declaration.property] === undefined) continue
-    const current = effective[declaration.property]
+    const current = effective.get(declaration.property)
     if (current?.important && !declaration.important) continue
-    effective[declaration.property] = declaration
+    effective.set(declaration.property, declaration)
   }
   return effective
 }
@@ -58,7 +57,7 @@ const isHiddenByStyle = style => {
   if (style === undefined) return false
   const effective = effectiveValuesOf(style)
   return Object.entries(HIDDEN_VALUES).some(([property, hiddenValues]) =>
-    hiddenValues.has(effective[property]?.value)
+    hiddenValues.has(effective.get(property)?.value)
   )
 }
 
