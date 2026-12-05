@@ -343,3 +343,16 @@ test.serial(
     t.deepEqual(result.calls, ['/real.jpg'])
   }
 )
+
+test.serial(
+  'keep the last-resort reserve out of the #content rule',
+  async t => {
+    const result = await callsFor(
+      `<article>${REJECTED_BY_IMAGE_ONLY.repeat(
+        64
+      )}</article><div id="content"><img aria-hidden="true" src="/real.jpg"></div>`
+    )
+    t.is(result.image, null)
+    t.is(result.calls.length, 64)
+  }
+)
