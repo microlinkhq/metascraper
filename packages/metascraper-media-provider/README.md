@@ -66,11 +66,13 @@ It runs [youtube-dl](youtube-dl) with the `url`, the `flags` returned by `args` 
 const youtubedl = require('youtube-dl-exec')
 
 const run = async (url, flags, opts) => {
+  const startedAt = Date.now()
   try {
     return await youtubedl(url, flags, opts)
   } catch (error) {
-    if (!/not a bot/.test(error.stderr)) throw error
-    return youtubedl(url, { ...flags, proxy: process.env.PROXY_URL }, opts)
+    const timeout = opts.timeout - (Date.now() - startedAt)
+    if (!/not a bot/.test(error.stderr) || timeout <= 0) throw error
+    return youtubedl(url, { ...flags, proxy: process.env.PROXY_URL }, { ...opts, timeout })
   }
 }
 ```
