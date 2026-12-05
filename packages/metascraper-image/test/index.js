@@ -972,3 +972,102 @@ test('skip the author rule when the first author img has no src', async t => {
 test('skip a 0x0 data gif', async t => {
   t.is(await imageOf(afterImg(gifOf(0, 0))), 'https://example.com/photo.jpg')
 })
+
+test('skip an img hidden before another declaration', async t => {
+  const html = page(
+    '<img src="https://example.com/a.jpg" style="display:none;color:red"><img src="https://example.com/photo.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+for (const lazy of ['photo.jpg#zoom', 'PHOTO.JPG']) {
+  test(`read the lazy file name ${lazy}`, async t => {
+    const html = page(`<img src="${PIXEL_GIF}" data-src="${lazy}">`)
+    t.is(await imageOf(html), `https://example.com/${lazy}`)
+  })
+}
+
+for (const descriptors of ['1e-2x', '1e+2x']) {
+  test(`read a srcset candidate with the signed exponent "${descriptors}"`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+for (const descriptors of ['1ex', '1e+x', '1ax', '1.5w', '100w 1.5h']) {
+  test(`drop a srcset candidate with the malformed number "${descriptors}"`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/b.jpg')
+  })
+}
+
+for (const [name, separator] of [
+  ['a line feed', '&#10;'],
+  ['a carriage return', '&#13;']
+]) {
+  test(`split srcset descriptors on ${name}`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" srcset="/real.jpg${separator}2x">`
+    )
+    t.is(await imageOf(html), 'https://example.com/real.jpg')
+  })
+}
+
+for (const beacon of [
+  'http://fls-na.amazon.com/1/batch/1/OP/uedata',
+  'http://www.facebook.com/tr?id=123&ev=PageView',
+  'http://bat.bing.com/action/0?ti=123',
+  'http://www.smyk.com/sbbi/?sbbpg=utMedia',
+  'https://www.facebook.com/tr',
+  'https://www.facebook.com/tr#id=123',
+  'HTTPS://WWW.FACEBOOK.COM/tr?id=123'
+]) {
+  test(`skip the beacon spelled ${beacon}`, async t => {
+    t.is(await imageOf(afterImg(beacon)), 'https://example.com/photo.jpg')
+  })
+}
+
+test('keep a path that only matches a beacon in another case', async t => {
+  const image = 'https://www.facebook.com/TR?id=123'
+  t.is(await imageOf(page(`<img src="${image}">`)), image)
+})
+
+for (const [label, pixel] of [
+  ['png', PIXEL_GIF],
+  ['gif', PIXEL_PNG]
+]) {
+  test(`skip a 1x1 data uri labelled ${label} whose bytes are another format`, async t => {
+    const src = `data:image/${label};base64,${pixel.split(',')[1]}`
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+}
+
+for (const src of [
+  'data:image/svg+xml,%3Csvg%3E%3C/svg%3E',
+  `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff]).toString('base64')}`
+]) {
+  test(`keep the only img when it is the data uri ${src.slice(
+    0,
+    22
+  )}`, async t => {
+    t.is(await imageOf(page(`<img src="${src}">`)), src)
+  })
+}
+
+test('skip a src whose scheme only looks like data: through a control character', async t => {
+  t.is(
+    await imageOf(afterImg('data&#x1A;/blank.gif')),
+    'https://example.com/photo.jpg'
+  )
+})
+
+test('skip an img whose file name is only a media extension, as image() does', async t => {
+  t.is(
+    await imageOf(afterImg('https://example.com/v/mp4')),
+    'https://example.com/photo.jpg'
+  )
+})

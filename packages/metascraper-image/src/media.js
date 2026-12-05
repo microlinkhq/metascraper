@@ -6,12 +6,10 @@ const filenameOf = pathname => pathname.slice(pathname.lastIndexOf('/') + 1)
 
 const extensionOf = pathname => {
   const filename = filenameOf(pathname)
-  const dot = filename.lastIndexOf('.')
-  return dot === -1 ? '' : filename.slice(dot + 1)
+  return filename.slice(filename.lastIndexOf('.') + 1)
 }
 
 const isMediaExtension = extension => {
-  if (extension === '') return false
   const file = `file.${extension}`
   return isVideoExtension(file) || isAudioExtension(file)
 }

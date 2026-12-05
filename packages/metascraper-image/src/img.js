@@ -15,7 +15,7 @@ const IMAGE_EXTENSION = /\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i
 
 const PIXEL_UNIT = 'px'
 
-const isHiddenByStyle = style => style !== undefined && HIDDEN_STYLE.test(style)
+const isHiddenByStyle = style => HIDDEN_STYLE.test(style)
 
 const isDigit = char => char >= '0' && char <= '9'
 
@@ -28,7 +28,7 @@ const isDimension = value => {
   return digits > 0
 }
 
-const isInteger = value => value.length > 0 && [...value].every(isDigit)
+const isInteger = value => [...value].every(isDigit)
 
 const skipDigits = (value, index) => {
   while (index < value.length && isDigit(value[index])) index++

@@ -16,14 +16,14 @@ const PLACEHOLDER_FILENAMES = new Set([
 ])
 
 const BEACON_URLS = [
-  /^https?:\/\/fls-[a-z]+\.amazon\.[a-z.]+\/1\/batch\//i,
-  /^https?:\/\/t\.co\/1\/i\/adsct/i,
-  /^https?:\/\/(?:www\.)?facebook\.com\/tr\/?(?:[?#]|$)/i,
-  /^https?:\/\/bat\.bing\.com\/action\//i,
-  /^https?:\/\/[^/]+\/sbbi\/\?(?:[^#]*&)?sbbpg=/i
+  /^https?:\/\/fls-[a-z]+\.amazon\.[a-z.]+\/1\/batch\//,
+  /^https?:\/\/t\.co\/1\/i\/adsct/,
+  /^https?:\/\/(?:www\.)?facebook\.com\/tr\/?(?:[?#]|$)/,
+  /^https?:\/\/bat\.bing\.com\/action\//,
+  /^https?:\/\/[^/]+\/sbbi\/\?(?:[^#]*&)?sbbpg=/
 ]
 
-const BASE64_IMAGE_HEADER = /^data:image\/(gif|png)[^,]*;base64,/i
+const BASE64_IMAGE_HEADER = /^data:image\/(?:gif|png)[^,]*;base64,/i
 
 const GIF_SIGNATURE = Buffer.from('GIF8')
 const PNG_SIGNATURE = Buffer.from([
@@ -39,14 +39,11 @@ const MAX_PIXEL_SIZE = 1
 
 const DATA_SCHEME = 'data:'
 
-const LOWERCASE_BIT = 0x20
-
 const startsWith = (bytes, signature) =>
   bytes.subarray(0, signature.length).equals(signature)
 
-const readDimensions = (format, bytes) => {
+const readDimensions = bytes => {
   if (
-    format === 'gif' &&
     bytes.length >= GIF_HEIGHT_OFFSET + 2 &&
     startsWith(bytes, GIF_SIGNATURE)
   ) {
@@ -56,7 +53,6 @@ const readDimensions = (format, bytes) => {
     ]
   }
   if (
-    format === 'png' &&
     bytes.length >= PNG_HEIGHT_OFFSET + 4 &&
     startsWith(bytes, PNG_SIGNATURE)
   ) {
@@ -74,10 +70,7 @@ const isPlaceholderDataUri = value => {
   const header = BASE64_IMAGE_HEADER.exec(value)
   if (!header) return false
   const payload = value.slice(header[0].length)
-  const dimensions = readDimensions(
-    header[1].toLowerCase(),
-    Buffer.from(payload, 'base64')
-  )
+  const dimensions = readDimensions(Buffer.from(payload, 'base64'))
   return dimensions !== undefined && isTinyDimensions(dimensions)
 }
 
@@ -86,18 +79,8 @@ const isPlaceholderFilename = pathname =>
 
 const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url.href))
 
-const isDataUri = value => {
-  if (value.length < DATA_SCHEME.length) return false
-  for (let index = 0; index < DATA_SCHEME.length; index++) {
-    if (
-      (value.charCodeAt(index) | LOWERCASE_BIT) !==
-      DATA_SCHEME.charCodeAt(index)
-    ) {
-      return false
-    }
-  }
-  return true
-}
+const isDataUri = value =>
+  value.slice(0, DATA_SCHEME.length).toLowerCase() === DATA_SCHEME
 
 const hasLowercaseDataScheme = value => value.startsWith(DATA_SCHEME)
 

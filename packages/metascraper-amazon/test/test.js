@@ -20,6 +20,9 @@ test('true', t => {
   t.true(validator('https://www.amazon.sa/dp/B0123456789'))
   t.true(validator('https://www.a.co/d/abc123'))
   t.true(validator('https://amzn.eu/d/abc123'))
+  t.true(validator('https://amzn.asia/d/abc123'))
+  t.true(validator('https://amzn.com/dp/B0123456789'))
+  t.true(validator('https://amzn.in/d/abc123'))
   for (const suffix of [
     'ca',
     'cn',

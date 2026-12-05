@@ -9,7 +9,7 @@ const { isMediaPathname } = require('./media')
 
 const resolveUrl = (value, baseUrl) => {
   try {
-    return new URL(value, baseUrl || undefined)
+    return new URL(value, baseUrl)
   } catch (_) {}
 }
 

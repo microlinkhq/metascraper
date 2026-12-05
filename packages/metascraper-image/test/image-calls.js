@@ -41,6 +41,7 @@ const REJECTED = [
   '<img src="//bat.bing.com/action/0?ti=1">',
   '<img src="https://www.smyk.com/sbbi/?sbbpg=utMedia">',
   '<img src="/v/clip.mp4">',
+  '<img src="/v/mp4">',
   `<img src="/${'a'.repeat(2049)}.jpg">`,
   '<img src="http://[::1">',
   `<img src="${PIXEL_GIF}" data-src="//t.co/1/i/adsct">`,
