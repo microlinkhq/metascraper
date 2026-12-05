@@ -84,18 +84,10 @@ const isDataUri = value =>
 
 const hasLowercaseDataScheme = value => value.startsWith(DATA_SCHEME)
 
-const IMAGE_MEDIA_TYPE = 'image/'
+const IMAGE_DATA_PREFIX = 'data:image/'
 
-const mediaTypeOf = dataUri => {
-  const comma = dataUri.indexOf(',')
-  const header = dataUri.slice(
-    DATA_SCHEME.length,
-    comma === -1 ? dataUri.length : comma
-  )
-  return header.split(';', 1)[0].toLowerCase()
-}
-
-const isImageDataUri = value => mediaTypeOf(value).startsWith(IMAGE_MEDIA_TYPE)
+const isImageDataUri = value =>
+  value.slice(0, IMAGE_DATA_PREFIX.length).toLowerCase() === IMAGE_DATA_PREFIX
 
 const isGuessedPlaceholderUrl = url =>
   isBeaconUrl(url) || isPlaceholderFilename(url.pathname)
