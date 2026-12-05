@@ -123,8 +123,10 @@ test('read data-src over a blank.png placeholder', async t => {
   )
 })
 
-test('read data-original when there is no src', async t => {
-  const html = page('<img data-original="https://example.com/photo.jpg">')
+test('read data-original behind an empty src', async t => {
+  const html = page(
+    '<img src="" data-original="https://example.com/photo.jpg">'
+  )
   t.is(await imageOf(html), 'https://example.com/photo.jpg')
 })
 
@@ -329,9 +331,9 @@ test('read the first srcset entry when src is a placeholder', async t => {
   t.is(await imageOf(html), 'https://example.com/a,b/photo-320.jpg')
 })
 
-test('read srcset when there is no src', async t => {
+test('read srcset behind an empty src', async t => {
   const html = page(
-    '<img srcset="https://example.com/photo.jpg, https://example.com/photo-2x.jpg 2x">'
+    '<img src="" srcset="https://example.com/photo.jpg, https://example.com/photo-2x.jpg 2x">'
   )
   t.is(await imageOf(html), 'https://example.com/photo.jpg')
 })
@@ -393,7 +395,7 @@ test('read the first data-lazy-srcset entry over a placeholder', async t => {
 
 test('skip a data uri entry in srcset', async t => {
   const html = page(
-    '<img srcset="data:image/gif;base64,AAA 1x, https://example.com/real.jpg 2x">'
+    '<img src="" srcset="data:image/gif;base64,AAA 1x, https://example.com/real.jpg 2x">'
   )
   t.is(await imageOf(html), 'https://example.com/real.jpg')
 })
@@ -460,11 +462,16 @@ test('read the srcset url before descriptors with commas inside parentheses', as
   t.is(await imageOf(html), 'https://example.com/real.jpg')
 })
 
-test('read a lazy-only img inside an article', async t => {
+test('skip an img without src, as master does', async t => {
+  const html = page('<img data-src="/icons/menu.svg"><img src="/hero.jpg">')
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('skip an article img without src, as master does', async t => {
   const html = page(
-    '<img src="/other.jpg"><article><img data-src="/lazy.jpg"></article>'
+    '<article><img class="lazyload" data-src="/logo.png"><img src="/hero.jpg"></article>'
   )
-  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
 })
 
 test('read a lazy value with surrounding whitespace', async t => {
@@ -543,7 +550,9 @@ for (const srcset of ['undefined', 'null', '{{image}} 2x']) {
 }
 
 test('read a srcset without spaces after its commas as one url, as browsers do', async t => {
-  const html = page('<img srcset="/a.jpg,/b.jpg"><img src="/real.jpg">')
+  const html = page(
+    `<img src="${PIXEL_GIF}" srcset="/a.jpg,/b.jpg"><img src="/real.jpg">`
+  )
   t.is(
     await imageOf(html, 'https://example.com/a/'),
     'https://example.com/a.jpg,/b.jpg'
@@ -657,7 +666,19 @@ test('drop a srcset candidate whose descriptors are not valid', async t => {
   )
 })
 
-for (const descriptors of ['1x 2x', '2h', '100w 2x', '0w', '-1x', '1e', '1X']) {
+for (const descriptors of [
+  '1x 2x',
+  '2h',
+  '100w 2x',
+  '0w',
+  '-1x',
+  '1e',
+  '1X',
+  '1.x',
+  '.5x',
+  '100w 2h 3h',
+  '50h 100w 2x'
+]) {
   test(`drop a srcset candidate with descriptors "${descriptors}"`, async t => {
     const html = page(
       `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg"><img src="/real.jpg">`
@@ -666,7 +687,15 @@ for (const descriptors of ['1x 2x', '2h', '100w 2x', '0w', '-1x', '1e', '1X']) {
   })
 }
 
-for (const descriptors of ['100w', '1.5x', '.5x', '2x', '100w 50h', '']) {
+for (const descriptors of [
+  '100w',
+  '1.5x',
+  '1e2x',
+  '0.5x',
+  '2x',
+  '100w 50h',
+  ''
+]) {
   test(`read a srcset candidate with descriptors "${descriptors}"`, async t => {
     const html = page(
       `<img src="${PIXEL_GIF}" srcset="/a.jpg ${descriptors}, /b.jpg">`
@@ -687,11 +716,11 @@ test('split srcset candidates on tabs and newlines', async t => {
   t.is(await imageOf(html), 'https://example.com/a.jpg')
 })
 
-test('read a lazy-only img under #content', async t => {
+test('skip a #content img without src, as master does', async t => {
   const html = page(
-    '<img src="/other.jpg"><div id="content"><img data-src="/lazy.jpg"></div>'
+    '<div id="content"><img data-src="/lazy.jpg"><img src="/hero.jpg"></div>'
   )
-  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
 })
 
 for (const image of [
@@ -805,4 +834,67 @@ test('keep an img with empty width and height attributes', async t => {
     '<img src="https://example.com/a.jpg" width="" height=""><img src="https://example.com/photo.jpg">'
   )
   t.is(await imageOf(html), 'https://example.com/a.jpg')
+})
+
+test('skip an img whose src is blank', async t => {
+  t.is(await imageOf(afterImg(' ')), 'https://example.com/photo.jpg')
+})
+
+const urlOfLength = length =>
+  `https://example.com/${'a'.repeat(
+    length - 'https://example.com/.jpg'.length
+  )}.jpg`
+
+test('keep an img src of exactly 2,048 characters', async t => {
+  const src = urlOfLength(2048)
+  t.is(await imageOf(afterImg(src)), src)
+})
+
+test('skip an img src of 2,049 characters', async t => {
+  t.is(
+    await imageOf(afterImg(urlOfLength(2049))),
+    'https://example.com/photo.jpg'
+  )
+})
+
+test('keep a data uri img src longer than 2,048 characters', async t => {
+  const bytes = Buffer.concat([
+    Buffer.from(pngOf(2, 2).split(',')[1], 'base64'),
+    Buffer.alloc(3000)
+  ])
+  const src = toDataUri('png', bytes)
+  t.is(await imageOf(page(`<img src="${src}">`)), src)
+})
+
+test('keep a hidden img under #content', async t => {
+  const html = page(
+    '<div id="content"><img src="/hero.jpg" style="display:none"></div><img src="/b.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('keep a hidden author img', async t => {
+  const html = page('<img alt="Author" src="/me.jpg" hidden><img src="/b.jpg">')
+  t.is(await imageOf(html), 'https://example.com/me.jpg')
+})
+
+test('read data-src before data-srcset', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-srcset="/set.jpg 1x" data-src="/lazy.jpg">`
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+for (const image of [
+  'https://t.co/1/i/photo.jpg',
+  'https://bat.bing.com/p/photo.jpg'
+]) {
+  test(`keep ${image}, which shares a beacon host`, async t => {
+    t.is(await imageOf(page(`<img src="${image}">`)), image)
+  })
+}
+
+test('leave the parentheses state at the first closing parenthesis', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset="/a.jpg ((x), /b.jpg 1x">`)
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
 })

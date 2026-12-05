@@ -3,10 +3,13 @@
 const test = require('ava').default
 
 const metascraper = require('metascraper')([require('..')()])
-const {
-  isDeclaredPlaceholder,
-  isGuessedPlaceholder
-} = require('../src/placeholder')
+const { isGuessedPlaceholderUrl } = require('../src/placeholder')
+const { createImageValidator } = require('../src/validate')
+
+const checkWithoutImage = createImageValidator({
+  image: () => undefined,
+  isPlaceholderUrl: isGuessedPlaceholderUrl
+})
 
 const MAX_ELAPSED_MS = 1000
 
@@ -80,6 +83,33 @@ for (const [name, html] of [
     'IMAGE_EXTENSION: a lazy value of 20k ".jpg" without an end',
     page(`<img src="${PIXEL_GIF}" data-src="${'.jpg'.repeat(20000)}x">`)
   ],
+  ...[
+    ['src', value => `<img src="${value}">`],
+    ['data-src', value => `<img src="${PIXEL_GIF}" data-src="${value}">`],
+    [
+      'data-src without src',
+      value => `<article id="content"><img data-src="${value}"></article>`
+    ],
+    ['srcset', value => `<img src="${PIXEL_GIF}" srcset="${value} 1x">`]
+  ].flatMap(([attribute, imgOf]) =>
+    [
+      `//bat.bing.com/action/${'a'.repeat(2000)}.jpg`,
+      `//t.co/1/i/adsct/${'a'.repeat(2000)}.jpg`,
+      `//www.facebook.com/tr/?${'a'.repeat(2000)}.jpg`,
+      `//cdn.example.com/${'a'.repeat(2000)}/blank.gif`
+    ].map(beacon => [
+      `1,000 protocol-relative ${beacon.slice(2, 14)} in ${attribute}`,
+      page(imgOf(beacon).repeat(1000))
+    ])
+  ),
+  [
+    '1 img with 1,000 protocol-relative beacons in srcset',
+    page(
+      `<img src="${PIXEL_GIF}" srcset="${Array(1000)
+        .fill(`//t.co/1/i/adsct/${'a'.repeat(2000)}.jpg 1x`)
+        .join(', ')}">`
+    )
+  ],
   [
     '500 imgs with 2,000-character .mp4 names',
     page(`<img src="/${'a'.repeat(2000)}.mp4">`.repeat(500))
@@ -122,10 +152,9 @@ for (const [name, value] of [
   ['filename: 100k slashes', `/${'/'.repeat(100000)}blank.gif`]
 ]) {
   test.serial(`check ${name} in linear time`, async t => {
-    const elapsed = await elapsedOf(() => {
-      isDeclaredPlaceholder(value)
-      isGuessedPlaceholder(value)
-    })
+    const elapsed = await elapsedOf(() =>
+      checkWithoutImage(value, { url: 'https://example.com/' })
+    )
     t.true(elapsed < MAX_ELAPSED_MS)
   })
 }

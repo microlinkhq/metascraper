@@ -8,38 +8,22 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-const {
-  isDataUri,
-  isDeclaredPlaceholder,
-  isGuessedPlaceholder
-} = require('./placeholder')
-const { isMediaPath } = require('./url-path')
+const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
+const { createImageValidator } = require('./validate')
 const { createImgSource, isInvisible } = require('./img')
 
 const MAX_GUESSED_URL_LENGTH = 2048
 
-const isRejectedUrl = (value, maxLength) =>
-  !isDataUri(value) && (value.length > maxLength || isMediaPath(value))
+const declaredImage = createImageValidator({
+  image,
+  isPlaceholderUrl: isBeaconUrl
+})
 
-const withoutPlaceholders =
-  (isPlaceholder, maxLength = Infinity) =>
-    (value, opts) => {
-      if (
-        typeof value === 'string' &&
-      (isPlaceholder(value) || isRejectedUrl(value, maxLength))
-      ) {
-        return undefined
-      }
-      const result = image(value, opts)
-      return result === undefined || isPlaceholder(result) ? undefined : result
-    }
-
-const declaredImage = withoutPlaceholders(isDeclaredPlaceholder)
-
-const guessedImage = withoutPlaceholders(
-  isGuessedPlaceholder,
-  MAX_GUESSED_URL_LENGTH
-)
+const guessedImage = createImageValidator({
+  image,
+  isPlaceholderUrl: isGuessedPlaceholderUrl,
+  maxLength: MAX_GUESSED_URL_LENGTH
+})
 
 const toImage = toRule(declaredImage)
 
@@ -64,10 +48,10 @@ module.exports = () => {
       toImage($jsonld('image.0.url')),
       toImage($jsonld('image.url')),
       toImage($jsonld('image')),
-      toImgImage('article img'),
-      toImgImage('#content img'),
+      toImgImage('article img[src]'),
+      toImgImage('#content img[src]'),
       toImgImage('img[alt*="author" i]'),
-      toImgImage('img:not([aria-hidden="true"])', isInvisible)
+      toImgImage('img[src]:not([aria-hidden="true"])', isInvisible)
     ]
   }
 
