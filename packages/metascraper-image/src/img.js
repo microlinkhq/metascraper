@@ -19,25 +19,50 @@ const isHiddenByStyle = style => style !== undefined && HIDDEN_STYLE.test(style)
 
 const isDigit = char => char >= '0' && char <= '9'
 
-const isDecimal = value => {
+const isDimension = value => {
   let digits = 0
-  let dots = 0
   for (const char of value) {
     if (isDigit(char)) digits++
-    else if (char === '.') dots++
-    else return false
+    else if (char !== '.') return false
   }
-  return digits > 0 && dots <= 1
+  return digits > 0
 }
 
 const isInteger = value => value.length > 0 && [...value].every(isDigit)
+
+const skipDigits = (value, index) => {
+  while (index < value.length && isDigit(value[index])) index++
+  return index
+}
+
+const isValidFloat = value => {
+  let index = value[0] === '-' ? 1 : 0
+  const integerEnd = skipDigits(value, index)
+  if (integerEnd === index) return false
+  index = integerEnd
+  if (value[index] === '.') {
+    const fractionEnd = skipDigits(value, index + 1)
+    if (fractionEnd === index + 1) return false
+    index = fractionEnd
+  }
+  if (value[index] === 'e' || value[index] === 'E') {
+    index++
+    if (value[index] === '-' || value[index] === '+') index++
+    const exponentEnd = skipDigits(value, index)
+    if (exponentEnd === index) return false
+    index = exponentEnd
+  }
+  return index === value.length
+}
+
+const isDensity = value => isValidFloat(value) && Number(value) >= 0
 
 const pixelSizeOf = value => {
   let size = value.trim()
   if (size.slice(-PIXEL_UNIT.length).toLowerCase() === PIXEL_UNIT) {
     size = size.slice(0, -PIXEL_UNIT.length).trimEnd()
   }
-  return isDecimal(size) ? Number(size) : undefined
+  return isDimension(size) ? Number(size) : undefined
 }
 
 const isSizeAttributeTiny = value => {
@@ -67,12 +92,12 @@ const readUntilWhitespace = (srcset, index) => {
 }
 
 const readDescriptorsEnd = (srcset, index) => {
-  let depth = 0
+  let inParens = false
   for (; index < srcset.length; index++) {
     const char = srcset[index]
-    if (char === '(') depth++
-    else if (char === ')' && depth > 0) depth--
-    else if (char === ',' && depth === 0) break
+    if (char === '(') inParens = true
+    else if (char === ')') inParens = false
+    else if (char === ',' && !inParens) break
   }
   return index
 }
@@ -94,7 +119,7 @@ const descriptorTokensOf = text => {
 const DESCRIPTOR_VALUE_IS_VALID = {
   w: value => isInteger(value) && Number(value) > 0,
   h: value => isInteger(value) && Number(value) > 0,
-  x: isDecimal
+  x: isDensity
 }
 
 const areValidDescriptors = text => {
@@ -106,7 +131,7 @@ const areValidDescriptors = text => {
     if (!isValidValue(token.slice(0, -1))) return false
     kinds.add(kind)
   }
-  if (kinds.has('x') && (kinds.has('w') || kinds.has('h'))) return false
+  if (kinds.has('x') && kinds.has('w')) return false
   return !kinds.has('h') || kinds.has('w')
 }
 
@@ -119,8 +144,11 @@ const isUrlLike = value =>
   !TEMPLATE_OR_WHITESPACE.test(value) &&
   (value.includes('/') || IMAGE_EXTENSION.test(value))
 
-const isLinkedUrl = value =>
-  value !== undefined && !isDataUri(value) && isUrlLike(value.trim())
+const isLinkedUrl = value => {
+  if (value === undefined) return false
+  const url = value.trim()
+  return !isDataUri(url) && isUrlLike(url)
+}
 
 const findSrcsetImage = (srcset, toImageUrl) => {
   if (srcset === undefined) return
@@ -170,9 +198,21 @@ const findSource = (el, toImageUrl) => {
   return toImageUrl(src) ?? findLazySource(el, toImageUrl) ?? srcset()
 }
 
-const createImgSource = toImageUrl => (el, url) =>
+const findImgSource = (el, url, toImageUrl) =>
   isTrackingPixel(el)
     ? undefined
     : findSource(el, value => toImageUrl(value, url))
+
+const createImgSource = toImageUrl => {
+  const verdicts = new WeakMap()
+  return (el, url) => {
+    const node = el.get(0)
+    const cached = verdicts.get(node)
+    if (cached !== undefined && cached.url === url) return cached.image
+    const image = findImgSource(el, url, toImageUrl)
+    verdicts.set(node, { url, image })
+    return image
+  }
+}
 
 module.exports = { createImgSource, isInvisible }

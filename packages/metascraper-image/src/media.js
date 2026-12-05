@@ -8,28 +8,10 @@ const MAX_CACHED_EXTENSIONS = 256
 
 const mediaExtensionCache = new Map()
 
-const pathEndOf = url => {
-  const query = url.indexOf('?')
-  const hash = url.indexOf('#')
-  if (query === -1) return hash === -1 ? url.length : hash
-  return hash === -1 ? query : Math.min(query, hash)
-}
+const filenameOf = pathname => pathname.slice(pathname.lastIndexOf('/') + 1)
 
-const filenameOf = url => {
-  const end = pathEndOf(url)
-  return url.slice(url.lastIndexOf('/', end - 1) + 1, end)
-}
-
-const isHostOnly = url => {
-  const authority = url.indexOf('//')
-  return (
-    authority !== -1 &&
-    url.lastIndexOf('/', pathEndOf(url) - 1) <= authority + 1
-  )
-}
-
-const extensionOf = url => {
-  const filename = isHostOnly(url) ? '' : filenameOf(url)
+const extensionOf = pathname => {
+  const filename = filenameOf(pathname)
   const dot = filename.lastIndexOf('.')
   return dot === -1 ? '' : filename.slice(dot + 1).toLowerCase()
 }
@@ -50,6 +32,6 @@ const isMediaExtension = extension => {
   return isMedia
 }
 
-const isMediaPath = url => isMediaExtension(extensionOf(url))
+const isMediaPathname = pathname => isMediaExtension(extensionOf(pathname))
 
-module.exports = { filenameOf, isMediaPath }
+module.exports = { filenameOf, isMediaPathname }

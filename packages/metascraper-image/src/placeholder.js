@@ -1,6 +1,6 @@
 'use strict'
 
-const { filenameOf } = require('./url-path')
+const { filenameOf } = require('./media')
 
 const PLACEHOLDER_FILENAMES = new Set([
   '1x1.gif',
@@ -25,8 +25,6 @@ const BEACON_URLS = [
 
 const BASE64_IMAGE_HEADER = /^data:image\/(gif|png)[^,]*;base64,/i
 
-const IMAGE_HEADER_BASE64_LENGTH = 32
-
 const GIF_SIGNATURE = Buffer.from('GIF8')
 const PNG_SIGNATURE = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a
@@ -36,6 +34,12 @@ const GIF_WIDTH_OFFSET = 6
 const GIF_HEIGHT_OFFSET = 8
 const PNG_WIDTH_OFFSET = 16
 const PNG_HEIGHT_OFFSET = 20
+
+const BASE64_CHARS_PER_BYTE_GROUP = 4
+const BYTES_PER_BASE64_GROUP = 3
+const IMAGE_HEADER_BASE64_LENGTH =
+  Math.ceil((PNG_HEIGHT_OFFSET + 4) / BYTES_PER_BASE64_GROUP) *
+  BASE64_CHARS_PER_BYTE_GROUP
 
 const MAX_PIXEL_SIZE = 1
 
@@ -90,10 +94,10 @@ const isPlaceholderDataUri = value => {
   return dimensions !== undefined && isTinyDimensions(dimensions)
 }
 
-const isPlaceholderFilename = url =>
-  PLACEHOLDER_FILENAMES.has(filenameOf(url).toLowerCase())
+const isPlaceholderFilename = pathname =>
+  PLACEHOLDER_FILENAMES.has(filenameOf(pathname).toLowerCase())
 
-const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url))
+const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url.href))
 
 const isDataUri = value => {
   if (value.length < DATA_SCHEME.length) return false
@@ -108,14 +112,13 @@ const isDataUri = value => {
   return true
 }
 
-const isPlaceholderUrl = url => isBeaconUrl(url) || isPlaceholderFilename(url)
-
-const rejectsAs = isPlaceholder => value =>
-  isDataUri(value) ? isPlaceholderDataUri(value) : isPlaceholder(value)
+const isGuessedPlaceholderUrl = url =>
+  isBeaconUrl(url) || isPlaceholderFilename(url.pathname)
 
 module.exports = {
   MAX_PIXEL_SIZE,
+  isBeaconUrl,
   isDataUri,
-  isDeclaredPlaceholder: rejectsAs(isBeaconUrl),
-  isGuessedPlaceholder: rejectsAs(isPlaceholderUrl)
+  isGuessedPlaceholderUrl,
+  isPlaceholderDataUri
 }
