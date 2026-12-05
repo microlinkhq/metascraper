@@ -32,6 +32,8 @@ const PNG_HEIGHT_OFFSET = 20
 
 const MAX_PIXEL_SIZE = 1
 
+const DATA_URI = /^data:/i
+
 const URL_SUFFIX_START = /[?#]|$/
 
 const readDimensions = (format, bytes) => {
@@ -75,14 +77,17 @@ const isPlaceholderFilename = url => PLACEHOLDER_FILENAMES.has(filenameOf(url))
 
 const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url))
 
+const isDataUri = value => DATA_URI.test(value)
+
 const isPixelOrBeacon = url =>
-  url.startsWith('data:') ? isPlaceholderDataUri(url) : isBeaconUrl(url)
+  isDataUri(url) ? isPlaceholderDataUri(url) : isBeaconUrl(url)
 
 const isPlaceholderImage = url =>
   isPixelOrBeacon(url) || isPlaceholderFilename(url)
 
 module.exports = {
   MAX_PIXEL_SIZE,
+  isDataUri,
   isPixelOrBeacon,
   isPlaceholderFilename,
   isPlaceholderImage

@@ -92,3 +92,14 @@ test('read the main product image before another .a-dynamic-image', async t => {
     'https://m.media-amazon.com/images/I/product._AC_SX679_.jpg'
   )
 })
+
+test('read #imgBlkFront before another .a-dynamic-image', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<img class="a-dynamic-image" src="https://m.media-amazon.com/images/I/other._AC_SS260_.jpg" data-old-hires="https://m.media-amazon.com/images/I/other._AC_SL1500_.jpg">
+<img id="imgBlkFront" class="a-dynamic-image" src="https://m.media-amazon.com/images/I/book._SY466_.jpg">
+</body></html>`
+  const url = 'https://www.amazon.com/dp/1849757097'
+  const metadata = await metascraper({ html, url })
+
+  t.is(metadata.image, 'https://m.media-amazon.com/images/I/book._SY466_.jpg')
+})

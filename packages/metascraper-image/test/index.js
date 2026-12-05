@@ -350,3 +350,96 @@ test('prefer og:image over any img', async t => {
     'https://example.com/og.jpg'
   )
 })
+
+const EMPTY_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3C/svg%3E"
+
+test('read data-src over an empty svg placeholder', async t => {
+  const html = page(
+    `<img src="${EMPTY_SVG}" data-src="https://example.com/photo.jpg">`
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+test('read srcset over an empty svg placeholder', async t => {
+  const html = page(
+    `<img src="${EMPTY_SVG}" srcset="https://example.com/hero-1200.jpg 1200w, https://example.com/hero-600.jpg 600w">`
+  )
+  t.is(await imageOf(html), 'https://example.com/hero-1200.jpg')
+})
+
+test('read data-src before srcset over a placeholder', async t => {
+  const html = page(
+    `<img src="${EMPTY_SVG}" data-src="https://example.com/lazy.jpg" srcset="https://example.com/hero-1200.jpg 1200w">`
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+test('read the first data-lazy-srcset entry over a placeholder', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-lazy-srcset="https://example.com/photo.jpg 1x, https://example.com/photo-2x.jpg 2x">`
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+test('skip a data uri entry in srcset', async t => {
+  const html = page(
+    '<img srcset="data:image/gif;base64,AAA 1x, https://example.com/real.jpg 2x">'
+  )
+  t.is(await imageOf(html), 'https://example.com/real.jpg')
+})
+
+for (const lazy of [
+  '#',
+  'true',
+  'lazy',
+  '{{ image }}',
+  '{"w":1}',
+  '/img/{{ id }}.jpg',
+  '{"src":"/a.jpg"}'
+]) {
+  test(`skip data-src=${lazy} behind a placeholder`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" data-src='${lazy}'><img src="https://example.com/photo.jpg">`
+    )
+    t.is(
+      await imageOf(html, 'https://example.com/post/'),
+      'https://example.com/photo.jpg'
+    )
+  })
+}
+
+for (const [lazy, expected] of [
+  ['photo.jpg', 'https://example.com/post/photo.jpg'],
+  ['thumbs/DSCF0203', 'https://example.com/post/thumbs/DSCF0203'],
+  ['//cdn.example.com/photo', 'https://cdn.example.com/photo']
+]) {
+  test(`read data-src=${lazy} behind a placeholder`, async t => {
+    const html = page(`<img src="${PIXEL_GIF}" data-src="${lazy}">`)
+    t.is(await imageOf(html, 'https://example.com/post/'), expected)
+  })
+}
+
+test('keep an aria-hidden img inside an article', async t => {
+  const html = page(
+    '<article><img aria-hidden="true" src="/hero.jpg"></article>'
+  )
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('skip a 1x1 data gif with an uppercase scheme', async t => {
+  t.is(
+    await imageOf(afterImg(PIXEL_GIF.replace('data:', 'DATA:'))),
+    'https://example.com/photo.jpg'
+  )
+})
+
+test('ignore a data uri with an uppercase scheme in a lazy attribute', async t => {
+  const html = page(
+    `<article><img data-src="${gifOf(2, 2).replace(
+      'data:',
+      'DATA:'
+    )}"></article><img src="https://example.com/logo.png">`
+  )
+  t.is(await imageOf(html), 'https://example.com/logo.png')
+})

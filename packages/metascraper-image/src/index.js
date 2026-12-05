@@ -44,7 +44,7 @@ module.exports = () => {
       toImgImage('article img'),
       toImgImage('#content img'),
       toImgImage('img[alt*="author" i]'),
-      toImgImage('img')
+      toImgImage('img:not([aria-hidden="true"])')
     ]
   }
 
