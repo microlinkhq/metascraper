@@ -6,10 +6,12 @@ const metascraper = require('metascraper')([require('..')()])
 const { isGuessedPlaceholderUrl } = require('../src/placeholder')
 const { createImageValidator } = require('../src/validate')
 
-const checkWithoutImage = createImageValidator({
-  image: () => undefined,
+const isGuessedImage = createImageValidator({
   isPlaceholderUrl: isGuessedPlaceholderUrl
 })
+
+const checkWithoutImage = value =>
+  isGuessedImage(value, 'https://example.com/', () => undefined)
 
 const MAX_ELAPSED_MS = 1000
 
@@ -110,6 +112,23 @@ for (const [name, html] of [
         .join(', ')}">`
     )
   ],
+  ...[
+    ['no dot in a protocol-relative host', `//${'a'.repeat(2040)}`],
+    ['an encoded .mp4 extension', `/${'a'.repeat(2030)}.mp%34`],
+    ['an encoded dot before mp4', `/${'a'.repeat(2030)}%2Emp4`],
+    ['a tab after .mp4', `/${'a'.repeat(2030)}.mp4%09`],
+    ['three leading slashes', `///${'a'.repeat(2030)}.jpg`]
+  ].flatMap(([name, value]) => [
+    [`1,000 imgs with ${name}`, page(`<img src="${value}">`.repeat(1000))],
+    [
+      `1 srcset of 2,500 candidates with ${name}`,
+      page(
+        `<img src="/x.mp4" srcset="${Array(2500)
+          .fill(`${value} 1x`)
+          .join(', ')}">`
+      )
+    ]
+  ]),
   [
     '500 imgs with 2,000-character .mp4 names',
     page(`<img src="/${'a'.repeat(2000)}.mp4">`.repeat(500))
@@ -152,9 +171,7 @@ for (const [name, value] of [
   ['filename: 100k slashes', `/${'/'.repeat(100000)}blank.gif`]
 ]) {
   test.serial(`check ${name} in linear time`, async t => {
-    const elapsed = await elapsedOf(() =>
-      checkWithoutImage(value, { url: 'https://example.com/' })
-    )
+    const elapsed = await elapsedOf(() => checkWithoutImage(value))
     t.true(elapsed < MAX_ELAPSED_MS)
   })
 }

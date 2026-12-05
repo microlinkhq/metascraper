@@ -20,19 +20,17 @@ const isRejectedUrl = (value, baseUrl, { isPlaceholderUrl, maxLength }) => {
 }
 
 const isRejected = (value, baseUrl, options) =>
-  value === '' ||
+  value.trim() === '' ||
   (isDataUri(value)
     ? isPlaceholderDataUri(value)
     : isRejectedUrl(value, baseUrl, options))
 
 const createImageValidator =
-  ({ image, isPlaceholderUrl, maxLength = Infinity }) =>
-    (value, { url: baseUrl } = {}) => {
-      if (typeof value !== 'string') return undefined
-      const candidate = value.trim()
-      return isRejected(candidate, baseUrl, { isPlaceholderUrl, maxLength })
+  ({ isPlaceholderUrl, maxLength = Infinity }) =>
+    (value, baseUrl, image) =>
+      typeof value !== 'string' ||
+    isRejected(value.trim(), baseUrl, { isPlaceholderUrl, maxLength })
         ? undefined
-        : image(candidate, { url: baseUrl })
-    }
+        : image(value, { url: baseUrl })
 
 module.exports = { createImageValidator }

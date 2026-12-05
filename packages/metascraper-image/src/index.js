@@ -11,30 +11,38 @@ const {
 const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
 const { createImageValidator } = require('./validate')
 const { createImgSource, isInvisible } = require('./img')
+const { createBudgetPerDocument } = require('./budget')
 
 const MAX_GUESSED_URL_LENGTH = 2048
 
-const declaredImage = createImageValidator({
-  image,
-  isPlaceholderUrl: isBeaconUrl
-})
+const MAX_GUESSED_IMAGE_CALLS = 32
 
-const guessedImage = createImageValidator({
-  image,
+const isDeclaredImage = createImageValidator({ isPlaceholderUrl: isBeaconUrl })
+
+const isGuessedImage = createImageValidator({
   isPlaceholderUrl: isGuessedPlaceholderUrl,
   maxLength: MAX_GUESSED_URL_LENGTH
 })
 
-const toImage = toRule(declaredImage)
+const guessedImageBudgetOf = createBudgetPerDocument(
+  image,
+  MAX_GUESSED_IMAGE_CALLS
+)
 
-const imgSource = createImgSource((value, url) => guessedImage(value, { url }))
+const toImage = toRule((value, { url }) => isDeclaredImage(value, url, image))
+
+const imgSource = createImgSource(isGuessedImage)
+
+const firstIfItHasSrc = elements => elements.first().filter('[src]')
 
 const toImgImage =
-  (selector, isSkipped = () => false) =>
-    ({ htmlDom: $, url }) =>
-      $filter($, $(selector), el =>
-        isSkipped(el) ? undefined : imgSource(el, url)
+  (selector, { isSkipped = () => false, select = elements => elements } = {}) =>
+    ({ htmlDom: $, url }) => {
+      const budgetedImage = guessedImageBudgetOf($)
+      return $filter($, select($(selector)), el =>
+        isSkipped(el) ? undefined : imgSource(el, url, budgetedImage)
       )
+    }
 
 module.exports = () => {
   const rules = {
@@ -50,8 +58,10 @@ module.exports = () => {
       toImage($jsonld('image')),
       toImgImage('article img[src]'),
       toImgImage('#content img[src]'),
-      toImgImage('img[alt*="author" i]'),
-      toImgImage('img[src]:not([aria-hidden="true"])', isInvisible)
+      toImgImage('img[alt*="author" i]', { select: firstIfItHasSrc }),
+      toImgImage('img[src]:not([aria-hidden="true"])', {
+        isSkipped: isInvisible
+      })
     ]
   }
 
