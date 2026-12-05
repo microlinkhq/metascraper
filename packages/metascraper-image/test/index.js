@@ -677,6 +677,8 @@ for (const descriptors of [
   '1X',
   '1.x',
   '.x',
+  'x',
+  '-x',
   '-.5x',
   '100w 2h 3h',
   '50h 100w 2x'
