@@ -929,3 +929,17 @@ test('skip a placeholder data uri src with leading spaces', async t => {
   const html = page(`<img src=" ${PIXEL_GIF}"><img src="/real.jpg">`)
   t.is(await imageOf(html), 'https://example.com/real.jpg')
 })
+
+test('skip a 1x1 data gif whose header is longer than 256 characters', async t => {
+  const [header, payload] = PIXEL_GIF.split(',')
+  const src = `${header.replace(
+    ';base64',
+    `;charset=${'a'.repeat(300)};base64`
+  )},${payload}`
+  t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+})
+
+test('read a lazy value before a data src with leading spaces', async t => {
+  const html = page(`<img src=" ${pngOf(2, 2)}" data-src="/lazy.jpg">`)
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})

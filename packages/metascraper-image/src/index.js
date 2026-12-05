@@ -11,7 +11,7 @@ const {
 const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
 const { createImageValidator } = require('./validate')
 const { createImgSource, isInvisible } = require('./img')
-const { createBudgetPerDocument } = require('./budget')
+const { createBudgetPerExtraction } = require('./budget')
 
 const MAX_GUESSED_URL_LENGTH = 2048
 
@@ -24,7 +24,7 @@ const isGuessedImage = createImageValidator({
   maxLength: MAX_GUESSED_URL_LENGTH
 })
 
-const guessedImageBudgetOf = createBudgetPerDocument(
+const guessedImageBudgetOf = createBudgetPerExtraction(
   image,
   MAX_GUESSED_IMAGE_CALLS
 )
@@ -37,8 +37,9 @@ const firstIfItHasSrc = elements => elements.first().filter('[src]')
 
 const toImgImage =
   (selector, { isSkipped = () => false, select = elements => elements } = {}) =>
-    ({ htmlDom: $, url }) => {
-      const budgetedImage = guessedImageBudgetOf($)
+    extraction => {
+      const { htmlDom: $, url } = extraction
+      const budgetedImage = guessedImageBudgetOf(extraction)
       return $filter($, select($(selector)), el =>
         isSkipped(el) ? undefined : imgSource(el, url, budgetedImage)
       )

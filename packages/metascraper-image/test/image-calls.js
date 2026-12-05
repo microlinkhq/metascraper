@@ -164,3 +164,54 @@ for (const value of [
     }
   )
 }
+
+test.serial(
+  'give each extraction of one parsed document its own image() calls',
+  async t => {
+    const { load } = require(require.resolve('cheerio', {
+      paths: [require.resolve('metascraper')]
+    }))
+    const htmlDom = load(page(`${REJECTED_BY_IMAGE_ONLY}<img src="photo.jpg">`))
+    const images = []
+    for (let index = 0; index < 40; index++) {
+      const { image } = await metascraper({
+        htmlDom,
+        url: `https://site${index}.com/`
+      })
+      images.push(image)
+    }
+    t.deepEqual(
+      images,
+      images.map((_, index) => `https://site${index}.com/photo.jpg`)
+    )
+  }
+)
+
+test.serial('never spend image() calls on hidden imgs', async t => {
+  const hidden = `<img style="display:none" src="//${'a'.repeat(64)}">`
+  const result = await callsFor(`${hidden.repeat(40)}<img src="/real.jpg">`)
+  t.is(result.image, 'https://example.com/real.jpg')
+  t.deepEqual(result.calls, ['/real.jpg'])
+})
+
+test.serial(
+  'cap an img src with an upper-case data scheme like a url',
+  async t => {
+    const result = await callsFor(`<img src="Data://${'a'.repeat(3000)}">`)
+    t.is(result.image, null)
+    t.deepEqual(result.calls, [])
+  }
+)
+
+test.serial(
+  'drop a relative img that resolves past 2,048 characters',
+  async t => {
+    calls.length = 0
+    const { image } = await metascraper({
+      html: page('<img src="hero.jpg">'),
+      url: `https://example.com/${'a'.repeat(2100)}/`
+    })
+    t.is(image, null)
+    t.deepEqual(calls, [])
+  }
+)

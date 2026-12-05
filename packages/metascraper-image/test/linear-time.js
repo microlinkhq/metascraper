@@ -143,6 +143,20 @@ for (const [name, html] of [
   })
 }
 
+for (const length of [4000, 8000, 16000]) {
+  test.serial(
+    `extract 40 relative media imgs on a ${length}-character page url in linear time`,
+    async t => {
+      const html = page(
+        `${'<img src="x.mp%34">'.repeat(40)}<img src="/real.jpg">`
+      )
+      const url = `https://example.com/${'a'.repeat(length)}/`
+      const elapsed = await elapsedOf(() => metascraper({ html, url }))
+      t.true(elapsed < MAX_ELAPSED_MS)
+    }
+  )
+}
+
 for (const [name, value] of [
   ['BEACON_URLS fls: a 100k host label', `https://fls-${'a'.repeat(100000)}`],
   [

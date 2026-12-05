@@ -181,7 +181,7 @@ const findSrcsetImage = (srcset, toImageUrl) => {
   }
 }
 
-const isDataSource = src => src !== undefined && isDataUri(src)
+const isDataSource = src => src !== undefined && isDataUri(src.trim())
 
 const findLazySource = (el, toImageUrl) => {
   for (const attribute of LAZY_SOURCE_ATTRIBUTES) {

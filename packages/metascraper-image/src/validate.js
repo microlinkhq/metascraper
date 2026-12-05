@@ -1,6 +1,10 @@
 'use strict'
 
-const { isDataUri, isPlaceholderDataUri } = require('./placeholder')
+const {
+  hasLowercaseDataScheme,
+  isDataUri,
+  isPlaceholderDataUri
+} = require('./placeholder')
 const { isMediaPathname } = require('./media')
 
 const resolveUrl = (value, baseUrl) => {
@@ -10,19 +14,23 @@ const resolveUrl = (value, baseUrl) => {
 }
 
 const isRejectedUrl = (value, baseUrl, { isPlaceholderUrl, maxLength }) => {
-  if (value.length > maxLength) return true
   const resolved = resolveUrl(value, baseUrl)
   return (
     resolved === undefined ||
+    resolved.href.length > maxLength ||
     isMediaPathname(resolved.pathname) ||
     isPlaceholderUrl(resolved)
   )
 }
 
+const isRejectedDataUri = (value, { maxLength }) =>
+  isPlaceholderDataUri(value) ||
+  (!hasLowercaseDataScheme(value) && value.length > maxLength)
+
 const isRejected = (value, baseUrl, options) =>
   value === '' ||
   (isDataUri(value)
-    ? isPlaceholderDataUri(value)
+    ? isRejectedDataUri(value, options)
     : isRejectedUrl(value, baseUrl, options))
 
 const createImageValidator =

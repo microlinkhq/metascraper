@@ -35,19 +35,11 @@ const GIF_HEIGHT_OFFSET = 8
 const PNG_WIDTH_OFFSET = 16
 const PNG_HEIGHT_OFFSET = 20
 
-const BASE64_CHARS_PER_BYTE_GROUP = 4
-const BYTES_PER_BASE64_GROUP = 3
-const IMAGE_HEADER_BASE64_LENGTH =
-  Math.ceil((PNG_HEIGHT_OFFSET + 4) / BYTES_PER_BASE64_GROUP) *
-  BASE64_CHARS_PER_BYTE_GROUP
-
 const MAX_PIXEL_SIZE = 1
 
 const DATA_SCHEME = 'data:'
 
 const LOWERCASE_BIT = 0x20
-
-const MAX_DATA_URI_HEADER_LENGTH = 256
 
 const startsWith = (bytes, signature) =>
   bytes.subarray(0, signature.length).equals(signature)
@@ -79,14 +71,9 @@ const isTinyDimensions = ([width, height]) =>
   width <= MAX_PIXEL_SIZE && height <= MAX_PIXEL_SIZE
 
 const isPlaceholderDataUri = value => {
-  const header = BASE64_IMAGE_HEADER.exec(
-    value.slice(0, MAX_DATA_URI_HEADER_LENGTH)
-  )
+  const header = BASE64_IMAGE_HEADER.exec(value)
   if (!header) return false
-  const payload = value.slice(
-    header[0].length,
-    header[0].length + IMAGE_HEADER_BASE64_LENGTH
-  )
+  const payload = value.slice(header[0].length)
   const dimensions = readDimensions(
     header[1].toLowerCase(),
     Buffer.from(payload, 'base64')
@@ -112,12 +99,15 @@ const isDataUri = value => {
   return true
 }
 
+const hasLowercaseDataScheme = value => value.startsWith(DATA_SCHEME)
+
 const isGuessedPlaceholderUrl = url =>
   isBeaconUrl(url) || isPlaceholderFilename(url.pathname)
 
 module.exports = {
   MAX_PIXEL_SIZE,
   isBeaconUrl,
+  hasLowercaseDataScheme,
   isDataUri,
   isGuessedPlaceholderUrl,
   isPlaceholderDataUri

@@ -9,16 +9,16 @@ const createCallBudget = (fn, maxCalls) => {
   }
 }
 
-const createBudgetPerDocument = (fn, maxCalls) => {
+const createBudgetPerExtraction = (fn, maxCalls) => {
   const budgets = new WeakMap()
-  return $ => {
-    let budget = budgets.get($)
+  return extraction => {
+    let budget = budgets.get(extraction)
     if (budget === undefined) {
       budget = createCallBudget(fn, maxCalls)
-      budgets.set($, budget)
+      budgets.set(extraction, budget)
     }
     return budget
   }
 }
 
-module.exports = { createBudgetPerDocument }
+module.exports = { createBudgetPerExtraction }
