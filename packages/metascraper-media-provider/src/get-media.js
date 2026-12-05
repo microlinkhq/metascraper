@@ -46,7 +46,7 @@ const getMedia = async ({
       const { url, flags } = await getArgs({
         url: targetUrl,
         retryCount,
-        flags: DEFAULT_FLAGS
+        flags: { ...DEFAULT_FLAGS }
       })
 
       data = await run(url, flags, { timeout: getRemainingTimeout(), ...props })
