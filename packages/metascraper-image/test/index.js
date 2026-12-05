@@ -1241,3 +1241,34 @@ for (const [name, src] of [
     t.is(await imageOf(afterImg(src)), 'https://example.com/a.jpg')
   })
 }
+
+for (const src of [
+  'javascript:alert(1)',
+  'JavaScript:alert(1)',
+  'vbscript:x',
+  'about:blank',
+  'blob:https://example.com/a',
+  'ftp://example.com/a.jpg',
+  'mailto:a@example.com',
+  'file:///a.jpg'
+]) {
+  test(`skip an img src with the scheme of ${src}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+
+  test(`skip a declared og:image with the scheme of ${src}`, async t => {
+    t.is(
+      await imageOf(withMeta('og:image', src)),
+      'https://example.com/photo.jpg'
+    )
+  })
+}
+
+for (const [src, expected] of [
+  ['HTTP://example.com/a.jpg', 'http://example.com/a.jpg'],
+  ['//cdn.example.com/a.jpg', 'https://cdn.example.com/a.jpg']
+]) {
+  test(`read an img src with the web scheme of ${src}`, async t => {
+    t.is(await imageOf(afterImg(src)), expected)
+  })
+}

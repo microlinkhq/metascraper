@@ -16,10 +16,13 @@ const resolveUrl = (value, baseUrl) => {
   } catch (_) {}
 }
 
+const WEB_PROTOCOLS = new Set(['http:', 'https:'])
+
 const isRejectedUrl = (value, baseUrl, { isPlaceholderUrl, maxLength }) => {
   const resolved = resolveUrl(value, baseUrl)
   return (
     resolved === undefined ||
+    !WEB_PROTOCOLS.has(resolved.protocol) ||
     resolved.href.length > maxLength ||
     isMediaPathname(resolved.pathname) ||
     isPlaceholderUrl(resolved)

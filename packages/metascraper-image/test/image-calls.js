@@ -140,13 +140,13 @@ test.serial('decide an img again for another base url', async t => {
   t.is(second.image, 'https://example.org/y/photo.jpg')
 })
 
-for (const value of [
-  ' s:',
-  '\ts:',
-  ' https://example.com/a.jpg ',
-  '\n/a.jpg\n',
-  ' x ',
-  ' javascript:alert(1)'
+for (const [value, expectedCalls] of [
+  [' https://example.com/a.jpg ', [' https://example.com/a.jpg ']],
+  ['\n/a.jpg\n', ['\n/a.jpg\n']],
+  [' x ', [' x ']],
+  [' s:', []],
+  ['\ts:', []],
+  [' javascript:alert(1)', []]
 ]) {
   test.serial(
     `answer ${JSON.stringify(value)} as og:image the way image() does`,
@@ -157,7 +157,7 @@ for (const value of [
         url: 'https://example.com/'
       })
       t.is(actual ?? undefined, image(value, { url: 'https://example.com/' }))
-      t.deepEqual(calls, [value])
+      t.deepEqual(calls, expectedCalls)
     }
   )
 }
