@@ -8,33 +8,29 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-const {
-  isBeaconUrl,
-  isDataUri,
-  isPixelDataUri,
-  isPlaceholderUrl
-} = require('./placeholder')
-const { createImgSource } = require('./img')
+const { isDeclaredPlaceholder, isGuessedPlaceholder } = require('./placeholder')
+const { createImgSource, isInvisible } = require('./img')
 
 const withoutPlaceholders = isPlaceholder => (value, opts) => {
-  if (isPixelDataUri(value)) return undefined
+  if (typeof value === 'string' && isPlaceholder(value)) return undefined
   const result = image(value, opts)
-  if (result === undefined) return undefined
-  return !isDataUri(result) && isPlaceholder(result) ? undefined : result
+  return result === undefined || isPlaceholder(result) ? undefined : result
 }
 
-const declaredImage = withoutPlaceholders(isBeaconUrl)
+const declaredImage = withoutPlaceholders(isDeclaredPlaceholder)
 
-const guessedImage = withoutPlaceholders(isPlaceholderUrl)
+const guessedImage = withoutPlaceholders(isGuessedPlaceholder)
 
 const toImage = toRule(declaredImage)
 
 const imgSource = createImgSource((value, url) => guessedImage(value, { url }))
 
 const toImgImage =
-  selector =>
+  (selector, isSkipped = () => false) =>
     ({ htmlDom: $, url }) =>
-      $filter($, $(selector), el => imgSource(el, url))
+      $filter($, $(selector), el =>
+        isSkipped(el) ? undefined : imgSource(el, url)
+      )
 
 module.exports = () => {
   const rules = {
@@ -51,7 +47,7 @@ module.exports = () => {
       toImgImage('article img'),
       toImgImage('#content img'),
       toImgImage('img[alt*="author" i]'),
-      toImgImage('img:not([aria-hidden="true"])')
+      toImgImage('img:not([aria-hidden="true"])', isInvisible)
     ]
   }
 

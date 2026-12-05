@@ -67,3 +67,8 @@ test('false', t => {
   t.false(validator('https://www.amazon.example/x'))
   t.false(validator('https://co.uk/x'))
 })
+
+test('false for a value without a hostname', t => {
+  t.false(validator('not a url'))
+  t.false(validator('file:///amazon.com'))
+})

@@ -68,7 +68,12 @@ for (const beacon of [
 
 for (const image of [
   'https://www.facebook.com/tr/photo.jpg',
-  'https://example.com/blog/sbbi/photo.jpg'
+  'https://lookaside.facebook.com/tr/',
+  'https://example.com/blog/sbbi/photo.jpg',
+  'https://cdn.example.com/sbbi/?img=1',
+  'https://notat.co/1/i/adsct',
+  'https://example.com/?u=bat.bing.com/action/',
+  'https://example.com/?u=fls-eu.amazon.com/1/batch/'
 ]) {
   test(`keep ${image}, which only looks like a beacon`, async t => {
     t.is(await imageOf(page(`<img src="${image}">`)), image)
@@ -268,11 +273,15 @@ test('keep an img that fades in from opacity 0', async t => {
   t.is(await imageOf(html), 'https://example.com/hero.jpg')
 })
 
-test('skip a hidden img inside an article', async t => {
+test('keep a hidden img inside an article', async t => {
   const html = page(
-    '<article><img src="https://example.com/hidden.jpg" style="display:none"><img src="https://example.com/article.jpg"></article><img src="https://example.com/other.jpg">'
+    '<article><img src="https://example.com/hero.jpg" style="visibility:hidden"></article><img src="https://example.com/avatar.jpg">'
   )
-  t.is(await imageOf(html), 'https://example.com/article.jpg')
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('skip a lone hidden img', async t => {
+  t.is(await imageOf(page('<img src="/hero.jpg" hidden>')), null)
 })
 
 test('keep a declared og:image named pixel.png', async t => {
@@ -471,7 +480,7 @@ for (const [name, html] of [
 
 test('read the srcset url before descriptors with commas inside parentheses', async t => {
   const html = page(
-    `<img src="${PIXEL_GIF}" srcset="data:image/gif;base64,AAA (a, b) 1x, https://example.com/real.jpg 2x">`
+    `<img src="${PIXEL_GIF}" srcset="data:image/gif;base64,AAA (a, /b.jpg) 1x, https://example.com/real.jpg 2x">`
   )
   t.is(await imageOf(html), 'https://example.com/real.jpg')
 })
@@ -526,4 +535,141 @@ test('skip a 1x1 data gif with a line break in its payload', async t => {
     await imageOf(afterImg(PIXEL_GIF.replace('base64,', 'base64,\n'))),
     'https://example.com/photo.jpg'
   )
+})
+
+for (const srcset of ['undefined', 'null', '{{image}} 2x']) {
+  test(`skip an img whose only source is srcset="${srcset}"`, async t => {
+    const html = page(`<img srcset="${srcset}"><img src="/real.jpg">`)
+    t.is(
+      await imageOf(html, 'https://example.com/a/'),
+      'https://example.com/real.jpg'
+    )
+  })
+
+  test(`skip an article img whose only source is srcset="${srcset}"`, async t => {
+    const html = page(
+      `<article><img srcset="${srcset}"><img src="/hero.jpg"></article><img src="/real.jpg">`
+    )
+    t.is(
+      await imageOf(html, 'https://example.com/a/'),
+      'https://example.com/hero.jpg'
+    )
+  })
+
+  test(`skip data-srcset="${srcset}" behind a placeholder`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" data-srcset="${srcset}"><img src="/real.jpg">`
+    )
+    t.is(
+      await imageOf(html, 'https://example.com/a/'),
+      'https://example.com/real.jpg'
+    )
+  })
+}
+
+test('read a srcset without spaces after its commas as one url, as browsers do', async t => {
+  const html = page('<img srcset="/a.jpg,/b.jpg"><img src="/real.jpg">')
+  t.is(
+    await imageOf(html, 'https://example.com/a/'),
+    'https://example.com/a.jpg,/b.jpg'
+  )
+})
+
+test('ignore an unbalanced parenthesis in srcset descriptors', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset="data:x a), /b.jpg">`)
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
+})
+
+test('read the next srcset entry after one that ends in a comma', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset="{{x}}, /b.jpg 2x">`)
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
+})
+
+test('read a srcset entry after a data url that ends in a comma', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset="${PIXEL_GIF}, /b.jpg">`)
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
+})
+
+test('skip leading commas in srcset', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset=", /a.jpg 1x">`)
+  t.is(await imageOf(html), 'https://example.com/a.jpg')
+})
+
+for (const [width, height] of [
+  ['1', '600'],
+  ['600', '1'],
+  ['1%', '1%'],
+  ['1em', '1em']
+]) {
+  test(`keep an img whose size is ${width} by ${height}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" width="${width}" height="${height}"><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+test('skip an img whose size is 1px by 0.5', async t => {
+  const html = page(
+    '<img src="https://example.com/a.jpg" width="1px" height=" 0.5 "><img src="https://example.com/photo.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+for (const style of [
+  'xdisplay:none',
+  'display:none-ish',
+  'color:red;display:noneish'
+]) {
+  test(`keep an img styled ${style}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" style="${style}"><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+test('skip an img hidden after another declaration', async t => {
+  const html = page(
+    '<img src="https://example.com/a.jpg" style="color:red;display:none"><img src="https://example.com/photo.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+test('skip a 1x1 data gif with parameters before base64', async t => {
+  const src = PIXEL_GIF.replace('image/gif;', 'image/gif;charset=utf-8;')
+  t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+})
+
+test('keep a data gif whose signature is not GIF8', async t => {
+  const bytes = Buffer.from(PIXEL_GIF.split(',')[1], 'base64')
+  bytes[3] = 0x39
+  const src = toDataUri('gif', bytes)
+  t.is(await imageOf(page(`<img src="${src}">`)), src)
+})
+
+test('keep a declared og:image under an unrelated /sbbi/ path', async t => {
+  const image = 'https://cdn.example.com/sbbi/?img=1'
+  t.is(await imageOf(withMeta('og:image', image)), image)
+})
+
+test('skip leading commas glued to the first srcset url', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" srcset=",/a.jpg 1x">`)
+  t.is(await imageOf(html), 'https://example.com/a.jpg')
+})
+
+for (const beacon of [
+  '//www.facebook.com/tr?id=123&ev=PageView',
+  '//t.co/1/i/adsct?bci=4'
+]) {
+  test(`skip the protocol-relative beacon ${beacon}`, async t => {
+    t.is(await imageOf(afterImg(beacon)), 'https://example.com/photo.jpg')
+  })
+}
+
+test('keep the first img of a page when it fades in from opacity 0', async t => {
+  const html = page(
+    '<img src="https://example.com/a.jpg" style="opacity:0"><img src="https://example.com/photo.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/a.jpg')
 })
