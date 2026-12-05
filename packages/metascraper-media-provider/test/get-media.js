@@ -104,3 +104,24 @@ test('an args callback that writes into flags never changes the defaults', async
   t.is(seen.length, 4)
   for (const flags of seen) t.deepEqual(flags, defaults)
 })
+
+test('the factory runs youtube-dl through the runner it is given', async t => {
+  const createGetMedia = require('../src/get-media')
+  const calls = []
+  const getMediaOf = createGetMedia({
+    retry: 0,
+    timeout: 1000,
+    run: async (url, flags, opts) => {
+      calls.push({ url, flags, opts })
+      return { title: 'from the runner' }
+    }
+  })
+
+  const result = await getMediaOf('https://example.com/watch')
+
+  t.deepEqual(result, { title: 'from the runner' })
+  t.is(calls.length, 1)
+  t.is(calls[0].url, 'https://example.com/watch')
+  t.true(calls[0].flags.dumpSingleJson)
+  t.is(typeof calls[0].opts.timeout, 'number')
+})

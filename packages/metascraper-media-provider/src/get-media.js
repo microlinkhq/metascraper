@@ -70,6 +70,7 @@ module.exports = ({
   timeout = 30000,
   retry = 2,
   args: getArgs = ({ url, flags }) => ({ url, flags }),
+  run,
   ...props
 }) =>
   asyncMemoizeOne(targetUrl =>
@@ -78,7 +79,8 @@ module.exports = ({
       getArgs,
       retry,
       timeout,
-      props
+      props,
+      run
     })
   )
 
