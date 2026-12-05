@@ -1272,3 +1272,33 @@ for (const [src, expected] of [
     t.is(await imageOf(afterImg(src)), expected)
   })
 }
+
+for (const src of [
+  'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+  'data:application/javascript,alert(1)',
+  'DATA:text/html,x',
+  'data:,hello',
+  'data:imagex/png,x',
+  'data:text/plain;image/png,x',
+  'data:image'
+]) {
+  test(`skip an img src with the non-image data uri ${src}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+
+  test(`skip a declared og:image with the non-image data uri ${src}`, async t => {
+    t.is(
+      await imageOf(withMeta('og:image', src)),
+      'https://example.com/photo.jpg'
+    )
+  })
+}
+
+for (const src of [
+  'data:Image/SVG+XML,%3Csvg%3E%3C/svg%3E',
+  'data:image/svg+xml;charset=utf-8,%3Csvg%3E%3C/svg%3E'
+]) {
+  test(`read an img src with the image data uri ${src}`, async t => {
+    t.is(await imageOf(page(`<img src="${src}">`)), src)
+  })
+}

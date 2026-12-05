@@ -3,6 +3,7 @@
 const {
   hasLowercaseDataScheme,
   isDataUri,
+  isImageDataUri,
   isPlaceholderDataUri
 } = require('./placeholder')
 const { isMediaPathname } = require('./media')
@@ -30,6 +31,7 @@ const isRejectedUrl = (value, baseUrl, { isPlaceholderUrl, maxLength }) => {
 }
 
 const isRejectedDataUri = (value, { maxLength }) =>
+  !isImageDataUri(value) ||
   isPlaceholderDataUri(value) ||
   (!hasLowercaseDataScheme(value) && value.length > maxLength)
 

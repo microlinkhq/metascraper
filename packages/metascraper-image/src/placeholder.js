@@ -84,6 +84,19 @@ const isDataUri = value =>
 
 const hasLowercaseDataScheme = value => value.startsWith(DATA_SCHEME)
 
+const IMAGE_MEDIA_TYPE = 'image/'
+
+const mediaTypeOf = dataUri => {
+  const comma = dataUri.indexOf(',')
+  const header = dataUri.slice(
+    DATA_SCHEME.length,
+    comma === -1 ? dataUri.length : comma
+  )
+  return header.split(';', 1)[0].toLowerCase()
+}
+
+const isImageDataUri = value => mediaTypeOf(value).startsWith(IMAGE_MEDIA_TYPE)
+
 const isGuessedPlaceholderUrl = url =>
   isBeaconUrl(url) || isPlaceholderFilename(url.pathname)
 
@@ -93,5 +106,6 @@ module.exports = {
   hasLowercaseDataScheme,
   isDataUri,
   isGuessedPlaceholderUrl,
+  isImageDataUri,
   isPlaceholderDataUri
 }
