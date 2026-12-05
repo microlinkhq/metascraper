@@ -4,12 +4,14 @@ const { $jsonld, $meta, image, toRule } = require('@metascraper/helpers')
 
 const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
 const { createImageValidator } = require('./validate')
-const { createImgSource, isInvisible } = require('./img')
-const { createBudgetPerExtraction } = require('./budget')
+const { findImgSource, isInvisible } = require('./img')
+const { createBudget, perExtraction } = require('./budget')
 
 const MAX_GUESSED_URL_LENGTH = 2048
 
 const MAX_GUESSED_CANDIDATES = 64
+
+const LAST_RESORT_CANDIDATES = 8
 
 const isDeclaredImage = createImageValidator({ isPlaceholderUrl: isBeaconUrl })
 
@@ -18,26 +20,40 @@ const isGuessedImage = createImageValidator({
   maxLength: MAX_GUESSED_URL_LENGTH
 })
 
-const candidateBudgetOf = createBudgetPerExtraction(MAX_GUESSED_CANDIDATES)
+const extractionStateOf = perExtraction(() => ({
+  budget: createBudget(MAX_GUESSED_CANDIDATES),
+  rejected: new WeakSet()
+}))
 
 const toImage = toRule((value, { url }) => isDeclaredImage(value, url, image))
-
-const imgSource = createImgSource()
 
 const firstIfItHasSrc = elements => elements.first().filter('[src]')
 
 const toImgImage =
-  (selector, { isSkipped = () => false, select = elements => elements } = {}) =>
+  (
+    selector,
+    {
+      isSkipped = () => false,
+      select = elements => elements,
+      minimumCandidates = 0
+    } = {}
+  ) =>
     extraction => {
       const { htmlDom: $, url } = extraction
-      const budget = candidateBudgetOf(extraction)
-      const toImageUrl = value =>
-        budget.spend() ? isGuessedImage(value, url, image) : undefined
+      const { budget, rejected } = extractionStateOf(extraction)
+      budget.topUp(minimumCandidates)
+      let isCutShort = false
+      const toImageUrl = value => {
+        if (budget.spend()) return isGuessedImage(value, url, image)
+        isCutShort = true
+      }
       for (const node of select($(selector)).toArray()) {
         if (budget.isSpent()) return
         const el = $(node)
-        const found = isSkipped(el) ? undefined : imgSource(el, url, toImageUrl)
+        if (rejected.has(node) || isSkipped(el)) continue
+        const found = findImgSource(el, toImageUrl)
         if (found) return found
+        if (!isCutShort) rejected.add(node)
       }
     }
 
@@ -57,7 +73,8 @@ module.exports = () => {
       toImgImage('#content img[src]'),
       toImgImage('img[alt*="author" i]', { select: firstIfItHasSrc }),
       toImgImage('img[src]:not([aria-hidden="true"])', {
-        isSkipped: isInvisible
+        isSkipped: isInvisible,
+        minimumCandidates: LAST_RESORT_CANDIDATES
       })
     ]
   }

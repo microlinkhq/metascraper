@@ -21,14 +21,45 @@ const PIXEL_GIF =
 const page = body =>
   `<!DOCTYPE html><html><head></head><body>${body}</body></html>`
 
+const blankList = Array(32).fill('/blank.gif').join(', ')
+
+const imgWithEveryCandidate = `<img src=/blank.gif data-src=/blank.gif data-lazy-src=/blank.gif data-original=/blank.gif data-srcset="${blankList}" data-lazy-srcset="${blankList}" srcset="${blankList}">`
+
 const elapsedOf = async run => {
   const start = performance.now()
   await run()
   return performance.now() - start
 }
 
-const extractionTimeOf = html =>
-  elapsedOf(() => metascraper({ html, url: 'https://example.com/' }))
+const GROWTH = 4
+
+const MAX_GROWTH_RATIO = 8
+
+const RUNS = 3
+
+const medianOf = values =>
+  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+
+const medianElapsedOf = async run => {
+  const elapsed = []
+  for (let index = 0; index < RUNS; index++) elapsed.push(await elapsedOf(run))
+  return medianOf(elapsed)
+}
+
+const EXAMPLE_URL = 'https://example.com/'
+
+const extractionOf = input =>
+  typeof input === 'string'
+    ? () => metascraper({ html: input, url: EXAMPLE_URL })
+    : () => metascraper(input)
+
+const growthOf = async inputOfScale => {
+  const base = await medianElapsedOf(extractionOf(inputOfScale(1)))
+  const grown = await medianElapsedOf(extractionOf(inputOfScale(GROWTH)))
+  return { base, grown, ratio: grown / base }
+}
+
+const extractionTimeOf = html => elapsedOf(extractionOf(html))
 
 for (const [name, html] of [
   ['10k commas in srcset', page(`<img srcset="${','.repeat(10000)}">`)],
@@ -84,7 +115,17 @@ for (const [name, html] of [
   [
     'IMAGE_EXTENSION: a lazy value of 20k ".jpg" without an end',
     page(`<img src="${PIXEL_GIF}" data-src="${'.jpg'.repeat(20000)}x">`)
-  ],
+  ]
+]) {
+  test.serial(`extract ${name} in linear time`, async t => {
+    t.true((await extractionTimeOf(html)) < MAX_ELAPSED_MS)
+  })
+}
+
+const srcsetOf = (count, candidate) =>
+  Array(count).fill(`${candidate} 1x`).join(', ')
+
+for (const [name, inputOfScale] of [
   ...[
     ['src', value => `<img src="${value}">`],
     ['data-src', value => `<img src="${PIXEL_GIF}" data-src="${value}">`],
@@ -101,16 +142,18 @@ for (const [name, html] of [
       `//cdn.example.com/${'a'.repeat(2000)}/blank.gif`
     ].map(beacon => [
       `1,000 protocol-relative ${beacon.slice(2, 14)} in ${attribute}`,
-      page(imgOf(beacon).repeat(1000))
+      scale => page(imgOf(beacon).repeat(1000 * scale))
     ])
   ),
   [
     '1 img with 1,000 protocol-relative beacons in srcset',
-    page(
-      `<img src="${PIXEL_GIF}" srcset="${Array(1000)
-        .fill(`//t.co/1/i/adsct/${'a'.repeat(2000)}.jpg 1x`)
-        .join(', ')}">`
-    )
+    scale =>
+      page(
+        `<img src="${PIXEL_GIF}" srcset="${srcsetOf(
+          1000 * scale,
+          `//t.co/1/i/adsct/${'a'.repeat(2000)}.jpg`
+        )}">`
+      )
   ],
   ...[
     ['no dot in a protocol-relative host', `//${'a'.repeat(2040)}`],
@@ -119,28 +162,43 @@ for (const [name, html] of [
     ['a tab after .mp4', `/${'a'.repeat(2030)}.mp4%09`],
     ['three leading slashes', `///${'a'.repeat(2030)}.jpg`]
   ].flatMap(([name, value]) => [
-    [`1,000 imgs with ${name}`, page(`<img src="${value}">`.repeat(1000))],
     [
-      `1 srcset of 2,500 candidates with ${name}`,
-      page(
-        `<img src="/x.mp4" srcset="${Array(2500)
-          .fill(`${value} 1x`)
-          .join(', ')}">`
-      )
+      `1,000 imgs with ${name}`,
+      scale => page(`<img src="${value}">`.repeat(1000 * scale))
+    ],
+    [
+      `1 srcset of 625 candidates with ${name}`,
+      scale =>
+        page(`<img src="/x.mp4" srcset="${srcsetOf(625 * scale, value)}">`)
     ]
   ]),
   [
-    '500 imgs with 2,000-character .mp4 names',
-    page(`<img src="/${'a'.repeat(2000)}.mp4">`.repeat(500))
+    '1,000 imgs with 2,000-character .mp4 names',
+    scale => page(`<img src="/${'a'.repeat(2000)}.mp4">`.repeat(1000 * scale))
   ],
   [
     '500 imgs with 5,000-character .mp4 names',
-    page(`<img src="/${'a'.repeat(5000)}.mp4">`.repeat(500))
-  ]
+    scale => page(`<img src="/${'a'.repeat(5000)}.mp4">`.repeat(500 * scale))
+  ],
+  ...[
+    [1500, 100],
+    [750, 4000]
+  ].map(([imgs, length]) => [
+    `${imgs} imgs of 100 candidates on a ${length}-character page url`,
+    scale => ({
+      html: page(imgWithEveryCandidate.repeat(imgs * scale)),
+      url: `https://example.com/${'a'.repeat(length * scale)}`
+    })
+  ])
 ]) {
-  test.serial(`extract ${name} in linear time`, async t => {
-    t.true((await extractionTimeOf(html)) < MAX_ELAPSED_MS)
-  })
+  test.serial(
+    `extract ${name} in linear time, grown ${GROWTH} times`,
+    async t => {
+      const { base, grown, ratio } = await growthOf(inputOfScale)
+      t.log(`${base.toFixed(1)} ms, then ${grown.toFixed(1)} ms`)
+      t.true(ratio < MAX_GROWTH_RATIO)
+    }
+  )
 }
 
 for (const length of [4000, 8000, 16000]) {
@@ -153,26 +211,6 @@ for (const length of [4000, 8000, 16000]) {
       const url = `https://example.com/${'a'.repeat(length)}/`
       const elapsed = await elapsedOf(() => metascraper({ html, url }))
       t.true(elapsed < MAX_ELAPSED_MS)
-    }
-  )
-}
-
-const blankList = Array(32).fill('/blank.gif').join(', ')
-
-const imgWithEveryCandidate = `<img src=/blank.gif data-src=/blank.gif data-lazy-src=/blank.gif data-original=/blank.gif data-srcset="${blankList}" data-lazy-srcset="${blankList}" srcset="${blankList}">`
-
-for (const [imgs, length] of [
-  [6000, 100],
-  [3000, 16000]
-]) {
-  test.serial(
-    `extract ${imgs} imgs of 100 candidates on a ${length}-character page url in linear time`,
-    async t => {
-      const html = page(imgWithEveryCandidate.repeat(imgs))
-      const url = `https://example.com/${'a'.repeat(length)}`
-      t.true(
-        (await elapsedOf(() => metascraper({ html, url }))) < MAX_ELAPSED_MS
-      )
     }
   )
 }

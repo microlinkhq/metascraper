@@ -8,20 +8,23 @@ const createBudget = size => {
       remaining--
       return true
     },
-    isSpent: () => remaining === 0
-  }
-}
-
-const createBudgetPerExtraction = size => {
-  const budgets = new WeakMap()
-  return extraction => {
-    let budget = budgets.get(extraction)
-    if (budget === undefined) {
-      budget = createBudget(size)
-      budgets.set(extraction, budget)
+    isSpent: () => remaining === 0,
+    topUp: minimum => {
+      remaining = Math.max(remaining, minimum)
     }
-    return budget
   }
 }
 
-module.exports = { createBudgetPerExtraction }
+const perExtraction = create => {
+  const states = new WeakMap()
+  return extraction => {
+    let state = states.get(extraction)
+    if (state === undefined) {
+      state = create()
+      states.set(extraction, state)
+    }
+    return state
+  }
+}
+
+module.exports = { createBudget, perExtraction }

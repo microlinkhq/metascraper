@@ -18,13 +18,17 @@ const PIXEL_GIF =
 const page = body =>
   `<!DOCTYPE html><html><head></head><body>${body}</body></html>`
 
-const callsFor = async body => {
+const callsFor = async (body, url = 'https://example.com/') => {
   calls.length = 0
-  const { image } = await metascraper({
-    html: page(body),
-    url: 'https://example.com/'
-  })
+  const { image } = await metascraper({ html: page(body), url })
   return { image, calls: [...calls] }
+}
+
+const loadHtml = html => {
+  const { load } = require(require.resolve('cheerio', {
+    paths: [require.resolve('metascraper')]
+  }))
+  return load(html)
 }
 
 const REJECTED_BY_IMAGE_ONLY = `<img src="//${'a'.repeat(64)}">`
@@ -100,7 +104,7 @@ test.serial('count candidates across every img rule and attribute', async t => {
     .fill('/pixel.gif 1x')
     .join(', ')}">`
   const result = await callsFor(
-    `<article>${lazy}</article><div id="content">${lazy}</div><img src="/real.jpg">`
+    `<article>${lazy}</article><div id="content">${lazy}<img aria-hidden="true" src="/real.jpg"></div>`
   )
   t.is(result.image, null)
   t.deepEqual(result.calls, [])
@@ -128,10 +132,7 @@ test.serial('never call image() for an upper-case media extension', async t => {
 })
 
 test.serial('decide an img again for another base url', async t => {
-  const { load } = require(require.resolve('cheerio', {
-    paths: [require.resolve('metascraper')]
-  }))
-  const htmlDom = load(page('<img src="photo.jpg">'))
+  const htmlDom = loadHtml(page('<img src="photo.jpg">'))
   const first = await metascraper({ htmlDom, url: 'https://example.com/x/' })
   const second = await metascraper({ htmlDom, url: 'https://example.org/y/' })
   t.is(first.image, 'https://example.com/x/photo.jpg')
@@ -163,10 +164,9 @@ for (const value of [
 test.serial(
   'give each extraction of one parsed document its own image() calls',
   async t => {
-    const { load } = require(require.resolve('cheerio', {
-      paths: [require.resolve('metascraper')]
-    }))
-    const htmlDom = load(page(`${REJECTED_BY_IMAGE_ONLY}<img src="photo.jpg">`))
+    const htmlDom = loadHtml(
+      page(`${REJECTED_BY_IMAGE_ONLY}<img src="photo.jpg">`)
+    )
     const images = []
     for (let index = 0; index < 40; index++) {
       const { image } = await metascraper({
@@ -224,10 +224,7 @@ test.serial(
 )
 
 test.serial('stop walking imgs once the budget is spent', async t => {
-  const { load } = require(require.resolve('cheerio', {
-    paths: [require.resolve('metascraper')]
-  }))
-  const $ = load(page('<img src="/blank.gif">'.repeat(10000)))
+  const $ = loadHtml(page('<img src="/blank.gif">'.repeat(10000)))
   let lookups = 0
   const htmlDom = Object.assign((...args) => {
     lookups++
@@ -237,3 +234,112 @@ test.serial('stop walking imgs once the budget is spent', async t => {
   t.is(image, null)
   t.true(lookups < 1000)
 })
+
+for (const [name, body, expected] of [
+  [
+    'a spent budget',
+    `${'<img src=/blank.gif>'.repeat(64)}<img src=/real.jpg>`,
+    null
+  ],
+  [
+    'the 64th candidate',
+    `${'<img src=/blank.gif>'.repeat(63)}<img src=/real.jpg>`,
+    'https://example.com/real.jpg'
+  ],
+  [
+    'rejections an earlier rule made',
+    `<article>${'<img src=/blank.gif>'.repeat(
+      40
+    )}</article><img src=/real.jpg>`,
+    'https://example.com/real.jpg'
+  ]
+]) {
+  test.serial(
+    `answer the same parsed document and url the same way every time, with ${name}`,
+    async t => {
+      const htmlDom = loadHtml(page(body))
+      const images = []
+      for (let run = 0; run < 3; run++) {
+        const { image } = await metascraper({
+          htmlDom,
+          url: 'https://example.com/'
+        })
+        images.push(image)
+      }
+      t.deepEqual(images, [expected, expected, expected])
+    }
+  )
+}
+
+const ALCAZAR_THUMBS = count =>
+  Array.from(
+    { length: count },
+    (_, index) => `<img src="/photos/l'alcazar/thumbs/DSCF${index}.jpg">`
+  ).join('')
+
+for (const thumbs of [63, 64, 200]) {
+  test.serial(
+    `return the last-resort img after ${thumbs} article imgs that image() rejects`,
+    async t => {
+      const result = await callsFor(
+        `<header><img src="/res/logo.png"></header><article>${ALCAZAR_THUMBS(
+          thumbs
+        )}</article>`,
+        'https://espagne.seville.af24.fr/alcazar/index.html'
+      )
+      t.is(result.image, 'https://espagne.seville.af24.fr/res/logo.png')
+    }
+  )
+}
+
+test.serial(
+  'give the last-resort rule 8 candidates once the earlier rules spent the budget',
+  async t => {
+    const result = await callsFor(
+      `<article>${REJECTED_BY_IMAGE_ONLY.repeat(
+        64
+      )}</article>${REJECTED_BY_IMAGE_ONLY.repeat(20)}<img src="/real.jpg">`
+    )
+    t.is(result.image, null)
+    t.is(result.calls.length, 72)
+  }
+)
+
+test.serial(
+  'return the last-resort img that is the 8th candidate after a spent budget',
+  async t => {
+    const result = await callsFor(
+      `<article>${REJECTED_BY_IMAGE_ONLY.repeat(
+        64
+      )}</article>${REJECTED_BY_IMAGE_ONLY.repeat(7)}<img src="/real.jpg">`
+    )
+    t.is(result.image, 'https://example.com/real.jpg')
+    t.is(result.calls.length, 72)
+  }
+)
+
+test.serial(
+  'skip imgs an earlier rule rejected without spending the budget again',
+  async t => {
+    const result = await callsFor(
+      `<article>${REJECTED_BY_IMAGE_ONLY.repeat(
+        60
+      )}</article><img src="/real.jpg">`
+    )
+    t.is(result.image, 'https://example.com/real.jpg')
+    t.is(result.calls.length, 61)
+  }
+)
+
+test.serial(
+  'decide again in the last-resort rule an img the budget cut short',
+  async t => {
+    const result = await callsFor(
+      `<article>${'<img src="/blank.gif">'.repeat(
+        63
+      )}<img src="/blank.gif" data-src="/real.jpg"></article>`
+    )
+    t.is(result.image, 'https://example.com/real.jpg')
+    t.deepEqual(result.calls, ['/real.jpg'])
+  }
+)

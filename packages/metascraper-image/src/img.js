@@ -201,16 +201,4 @@ const findSource = (el, toImageUrl) => {
 const findImgSource = (el, toImageUrl) =>
   isTrackingPixel(el) ? undefined : findSource(el, toImageUrl)
 
-const createImgSource = () => {
-  const verdicts = new WeakMap()
-  return (el, url, toImageUrl) => {
-    const node = el.get(0)
-    const cached = verdicts.get(node)
-    if (cached !== undefined && cached.url === url) return cached.image
-    const image = findImgSource(el, toImageUrl)
-    verdicts.set(node, { url, image })
-    return image
-  }
-}
-
-module.exports = { createImgSource, isInvisible }
+module.exports = { findImgSource, isInvisible }

@@ -73,7 +73,8 @@ for (const image of [
   'https://cdn.example.com/sbbi/?img=1',
   'https://notat.co/1/i/adsct',
   'https://example.com/?u=bat.bing.com/action/',
-  'https://example.com/?u=fls-eu.amazon.com/1/batch/'
+  'https://example.com/?u=fls-eu.amazon.com/1/batch/',
+  'https://fls-.amazon.com/1/batch/a.jpg'
 ]) {
   test(`keep ${image}, which only looks like a beacon`, async t => {
     t.is(await imageOf(page(`<img src="${image}">`)), image)
@@ -950,6 +951,13 @@ test('read a lazy value before a data src with leading spaces', async t => {
 test('skip an img whose width and height are 1 px with a space', async t => {
   const html = page(
     '<img width="1 px" height="1 px" src="/a.jpg"><img src="/b.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
+})
+
+test('skip an img whose width and height are 1 PX in upper case', async t => {
+  const html = page(
+    '<img width="1PX" height="1PX" src="/a.jpg"><img src="/b.jpg">'
   )
   t.is(await imageOf(html), 'https://example.com/b.jpg')
 })
