@@ -7,7 +7,7 @@ const { createImageValidator } = require('./validate')
 const { findImgSource, isInvisible } = require('./img')
 const { createBudget, perExtraction } = require('./budget')
 
-const MAX_GUESSED_URL_LENGTH = 2048
+const MAX_GUESSED_URL_LENGTH = 8192
 
 const MAX_GUESSED_CANDIDATES = 64
 

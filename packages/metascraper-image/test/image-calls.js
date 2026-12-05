@@ -42,7 +42,7 @@ const REJECTED = [
   '<img src="https://www.smyk.com/sbbi/?sbbpg=utMedia">',
   '<img src="/v/clip.mp4">',
   '<img src="/v/mp4">',
-  `<img src="/${'a'.repeat(2049)}.jpg">`,
+  `<img src="/${'a'.repeat(8193)}.jpg">`,
   '<img src="http://[::1">',
   `<img src="${PIXEL_GIF}" data-src="//t.co/1/i/adsct">`,
   `<img src="${PIXEL_GIF}" srcset="/spacer.gif 1x, //www.facebook.com/tr?id=1 2x">`
@@ -193,19 +193,19 @@ test.serial('never spend the budget on hidden imgs', async t => {
 test.serial(
   'cap an img src with an upper-case data scheme like a url',
   async t => {
-    const result = await callsFor(`<img src="Data://${'a'.repeat(3000)}">`)
+    const result = await callsFor(`<img src="Data://${'a'.repeat(9000)}">`)
     t.is(result.image, null)
     t.deepEqual(result.calls, [])
   }
 )
 
 test.serial(
-  'drop a relative img that resolves past 2,048 characters',
+  'drop a relative img that resolves past 8,192 characters',
   async t => {
     calls.length = 0
     const { image } = await metascraper({
       html: page('<img src="hero.jpg">'),
-      url: `https://example.com/${'a'.repeat(2100)}/`
+      url: `https://example.com/${'a'.repeat(8200)}/`
     })
     t.is(image, null)
     t.deepEqual(calls, [])
