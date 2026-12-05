@@ -318,13 +318,13 @@ const isVideoContentType = isContentType(Object.keys(videoExtensions))
 
 const isAudioContentType = isContentType(Object.keys(audioExtensions))
 
-const lastPathSeparator = str =>
+const lastSeparatorIndex = str =>
   Math.max(str.lastIndexOf('.'), str.lastIndexOf('/'), str.lastIndexOf('\\'))
 
 const fileExtension = (filename, opts) => {
   if (!filename) return ''
   const str = `${filename}`
-  const ext = str.slice(lastPathSeparator(str) + 1)
+  const ext = str.slice(lastSeparatorIndex(str) + 1)
   return opts?.preserveCase ? ext : ext.toLowerCase()
 }
 
