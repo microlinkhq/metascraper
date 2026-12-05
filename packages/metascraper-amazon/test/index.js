@@ -197,3 +197,18 @@ test('skip a .a-dynamic-image src that is not a url', async t => {
   })
   t.is(metadata.image, null)
 })
+
+test('keep the rules of one instance out of another instance', async t => {
+  const disabled = require('..')()
+  disabled.test = () => false
+  const scraper = require('metascraper')([disabled])
+  require('metascraper')([require('..')()])
+  const html = `<!DOCTYPE html><html><head></head><body>
+<img id="landingImage" src="https://m.media-amazon.com/images/I/product.jpg">
+</body></html>`
+  const metadata = await scraper({
+    html,
+    url: 'https://www.amazon.com/dp/B0123456789'
+  })
+  t.is(metadata.image, null)
+})

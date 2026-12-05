@@ -96,9 +96,12 @@ const linkedUrl = (value, opts) => {
 
 const toLinkedUrl = toRule(linkedUrl)
 
-const MAIN_IMAGE_RULES = MAIN_IMAGE_ATTRIBUTES.flatMap(name =>
-  MAIN_IMAGE_SELECTORS.map(selector => toLinkedUrl($ => $(selector).attr(name)))
-)
+const mainImageRules = () =>
+  MAIN_IMAGE_ATTRIBUTES.flatMap(name =>
+    MAIN_IMAGE_SELECTORS.map(selector =>
+      toLinkedUrl($ => $(selector).attr(name))
+    )
+  )
 
 module.exports = () => {
   const rules = {
@@ -116,7 +119,7 @@ module.exports = () => {
     ],
     publisher: () => 'Amazon',
     image: [
-      ...MAIN_IMAGE_RULES,
+      ...mainImageRules(),
       toLinkedUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
       toLinkedUrl($ => $('.a-dynamic-image').attr('src'))
     ]
