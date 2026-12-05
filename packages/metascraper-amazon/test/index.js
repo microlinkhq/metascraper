@@ -78,3 +78,17 @@ test('product url for amazon.com.be', async t => {
     'https://m.media-amazon.com/images/I/81Zm6FfAgYL._AC_SL1500_.jpg'
   )
 })
+
+test('read the main product image before another .a-dynamic-image', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<img class="a-dynamic-image" src="https://m.media-amazon.com/images/I/other._AC_SS260_.jpg" data-old-hires="https://m.media-amazon.com/images/I/other._AC_SL1500_.jpg">
+<div id="imgTagWrapperId"><img id="landingImage" class="a-dynamic-image" data-old-hires="" src="https://m.media-amazon.com/images/I/product._AC_SX679_.jpg"></div>
+</body></html>`
+  const url = 'https://www.amazon.com/dp/B0123456789'
+  const metadata = await metascraper({ html, url })
+
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/product._AC_SX679_.jpg'
+  )
+})

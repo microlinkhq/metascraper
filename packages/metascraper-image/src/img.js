@@ -1,30 +1,17 @@
 'use strict'
 
-const { MAX_PIXEL_SIZE } = require('./placeholder')
+const { MAX_PIXEL_SIZE, isPlaceholderFilename } = require('./placeholder')
 
 const LAZY_SOURCE_ATTRIBUTES = ['data-src', 'data-lazy-src', 'data-original']
 
-const MIN_VISIBLE_OPACITY = 0.1
+const LAZY_SRCSET_ATTRIBUTES = ['data-srcset', 'data-lazy-srcset']
 
 const HIDDEN_STYLE =
   /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!important\s*)?(?:;|$)/i
 
-const OPACITY_STYLE = /(?:^|;)\s*opacity\s*:\s*([\d.]+)(%?)/i
-
 const SRCSET_FIRST_URL = /^\s*(\S*[^\s,])/
 
-const PERCENT = 100
-
-const opacityOf = style => {
-  const match = OPACITY_STYLE.exec(style)
-  if (!match) return 1
-  const opacity = Number.parseFloat(match[1])
-  return match[2] ? opacity / PERCENT : opacity
-}
-
-const isHiddenByStyle = style =>
-  style !== undefined &&
-  (HIDDEN_STYLE.test(style) || opacityOf(style) < MIN_VISIBLE_OPACITY)
+const isHiddenByStyle = style => style !== undefined && HIDDEN_STYLE.test(style)
 
 const isSizeAttributeTiny = value =>
   value !== undefined && Number.parseFloat(value) <= MAX_PIXEL_SIZE
@@ -43,18 +30,33 @@ const isUnseen = el => isInvisible(el) || isTrackingPixel(el)
 const firstSrcsetUrl = srcset =>
   srcset === undefined ? undefined : SRCSET_FIRST_URL.exec(srcset)?.[1]
 
-const isRemoteSource = value =>
-  value !== undefined && !value.trimStart().startsWith('data:')
+const isDataUri = value => value.trimStart().startsWith('data:')
 
-const findSource = (el, toImageUrl) => {
+const isLinkedSource = value => value !== undefined && !isDataUri(value)
+
+const isPlaceholderSource = src =>
+  !src || isDataUri(src) || isPlaceholderFilename(src)
+
+const findLazySource = (el, toImageUrl) => {
   for (const attribute of LAZY_SOURCE_ATTRIBUTES) {
     const value = el.attr(attribute)
-    const image = isRemoteSource(value) ? toImageUrl(value) : undefined
+    const image = isLinkedSource(value) ? toImageUrl(value) : undefined
     if (image) return image
   }
-  return (
-    toImageUrl(el.attr('src')) ?? toImageUrl(firstSrcsetUrl(el.attr('srcset')))
-  )
+  for (const attribute of LAZY_SRCSET_ATTRIBUTES) {
+    const value = firstSrcsetUrl(el.attr(attribute))
+    const image = isLinkedSource(value) ? toImageUrl(value) : undefined
+    if (image) return image
+  }
+}
+
+const findSource = (el, toImageUrl) => {
+  const src = el.attr('src')
+  const srcset = () => toImageUrl(firstSrcsetUrl(el.attr('srcset')))
+  if (isPlaceholderSource(src)) {
+    return findLazySource(el, toImageUrl) ?? toImageUrl(src) ?? srcset()
+  }
+  return toImageUrl(src) ?? findLazySource(el, toImageUrl) ?? srcset()
 }
 
 const createImgSource = toImageUrl => (el, url) =>

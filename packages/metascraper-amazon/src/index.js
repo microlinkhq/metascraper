@@ -13,6 +13,8 @@ const {
 
 const AMAZON_HOSTNAME = /(?:^|\.)(?:amazon|amzn)\.(?:com?\.)?[a-z]+$/
 
+const MAIN_IMAGE = '#landingImage, #imgBlkFront, #imgTagWrapperId img'
+
 const isAmazonUrl = url => {
   const { domain, hostname } = parseUrl(url)
   if (domain === 'a.co') return true
@@ -58,9 +60,9 @@ module.exports = () => {
     ],
     publisher: () => 'Amazon',
     image: [
-      toUrl($ =>
-        $filter($, $('.a-dynamic-image'), el => el.attr('data-old-hires'))
-      ),
+      toUrl($ => $(MAIN_IMAGE).attr('data-old-hires')),
+      toUrl($ => $(MAIN_IMAGE).attr('src')),
+      toUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
       toUrl($ => $('.a-dynamic-image').attr('src'))
     ]
   }

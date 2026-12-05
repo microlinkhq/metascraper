@@ -8,20 +8,26 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-const { isPlaceholderImage } = require('./placeholder')
+const { isPixelOrBeacon, isPlaceholderImage } = require('./placeholder')
 const { createImgSource } = require('./img')
 
-const usefulImage = (value, opts) => {
+const withoutPlaceholders = isPlaceholder => (value, opts) => {
   const result = image(value, opts)
-  return result === undefined || isPlaceholderImage(result) ? undefined : result
+  return result === undefined || isPlaceholder(result) ? undefined : result
 }
 
-const toImage = toRule(usefulImage)
+const declaredImage = withoutPlaceholders(isPixelOrBeacon)
 
-const imgSource = createImgSource((value, url) => usefulImage(value, { url }))
+const guessedImage = withoutPlaceholders(isPlaceholderImage)
 
-const $img = selector => ($, url) =>
-  $filter($, $(selector), el => imgSource(el, url))
+const toImage = toRule(declaredImage)
+
+const imgSource = createImgSource((value, url) => guessedImage(value, { url }))
+
+const toImgImage =
+  selector =>
+    ({ htmlDom: $, url }) =>
+      $filter($, $(selector), el => imgSource(el, url))
 
 module.exports = () => {
   const rules = {
@@ -35,10 +41,10 @@ module.exports = () => {
       toImage($jsonld('image.0.url')),
       toImage($jsonld('image.url')),
       toImage($jsonld('image')),
-      toImage($img('article img')),
-      toImage($img('#content img')),
-      toImage($img('img[alt*="author" i]')),
-      toImage($img('img'))
+      toImgImage('article img'),
+      toImgImage('#content img'),
+      toImgImage('img[alt*="author" i]'),
+      toImgImage('img')
     ]
   }
 
