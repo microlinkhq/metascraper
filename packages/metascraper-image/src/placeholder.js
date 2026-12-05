@@ -39,6 +39,8 @@ const MAX_PIXEL_SIZE = 1
 
 const DATA_SCHEME = 'data:'
 
+const IMAGE_DATA_PREFIX = 'data:image/'
+
 const startsWith = (bytes, signature) =>
   bytes.subarray(0, signature.length).equals(signature)
 
@@ -79,15 +81,14 @@ const isPlaceholderFilename = pathname =>
 
 const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url.href))
 
-const isDataUri = value =>
-  value.slice(0, DATA_SCHEME.length).toLowerCase() === DATA_SCHEME
+const startsWithIgnoringCase = (value, prefix) =>
+  value.slice(0, prefix.length).toLowerCase() === prefix
+
+const isDataUri = value => startsWithIgnoringCase(value, DATA_SCHEME)
 
 const hasLowercaseDataScheme = value => value.startsWith(DATA_SCHEME)
 
-const IMAGE_DATA_PREFIX = 'data:image/'
-
-const isImageDataUri = value =>
-  value.slice(0, IMAGE_DATA_PREFIX.length).toLowerCase() === IMAGE_DATA_PREFIX
+const isImageDataUri = value => startsWithIgnoringCase(value, IMAGE_DATA_PREFIX)
 
 const isGuessedPlaceholderUrl = url =>
   isBeaconUrl(url) || isPlaceholderFilename(url.pathname)
