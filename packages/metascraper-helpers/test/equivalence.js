@@ -32,6 +32,14 @@ const repeat = (min, max, fn) =>
 
 const BROKEN_PART_RATE = 0.05
 
+const LITERAL_HOST_RATE = 0.1
+
+const URL_SHAPED_RATE = 0.75
+
+const MIN_ACCEPTED_RATE = 0.1
+
+const MAX_ACCEPTED_RATE = 0.9
+
 const part = ({ valid, broken }) =>
   random() < BROKEN_PART_RATE ? pick(broken) : pick(valid)
 
@@ -126,7 +134,7 @@ const generateLabel = () =>
   part(LABEL_CHARS)
 
 const generateHost = () =>
-  random() < 0.1
+  random() < LITERAL_HOST_RATE
     ? pick(HOSTS)
     : repeat(1, 4, generateLabel).join('.') + '.' + part(TLDS)
 
@@ -182,7 +190,7 @@ const NORMAL_INPUTS = [
 const inputs = [
   ...NORMAL_INPUTS,
   ...Array.from({ length: GENERATED_INPUTS }, () =>
-    random() < 0.75 ? generateUrl() : generateNoise()
+    random() < URL_SHAPED_RATE ? generateUrl() : generateNoise()
   )
 ]
 
@@ -207,8 +215,8 @@ test('isUrl accepts the same strings as url-regex-safe', t => {
 
 test('isUrl accepts the generated URLs and rejects the noise', t => {
   const accepted = inputs.filter(input => isUrl(input)).length
-  t.true(accepted > GENERATED_INPUTS * 0.1)
-  t.true(accepted < GENERATED_INPUTS * 0.9)
+  t.true(accepted > GENERATED_INPUTS * MIN_ACCEPTED_RATE)
+  t.true(accepted < GENERATED_INPUTS * MAX_ACCEPTED_RATE)
 })
 
 test('getUrls finds the same URLs as url-regex-safe', t => {

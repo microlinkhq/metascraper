@@ -7,7 +7,7 @@ const loadRegExp = () => {
   if (process.env.METASCRAPER_RE2 !== 'true') return RegExp
   try {
     return require('re2')
-  } catch (_) {
+  } catch {
     return RegExp
   }
 }
