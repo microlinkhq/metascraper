@@ -117,3 +117,17 @@ test('read #landingImage before an earlier #imgTagWrapperId img', async t => {
     'https://m.media-amazon.com/images/I/landing._SL1500_.jpg'
   )
 })
+
+test('read the main image from #imgTagWrapperId img alone', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<div id="imgTagWrapperId"><img src="https://m.media-amazon.com/images/I/wrapper._SX300_.jpg" data-old-hires="https://m.media-amazon.com/images/I/wrapper._SL1500_.jpg"></div>
+<img src="https://m.media-amazon.com/images/I/other._SX300_.jpg">
+</body></html>`
+  const url = 'https://www.amazon.com/dp/B0123456789'
+  const metadata = await metascraper({ html, url })
+
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/wrapper._SL1500_.jpg'
+  )
+})
