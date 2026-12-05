@@ -167,9 +167,9 @@ for (const [name, inputOfScale] of [
       scale => page(`<img src="${value}">`.repeat(1000 * scale))
     ],
     [
-      `1 srcset of 625 candidates with ${name}`,
+      `1 srcset of 1,250 candidates with ${name}`,
       scale =>
-        page(`<img src="/x.mp4" srcset="${srcsetOf(625 * scale, value)}">`)
+        page(`<img src="/x.mp4" srcset="${srcsetOf(1250 * scale, value)}">`)
     ]
   ]),
   [
