@@ -20,7 +20,7 @@ const isRejectedUrl = (value, baseUrl, { isPlaceholderUrl, maxLength }) => {
 }
 
 const isRejected = (value, baseUrl, options) =>
-  value.trim() === '' ||
+  value === '' ||
   (isDataUri(value)
     ? isPlaceholderDataUri(value)
     : isRejectedUrl(value, baseUrl, options))
