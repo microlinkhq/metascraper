@@ -185,3 +185,18 @@ for (const src of [` ${PIXEL_GIF}`, 'javascript:void(0)', 'about:blank', '']) {
     t.is(metadata.image, 'https://m.media-amazon.com/images/I/book._SY466_.jpg')
   })
 }
+
+test('skip a .a-dynamic-image src that is not a url', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<img class="a-dynamic-image" src="javascript:void(0)">
+<img src="https://m.media-amazon.com/images/I/other._AC_SS260_.jpg">
+</body></html>`
+  const metadata = await metascraper({
+    html,
+    url: 'https://www.amazon.com/dp/B0123456789'
+  })
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/other._AC_SS260_.jpg'
+  )
+})

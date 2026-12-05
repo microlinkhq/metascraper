@@ -85,7 +85,6 @@ const SUFFIX_LANGUAGES = {
 
 const getDomainLanguage = url => SUFFIX_LANGUAGES[parseUrl(url).publicSuffix]
 
-const toUrl = toRule(url)
 const toAuthor = toRule(author)
 const toTitle = toRule(title, { removeSeparator: false })
 const toLang = toRule(lang)
@@ -118,8 +117,8 @@ module.exports = () => {
     publisher: () => 'Amazon',
     image: [
       ...MAIN_IMAGE_RULES,
-      toUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
-      toUrl($ => $('.a-dynamic-image').attr('src'))
+      toLinkedUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
+      toLinkedUrl($ => $('.a-dynamic-image').attr('src'))
     ]
   }
 
