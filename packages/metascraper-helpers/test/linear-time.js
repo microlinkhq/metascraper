@@ -1,0 +1,145 @@
+'use strict'
+
+const test = require('ava').default
+
+const {
+  audio,
+  author,
+  extension,
+  getUrls,
+  image,
+  isUrl,
+  url,
+  video
+} = require('../src')
+
+const BUDGET_MS = 1000
+
+const LONG = 100000
+
+const NESTED_LABELS = 'a.com.'.repeat(17) + '-'
+
+const LONG_WORD = 'a'.repeat(5000)
+
+const opts = { url: 'https://example.com/' }
+
+const elapsed = fn => {
+  const start = performance.now()
+  const result = fn()
+  return { result, ms: performance.now() - start }
+}
+
+const cases = [
+  {
+    name: 'extension of a long path segment',
+    fn: () => extension('/' + 'a'.repeat(LONG) + '.jpg'),
+    expected: 'jpg'
+  },
+  {
+    name: 'extension of a long userinfo',
+    fn: () => extension('http://' + '@'.repeat(LONG / 2) + 'example.com/'),
+    expected: ''
+  },
+  {
+    name: 'image with a long path segment',
+    fn: () => image('/' + 'a'.repeat(LONG) + '.jpg', opts),
+    expected: 'https://example.com/' + 'a'.repeat(LONG) + '.jpg'
+  },
+  {
+    name: 'video with a long path segment',
+    fn: () => video('/' + 'a'.repeat(LONG) + '.mp4', opts),
+    expected: 'https://example.com/' + 'a'.repeat(LONG) + '.mp4'
+  },
+  {
+    name: 'audio with a long path segment',
+    fn: () => audio('/' + 'a'.repeat(LONG) + '.mp3', opts),
+    expected: 'https://example.com/' + 'a'.repeat(LONG) + '.mp3'
+  },
+  {
+    name: 'url with a long host',
+    fn: () => url('http://' + 'a'.repeat(LONG) + '/sbbi', opts),
+    expected: 'http://' + 'a'.repeat(LONG) + '/sbbi'
+  },
+  {
+    name: 'image with a long host',
+    fn: () => image('http://' + 'a'.repeat(LONG) + '/sbbi', opts),
+    expected: 'http://' + 'a'.repeat(LONG) + '/sbbi'
+  },
+  {
+    name: 'url with a long scheme',
+    fn: () => url('a'.repeat(LONG) + ':x', opts),
+    expected: 'a'.repeat(LONG) + ':x'
+  },
+  {
+    name: 'isUrl of a long www host',
+    fn: () => isUrl('www.' + 'a'.repeat(LONG)),
+    expected: false
+  },
+  {
+    name: 'url with nested host labels',
+    fn: () => url(`http://${NESTED_LABELS}/`, opts),
+    expected: `http://${NESTED_LABELS}/`
+  },
+  {
+    name: 'author made of nested host labels',
+    fn: () => author(NESTED_LABELS),
+    expected: NESTED_LABELS
+  },
+  {
+    name: 'getUrls of a long word',
+    fn: () => getUrls(LONG_WORD),
+    expected: []
+  }
+]
+
+for (const { name, fn, expected } of cases) {
+  test.serial(name, t => {
+    const { result, ms } = elapsed(fn)
+    t.deepEqual(result, expected)
+    t.true(ms < BUDGET_MS, `took ${ms.toFixed(0)}ms`)
+  })
+}
+
+const GROWTH = 4
+
+const MAX_GROWTH_RATIO = 8
+
+const RUNS = 5
+
+const fastest = fn => {
+  let best = Infinity
+  for (let run = 0; run < RUNS; run++) best = Math.min(best, elapsed(fn).ms)
+  return best
+}
+
+const scalingCases = [
+  {
+    name: 'extension of a path segment',
+    size: 1000000,
+    fn: n => extension('/' + 'a'.repeat(n) + '.jpg')
+  },
+  {
+    name: 'url with a long host',
+    size: 200000,
+    fn: n => url('http://' + 'a'.repeat(n) + '/sbbi', opts)
+  },
+  {
+    name: 'isUrl of nested host labels',
+    size: 200000,
+    fn: n => isUrl('a.com.'.repeat(n / 6) + '-')
+  }
+]
+
+for (const { name, size, fn } of scalingCases) {
+  test.serial(`${name} grows linearly`, t => {
+    const small = fastest(() => fn(size))
+    const large = fastest(() => fn(size * GROWTH))
+    const ratio = large / small
+    t.true(
+      ratio < MAX_GROWTH_RATIO,
+      `${GROWTH}x input took ${ratio.toFixed(1)}x time (${small.toFixed(
+        1
+      )}ms -> ${large.toFixed(1)}ms)`
+    )
+  })
+}
