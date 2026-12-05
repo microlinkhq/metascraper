@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.58.14](https://github.com/microlinkhq/metascraper/compare/v5.58.13...v5.58.14) (2026-12-05)
+
+### Bug Fixes
+
+* **media-provider:** give each args call its own copy of the default flags ([#900](https://github.com/microlinkhq/metascraper/issues/900)) ([40fd120](https://github.com/microlinkhq/metascraper/commit/40fd12091f57e202393db644756e832d7e2e6de0))
+
 ## [5.58.13](https://github.com/microlinkhq/metascraper/compare/v5.58.12...v5.58.13) (2026-12-05)
 
 **Note:** Version bump only for package metascraper-media-provider
