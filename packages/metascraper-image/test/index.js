@@ -676,7 +676,8 @@ for (const descriptors of [
   '1e',
   '1X',
   '1.x',
-  '.5x',
+  '.x',
+  '-.5x',
   '100w 2h 3h',
   '50h 100w 2x'
 ]) {
@@ -696,6 +697,8 @@ for (const descriptors of [
   '0x',
   '-0x',
   '0.5x',
+  '.5x',
+  '.5e1x',
   '2x',
   '100w 50h',
   ''
@@ -1302,3 +1305,58 @@ for (const src of [
     t.is(await imageOf(page(`<img src="${src}">`)), src)
   })
 }
+
+test('skip a 1x1 data gif whose base64 payload has percent escapes', async t => {
+  const src = PIXEL_GIF.replace('base64,R', 'base64,%52')
+  t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+})
+
+test('keep a 2x2 data gif whose base64 payload has percent escapes', async t => {
+  const src = gifOf(2, 2).replace('base64,R', 'base64,%52')
+  t.is(await imageOf(page(`<img src="${src}">`)), src)
+})
+
+test('skip a 1x1 data gif with a malformed percent escape after it', async t => {
+  t.is(
+    await imageOf(afterImg(`${PIXEL_GIF}%`)),
+    'https://example.com/photo.jpg'
+  )
+})
+
+for (const src of [
+  'DATA:image/png',
+  'data:image/,x',
+  'data:image/;base64,eA=='
+]) {
+  test(`skip the image data uri without a subtype or data ${src}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+
+  test(`skip a declared og:image ${src}`, async t => {
+    t.is(
+      await imageOf(withMeta('og:image', src)),
+      'https://example.com/photo.jpg'
+    )
+  })
+}
+
+test('read an absolute og:image when the page url is not valid', async t => {
+  const scraper = require('metascraper')([require('..')()], {
+    validateUrl: false
+  })
+  const html =
+    '<!DOCTYPE html><html><head><meta property="og:image" content="https://cdn.example.com/hero.jpg"></head><body></body></html>'
+  const { image } = await scraper({ html, url: 'example.com' })
+  t.is(image, 'https://cdn.example.com/hero.jpg')
+})
+
+test('skip a relative img when the page url is not valid', async t => {
+  const scraper = require('metascraper')([require('..')()], {
+    validateUrl: false
+  })
+  const { image } = await scraper({
+    html: page('<img src="/hero.jpg">'),
+    url: 'example.com'
+  })
+  t.is(image, null)
+})

@@ -83,13 +83,15 @@ const skipDigits = (value, index) => {
 const isValidFloat = value => {
   let index = value[0] === '-' ? 1 : 0
   const integerEnd = skipDigits(value, index)
-  if (integerEnd === index) return false
+  let hasDigits = integerEnd > index
   index = integerEnd
   if (value[index] === '.') {
     const fractionEnd = skipDigits(value, index + 1)
     if (fractionEnd === index + 1) return false
+    hasDigits = true
     index = fractionEnd
   }
+  if (!hasDigits) return false
   if (value[index] === 'e' || value[index] === 'E') {
     index++
     if (value[index] === '-' || value[index] === '+') index++

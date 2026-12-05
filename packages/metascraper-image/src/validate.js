@@ -8,13 +8,18 @@ const {
 } = require('./placeholder')
 const { isMediaPathname } = require('./media')
 
-const resolveUrl = (value, baseUrl) => {
+const parseUrl = (value, baseUrl) => {
   try {
-    const resolved = new URL(value, baseUrl)
-    resolved.username = ''
-    resolved.password = ''
-    return resolved
+    return new URL(value, baseUrl)
   } catch (_) {}
+}
+
+const resolveUrl = (value, baseUrl) => {
+  const resolved = parseUrl(value) ?? parseUrl(value, baseUrl)
+  if (resolved === undefined) return
+  resolved.username = ''
+  resolved.password = ''
+  return resolved
 }
 
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])

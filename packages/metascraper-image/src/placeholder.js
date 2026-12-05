@@ -41,6 +41,14 @@ const DATA_SCHEME = 'data:'
 
 const IMAGE_DATA_PREFIX = 'data:image/'
 
+const decodePercentEscapes = value => {
+  try {
+    return decodeURIComponent(value)
+  } catch (_) {
+    return value
+  }
+}
+
 const startsWith = (bytes, signature) =>
   bytes.subarray(0, signature.length).equals(signature)
 
@@ -71,7 +79,7 @@ const isTinyDimensions = ([width, height]) =>
 const isPlaceholderDataUri = value => {
   const header = BASE64_IMAGE_HEADER.exec(value)
   if (!header) return false
-  const payload = value.slice(header[0].length)
+  const payload = decodePercentEscapes(value.slice(header[0].length))
   const dimensions = readDimensions(Buffer.from(payload, 'base64'))
   return dimensions !== undefined && isTinyDimensions(dimensions)
 }
@@ -88,7 +96,14 @@ const isDataUri = value => startsWithIgnoringCase(value, DATA_SCHEME)
 
 const hasLowercaseDataScheme = value => value.startsWith(DATA_SCHEME)
 
-const isImageDataUri = value => startsWithIgnoringCase(value, IMAGE_DATA_PREFIX)
+const subtypeOf = value => {
+  const comma = value.indexOf(',')
+  if (comma === -1) return ''
+  return value.slice(IMAGE_DATA_PREFIX.length, comma).split(';', 1)[0]
+}
+
+const isImageDataUri = value =>
+  startsWithIgnoringCase(value, IMAGE_DATA_PREFIX) && subtypeOf(value) !== ''
 
 const isGuessedPlaceholderUrl = url =>
   isBeaconUrl(url) || isPlaceholderFilename(url.pathname)
