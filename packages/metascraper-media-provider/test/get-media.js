@@ -2,7 +2,7 @@
 
 const test = require('ava').default
 
-const { getMedia } = require('../src/get-media')
+const { getMedia, DEFAULT_FLAGS } = require('../src/get-media')
 
 test('retry count increments for each attempt', async t => {
   const retryCounts = []
@@ -74,4 +74,33 @@ test('keep retrying youtube unsupported errors until retry limit', async t => {
 
   t.deepEqual(result, {})
   t.deepEqual(retryCounts, [0, 1])
+})
+
+test('an args callback that writes into flags never changes the defaults', async t => {
+  const defaults = { ...DEFAULT_FLAGS }
+  const seen = []
+  const fetchMedia = () =>
+    getMedia({
+      targetUrl: 'https://example.com/watch',
+      retry: 1,
+      timeout: 1000,
+      props: {},
+      getArgs: async ({ url, retryCount, flags }) => {
+        seen.push({ ...flags })
+        flags.proxy = `http://proxy-${retryCount}.example`
+        return { url, flags }
+      },
+      run: async () => {
+        const error = new Error('boom')
+        error.stderr = 'temporary network error'
+        throw error
+      }
+    })
+
+  await fetchMedia()
+  await fetchMedia()
+
+  t.deepEqual(DEFAULT_FLAGS, defaults)
+  t.is(seen.length, 4)
+  for (const flags of seen) t.deepEqual(flags, defaults)
 })
