@@ -9,7 +9,10 @@ const { isMediaPathname } = require('./media')
 
 const resolveUrl = (value, baseUrl) => {
   try {
-    return new URL(value, baseUrl)
+    const resolved = new URL(value, baseUrl)
+    resolved.username = ''
+    resolved.password = ''
+    return resolved
   } catch (_) {}
 }
 
@@ -27,17 +30,31 @@ const isRejectedDataUri = (value, { maxLength }) =>
   isPlaceholderDataUri(value) ||
   (!hasLowercaseDataScheme(value) && value.length > maxLength)
 
-const isRejected = (value, baseUrl, options) =>
-  value === '' ||
-  (isDataUri(value)
-    ? isRejectedDataUri(value, options)
-    : isRejectedUrl(value, baseUrl, options))
+const isUrlPadding = value => value <= ' '
+
+const stripUrlPadding = value => {
+  let start = 0
+  let end = value.length
+  while (start < end && isUrlPadding(value[start])) start++
+  while (end > start && isUrlPadding(value[end - 1])) end--
+  return value.slice(start, end)
+}
+
+const isPaddedOrBlank = url => url === '' || url.trim() !== url
+
+const isRejected = (value, baseUrl, options) => {
+  const url = stripUrlPadding(value)
+  if (isPaddedOrBlank(url)) return true
+  return isDataUri(url)
+    ? isRejectedDataUri(url, options)
+    : isRejectedUrl(url, baseUrl, options)
+}
 
 const createImageValidator =
   ({ isPlaceholderUrl, maxLength = Infinity }) =>
     (value, baseUrl, image) =>
       typeof value !== 'string' ||
-    isRejected(value.trim(), baseUrl, { isPlaceholderUrl, maxLength })
+    isRejected(value, baseUrl, { isPlaceholderUrl, maxLength })
         ? undefined
         : image(value, { url: baseUrl })
 

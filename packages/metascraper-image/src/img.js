@@ -1,21 +1,66 @@
 'use strict'
 
+const { imageExtensions } = require('@metascraper/helpers')
+
 const { MAX_PIXEL_SIZE, isDataUri } = require('./placeholder')
 
 const LAZY_SOURCE_ATTRIBUTES = ['data-src', 'data-lazy-src', 'data-original']
 
 const LAZY_SRCSET_ATTRIBUTES = ['data-srcset', 'data-lazy-srcset']
 
-const HIDDEN_STYLE =
-  /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!important\s*)?(?:;|$)/i
+const HIDDEN_VALUES = {
+  display: new Set(['none']),
+  visibility: new Set(['hidden', 'collapse'])
+}
+
+const IMPORTANT = '!important'
 
 const TEMPLATE_OR_WHITESPACE = /[\s{}]/
 
-const IMAGE_EXTENSION = /\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i
+const URL_SUFFIX = /[?#]/
+
+const IMAGE_EXTENSIONS = new Set(
+  Object.keys(imageExtensions).map(extension => extension.toLowerCase())
+)
 
 const PIXEL_UNIT = 'px'
 
-const isHiddenByStyle = style => HIDDEN_STYLE.test(style)
+const declarationOf = text => {
+  const colon = text.indexOf(':')
+  if (colon === -1) return
+  const property = text.slice(0, colon).trim().toLowerCase()
+  const value = text
+    .slice(colon + 1)
+    .trim()
+    .toLowerCase()
+  const important = value.endsWith(IMPORTANT)
+  return {
+    property,
+    value: important ? value.slice(0, -IMPORTANT.length).trimEnd() : value,
+    important
+  }
+}
+
+const effectiveValuesOf = style => {
+  const effective = {}
+  for (const text of style.split(';')) {
+    const declaration = declarationOf(text)
+    if (declaration === undefined) continue
+    if (HIDDEN_VALUES[declaration.property] === undefined) continue
+    const current = effective[declaration.property]
+    if (current?.important && !declaration.important) continue
+    effective[declaration.property] = declaration
+  }
+  return effective
+}
+
+const isHiddenByStyle = style => {
+  if (style === undefined) return false
+  const effective = effectiveValuesOf(style)
+  return Object.entries(HIDDEN_VALUES).some(([property, hiddenValues]) =>
+    hiddenValues.has(effective[property]?.value)
+  )
+}
 
 const isDigit = char => char >= '0' && char <= '9'
 
@@ -138,9 +183,17 @@ const trimTrailingCommas = (srcset, start, end) => {
   return end
 }
 
+const isImageFilename = value => {
+  const filename = value.split(URL_SUFFIX, 1)[0]
+  const dot = filename.lastIndexOf('.')
+  return (
+    dot !== -1 && IMAGE_EXTENSIONS.has(filename.slice(dot + 1).toLowerCase())
+  )
+}
+
 const isUrlLike = value =>
   !TEMPLATE_OR_WHITESPACE.test(value) &&
-  (value.includes('/') || IMAGE_EXTENSION.test(value))
+  (value.includes('/') || isImageFilename(value))
 
 const isLinkedUrl = value => {
   if (value === undefined) return false

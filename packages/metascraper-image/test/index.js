@@ -1117,3 +1117,120 @@ for (const src of ['/v/clip.v1.mp4', '/a/song.final.mp3']) {
     t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
   })
 }
+
+for (const style of [
+  'display:none;display:block',
+  'display:none;DISPLAY:inline',
+  'visibility:hidden;visibility:visible',
+  'display:none !important;display:block !important',
+  'display:block;display:none;display:block'
+]) {
+  test(`keep an img whose later declaration overrides ${style}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" style="${style}"><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+for (const style of [
+  'display:block;display:none',
+  'display:none!important;display:block',
+  'display:none !IMPORTANT;display:block',
+  'visibility:hidden !important;visibility:visible',
+  'visibility:collapse',
+  'color;display:none'
+]) {
+  test(`skip an img whose effective style is hidden in ${style}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" style="${style}"><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/photo.jpg')
+  })
+}
+
+test('read a lazy file name for every image extension helpers accepts', async t => {
+  const {
+    imageExtensions,
+    isAudioExtension,
+    isVideoExtension
+  } = require('@metascraper/helpers')
+  const isMedia = extension =>
+    isVideoExtension(`photo.${extension}`) ||
+    isAudioExtension(`photo.${extension}`)
+  const accepted = Object.keys(imageExtensions).filter(
+    extension => !isMedia(extension)
+  )
+  t.true(accepted.length > 100)
+  for (const extension of accepted) {
+    const html = page(`<img src="${PIXEL_GIF}" data-src="photo.${extension}">`)
+    t.is(
+      await imageOf(html),
+      `https://example.com/photo.${extension}`,
+      extension
+    )
+  }
+})
+
+for (const lazy of ['photo', 'photo.txt', 'png', 'photo.html?x.jpg']) {
+  test(`skip the lazy file name ${lazy}`, async t => {
+    const html = page(
+      `<img src="${PIXEL_GIF}" data-src="${lazy}"><img src="/real.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/real.jpg')
+  })
+}
+
+test('read a lazy file name whose extension comes before a hash', async t => {
+  const html = page(`<img src="${PIXEL_GIF}" data-src="photo.BMP#x">`)
+  t.is(await imageOf(html), 'https://example.com/photo.BMP#x')
+})
+
+for (const beacon of [
+  'https://u:p@fls-eu.amazon.ae/1/batch/1/OP/x',
+  'https://u@t.co/1/i/adsct?bci=4',
+  'https://u:p@www.facebook.com/tr?id=123',
+  'https://u:p@bat.bing.com/action/0?ti=123',
+  'https://u:p@www.smyk.com/sbbi/?sbbpg=utMedia'
+]) {
+  test(`skip the beacon ${beacon} with credentials`, async t => {
+    t.is(await imageOf(afterImg(beacon)), 'https://example.com/photo.jpg')
+  })
+}
+
+test('skip a declared og:image beacon with credentials', async t => {
+  t.is(
+    await imageOf(withMeta('og:image', 'https://u:p@bat.bing.com/action/0')),
+    'https://example.com/photo.jpg'
+  )
+})
+
+for (const [name, src] of [
+  ['a leading no-break space', ' /a.jpg'],
+  ['a trailing no-break space', '/a.jpg '],
+  ['a leading byte-order mark', '﻿/a.jpg'],
+  ['only a no-break space', ' '],
+  ['8,192 no-break spaces', `${' '.repeat(8192)}/a.jpg`],
+  ['a no-break space before a beacon', ' https://bat.bing.com/action/0']
+]) {
+  test(`skip an img src with ${name}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+}
+
+test('skip a declared og:image with a no-break space', async t => {
+  t.is(
+    await imageOf(withMeta('og:image', ' https://example.com/og.jpg')),
+    'https://example.com/photo.jpg'
+  )
+})
+
+for (const [name, src] of [
+  ['spaces', '  /a.jpg  '],
+  ['a tab and a newline', '\t/a.jpg\n'],
+  ['a control character', '\u0001/a.jpg']
+]) {
+  test(`read an img src padded with ${name}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/a.jpg')
+  })
+}

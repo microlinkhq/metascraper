@@ -52,10 +52,15 @@ const MAIN_IMAGE_SELECTORS = [
   '#imgTagWrapperId img'
 ]
 
+const DATA_SCHEME = 'data:'
+
+const isDataUri = value =>
+  value.slice(0, DATA_SCHEME.length).toLowerCase() === DATA_SCHEME
+
 const mainImageAttr = ($, name) => {
   for (const selector of MAIN_IMAGE_SELECTORS) {
     const value = $(selector).attr(name)
-    if (value) return value
+    if (value && !isDataUri(value)) return value
   }
 }
 
