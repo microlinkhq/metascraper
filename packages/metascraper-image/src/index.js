@@ -32,9 +32,7 @@ const toImgImage =
       const { htmlDom: $, url } = extraction
       const budget = candidateBudgetOf(extraction)
       const toImageUrl = value =>
-        typeof value === 'string' && budget.spend()
-          ? isGuessedImage(value, url, image)
-          : undefined
+        budget.spend() ? isGuessedImage(value, url, image) : undefined
       for (const node of select($(selector)).toArray()) {
         if (budget.isSpent()) return
         const el = $(node)

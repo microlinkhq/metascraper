@@ -210,3 +210,30 @@ test.serial(
     t.deepEqual(calls, [])
   }
 )
+
+test.serial(
+  'skip the 65th candidate inside the img that spends the budget',
+  async t => {
+    const result = await callsFor(
+      `${'<img src="/blank.gif">'.repeat(
+        63
+      )}<img src="/blank.gif" data-src="/real.jpg">`
+    )
+    t.is(result.image, null)
+  }
+)
+
+test.serial('stop walking imgs once the budget is spent', async t => {
+  const { load } = require(require.resolve('cheerio', {
+    paths: [require.resolve('metascraper')]
+  }))
+  const $ = load(page('<img src="/blank.gif">'.repeat(10000)))
+  let lookups = 0
+  const htmlDom = Object.assign((...args) => {
+    lookups++
+    return $(...args)
+  }, $)
+  const { image } = await metascraper({ htmlDom, url: 'https://example.com/' })
+  t.is(image, null)
+  t.true(lookups < 1000)
+})
