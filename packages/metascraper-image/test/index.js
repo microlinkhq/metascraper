@@ -1140,6 +1140,7 @@ for (const style of [
   'display:none!important;display:block',
   'display:none !IMPORTANT;display:block',
   'display:none ! important;display:block',
+  'display:none !important;display:important',
   'display:none !  important  ;display:block',
   'visibility:hidden !important;visibility:visible',
   'visibility:collapse',
