@@ -18,7 +18,7 @@ const BEACON_URLS = [
   /^https?:\/\/t\.co\/1\/i\/adsct/i,
   /^https?:\/\/(?:www\.)?facebook\.com\/tr\/?(?:[?#]|$)/i,
   /^https?:\/\/bat\.bing\.com\/action\//i,
-  /^https?:\/\/[^/]+\/sbbi\/(?:[?#]|$)/i
+  /^https?:\/\/[^/]+\/sbbi\/\?(?:[^#]*&)?sbbpg=/i
 ]
 
 const BASE64_IMAGE_HEADER = /^data:image\/(gif|png)[^,]*;base64,/i
@@ -112,16 +112,14 @@ const isDataUri = value => {
   return true
 }
 
-const isPixelDataUri = value =>
-  typeof value === 'string' && isDataUri(value) && isPlaceholderDataUri(value)
-
 const isPlaceholderUrl = url => isBeaconUrl(url) || isPlaceholderFilename(url)
+
+const rejectsAs = isPlaceholder => value =>
+  isDataUri(value) ? isPlaceholderDataUri(value) : isPlaceholder(value)
 
 module.exports = {
   MAX_PIXEL_SIZE,
-  isBeaconUrl,
   isDataUri,
-  isPixelDataUri,
-  isPlaceholderFilename,
-  isPlaceholderUrl
+  isDeclaredPlaceholder: rejectsAs(isBeaconUrl),
+  isGuessedPlaceholder: rejectsAs(isPlaceholderUrl)
 }
