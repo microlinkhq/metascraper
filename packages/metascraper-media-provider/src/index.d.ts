@@ -19,6 +19,11 @@ type Options = {
    * @default 2
    */
   retry?: number;
+  run?: (
+    url: string,
+    flags: import('youtube-dl-exec').Flags,
+    opts: { timeout: number }
+  ) => Promise<unknown>;
   /**
    * The options to pass to https://github.com/sindresorhus/got#options
    * @default {}

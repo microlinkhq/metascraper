@@ -55,6 +55,26 @@ const args = ({ flags, url, retryCount }) => {
 }
 ```
 
+##### run
+
+Type: `function`<br>
+Default: [youtube-dl-exec](https://github.com/microlinkhq/youtube-dl-exec)
+
+It runs [youtube-dl](youtube-dl) with the `url`, the `flags` returned by `args` and the process options (`timeout` is the time left), and returns its JSON output. Use it to answer a failure with a different call:
+
+```js
+const youtubedl = require('youtube-dl-exec')
+
+const run = async (url, flags, opts) => {
+  try {
+    return await youtubedl(url, flags, opts)
+  } catch (error) {
+    if (!/not a bot/.test(error.stderr)) throw error
+    return youtubedl(url, { ...flags, proxy: process.env.PROXY_URL }, opts)
+  }
+}
+```
+
 ## License
 
 **metascraper-media-provider** © [Microlink](https://microlink.io), released under the [MIT](https://github.com/microlinkhq/metascraper/blob/master/LICENSE.md) License.<br>
