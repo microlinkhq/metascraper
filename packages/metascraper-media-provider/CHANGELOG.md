@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.59.0](https://github.com/microlinkhq/metascraper/compare/v5.58.14...v5.59.0) (2026-12-05)
+
+### Features
+
+* **media-provider:** accept the youtube-dl runner as an option ([#910](https://github.com/microlinkhq/metascraper/issues/910)) ([9e822a5](https://github.com/microlinkhq/metascraper/commit/9e822a57c27f9a4ec8638b2881b2282bbecbe254))
+
 ## [5.58.14](https://github.com/microlinkhq/metascraper/compare/v5.58.13...v5.58.14) (2026-12-05)
 
 ### Bug Fixes
