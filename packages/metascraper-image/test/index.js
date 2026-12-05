@@ -1362,3 +1362,16 @@ test('skip a relative img when the page url is not valid', async t => {
   })
   t.is(image, null)
 })
+
+for (const src of [
+  'https:blank.gif',
+  'HTTPS:spacer.gif',
+  'https:/v/clip.mp4'
+]) {
+  test(`resolve the same-scheme reference ${src} against the page url`, async t => {
+    t.is(
+      await imageOf(afterImg(src), 'https://example.com/x/'),
+      'https://example.com/photo.jpg'
+    )
+  })
+}

@@ -15,7 +15,7 @@ const parseUrl = (value, baseUrl) => {
 }
 
 const resolveUrl = (value, baseUrl) => {
-  const resolved = parseUrl(value) ?? parseUrl(value, baseUrl)
+  const resolved = parseUrl(value, baseUrl) ?? parseUrl(value)
   if (resolved === undefined) return
   resolved.username = ''
   resolved.password = ''
