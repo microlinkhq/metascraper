@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.58.13](https://github.com/microlinkhq/metascraper/compare/v5.58.12...v5.58.13) (2026-12-05)
+
+### Bug Fixes
+
+* **helpers:** validate URLs and read extensions in linear time ([#907](https://github.com/microlinkhq/metascraper/issues/907)) ([7088baa](https://github.com/microlinkhq/metascraper/commit/7088baaa622562f575b9420b6599ab7eb89d308d)), closes [#904](https://github.com/microlinkhq/metascraper/issues/904) [#904](https://github.com/microlinkhq/metascraper/issues/904)
+
 ## [5.58.12](https://github.com/microlinkhq/metascraper/compare/v5.58.11...v5.58.12) (2026-12-03)
 
 **Note:** Version bump only for package metascraper
