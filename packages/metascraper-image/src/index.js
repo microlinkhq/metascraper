@@ -1,12 +1,6 @@
 'use strict'
 
-const {
-  $jsonld,
-  $filter,
-  $meta,
-  image,
-  toRule
-} = require('@metascraper/helpers')
+const { $jsonld, $meta, image, toRule } = require('@metascraper/helpers')
 
 const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
 const { createImageValidator } = require('./validate')
@@ -15,7 +9,7 @@ const { createBudgetPerExtraction } = require('./budget')
 
 const MAX_GUESSED_URL_LENGTH = 2048
 
-const MAX_GUESSED_IMAGE_CALLS = 32
+const MAX_GUESSED_CANDIDATES = 64
 
 const isDeclaredImage = createImageValidator({ isPlaceholderUrl: isBeaconUrl })
 
@@ -24,14 +18,11 @@ const isGuessedImage = createImageValidator({
   maxLength: MAX_GUESSED_URL_LENGTH
 })
 
-const guessedImageBudgetOf = createBudgetPerExtraction(
-  image,
-  MAX_GUESSED_IMAGE_CALLS
-)
+const candidateBudgetOf = createBudgetPerExtraction(MAX_GUESSED_CANDIDATES)
 
 const toImage = toRule((value, { url }) => isDeclaredImage(value, url, image))
 
-const imgSource = createImgSource(isGuessedImage)
+const imgSource = createImgSource()
 
 const firstIfItHasSrc = elements => elements.first().filter('[src]')
 
@@ -39,10 +30,17 @@ const toImgImage =
   (selector, { isSkipped = () => false, select = elements => elements } = {}) =>
     extraction => {
       const { htmlDom: $, url } = extraction
-      const budgetedImage = guessedImageBudgetOf(extraction)
-      return $filter($, select($(selector)), el =>
-        isSkipped(el) ? undefined : imgSource(el, url, budgetedImage)
-      )
+      const budget = candidateBudgetOf(extraction)
+      const toImageUrl = value =>
+        typeof value === 'string' && budget.spend()
+          ? isGuessedImage(value, url, image)
+          : undefined
+      for (const node of select($(selector)).toArray()) {
+        if (budget.isSpent()) return
+        const el = $(node)
+        const found = isSkipped(el) ? undefined : imgSource(el, url, toImageUrl)
+        if (found) return found
+      }
     }
 
 module.exports = () => {

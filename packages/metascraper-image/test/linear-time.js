@@ -157,6 +157,37 @@ for (const length of [4000, 8000, 16000]) {
   )
 }
 
+const blankList = Array(32).fill('/blank.gif').join(', ')
+
+const imgWithEveryCandidate = `<img src=/blank.gif data-src=/blank.gif data-lazy-src=/blank.gif data-original=/blank.gif data-srcset="${blankList}" data-lazy-srcset="${blankList}" srcset="${blankList}">`
+
+for (const [imgs, length] of [
+  [6000, 100],
+  [3000, 16000]
+]) {
+  test.serial(
+    `extract ${imgs} imgs of 100 candidates on a ${length}-character page url in linear time`,
+    async t => {
+      const html = page(imgWithEveryCandidate.repeat(imgs))
+      const url = `https://example.com/${'a'.repeat(length)}`
+      t.true(
+        (await elapsedOf(() => metascraper({ html, url }))) < MAX_ELAPSED_MS
+      )
+    }
+  )
+}
+
+test.serial(
+  'extract 5,000 placeholder imgs on a 1,000,000-character page url in linear time',
+  async t => {
+    const html = page(
+      `${'<img src=/blank.gif>'.repeat(5000)}<img src=/real.jpg>`
+    )
+    const url = `https://example.com/${'a'.repeat(1000000)}`
+    t.true((await elapsedOf(() => metascraper({ html, url }))) < MAX_ELAPSED_MS)
+  }
+)
+
 for (const [name, value] of [
   ['BEACON_URLS fls: a 100k host label', `https://fls-${'a'.repeat(100000)}`],
   [

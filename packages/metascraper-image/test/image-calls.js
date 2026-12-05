@@ -71,60 +71,55 @@ test.serial('decide each img once across the img rules', async t => {
   t.deepEqual(result.calls, ['data:image/png;base64,', '/real.jpg'])
 })
 
-test.serial(
-  'stop calling image() after 32 calls in one extraction',
-  async t => {
-    const result = await callsFor(
-      `${REJECTED_BY_IMAGE_ONLY.repeat(40)}<img src="/real.jpg">`
-    )
-    t.is(result.image, null)
-    t.is(result.calls.length, 32)
-  }
-)
-
-test.serial('return the img that comes right at the 32nd call', async t => {
+test.serial('resolve at most 64 img candidates in one extraction', async t => {
   const result = await callsFor(
-    `${REJECTED_BY_IMAGE_ONLY.repeat(31)}<img src="/real.jpg">`
-  )
-  t.is(result.image, 'https://example.com/real.jpg')
-  t.is(result.calls.length, 32)
-})
-
-test.serial('count image() calls across every img rule', async t => {
-  const result = await callsFor(
-    `<article>${REJECTED_BY_IMAGE_ONLY.repeat(
-      20
-    )}</article><div id="content">${REJECTED_BY_IMAGE_ONLY.repeat(
-      20
-    )}</div><img src="/real.jpg">`
+    `${'<img src="/blank.gif">'.repeat(64)}<img src="/real.jpg">`
   )
   t.is(result.image, null)
-  t.is(result.calls.length, 32)
+  t.deepEqual(result.calls, [])
 })
 
-test.serial('give each extraction its own image() calls', async t => {
-  const body = `${REJECTED_BY_IMAGE_ONLY.repeat(31)}<img src="/real.jpg">`
+test.serial('return the img that is the 64th candidate', async t => {
+  const result = await callsFor(
+    `${'<img src="/blank.gif">'.repeat(63)}<img src="/real.jpg">`
+  )
+  t.is(result.image, 'https://example.com/real.jpg')
+  t.deepEqual(result.calls, ['/real.jpg'])
+})
+
+test.serial('stop calling image() at the candidate budget', async t => {
+  const result = await callsFor(
+    `${REJECTED_BY_IMAGE_ONLY.repeat(70)}<img src="/real.jpg">`
+  )
+  t.is(result.image, null)
+  t.is(result.calls.length, 64)
+})
+
+test.serial('count candidates across every img rule and attribute', async t => {
+  const lazy = `<img src="/blank.gif" data-src="/spacer.gif" srcset="${Array(30)
+    .fill('/pixel.gif 1x')
+    .join(', ')}">`
+  const result = await callsFor(
+    `<article>${lazy}</article><div id="content">${lazy}</div><img src="/real.jpg">`
+  )
+  t.is(result.image, null)
+  t.deepEqual(result.calls, [])
+})
+
+test.serial('give each extraction its own candidate budget', async t => {
+  const body = `${'<img src="/blank.gif">'.repeat(63)}<img src="/real.jpg">`
   await callsFor(body)
   const result = await callsFor(body)
   t.is(result.image, 'https://example.com/real.jpg')
-  t.is(result.calls.length, 32)
 })
 
-const srcsetOf = (rejected, accepted) =>
-  `<img src="${PIXEL_GIF}" srcset="${[
-    ...Array(rejected).fill('/blank.gif 1x'),
-    `${accepted} 2x`
-  ].join(', ')}">`
-
-test.serial('read the 32nd srcset candidate', async t => {
-  const result = await callsFor(srcsetOf(31, '/real.jpg'))
+test.serial('never spend the budget on an author img without src', async t => {
+  const result = await callsFor(
+    `<img alt="author">${'<img src="/blank.gif">'.repeat(
+      63
+    )}<img src="/real.jpg">`
+  )
   t.is(result.image, 'https://example.com/real.jpg')
-})
-
-test.serial('stop reading a srcset after 32 candidates', async t => {
-  const result = await callsFor(srcsetOf(32, '/real.jpg'))
-  t.is(result.image, null)
-  t.deepEqual(result.calls, [])
 })
 
 test.serial('never call image() for an upper-case media extension', async t => {
@@ -187,9 +182,9 @@ test.serial(
   }
 )
 
-test.serial('never spend image() calls on hidden imgs', async t => {
+test.serial('never spend the budget on hidden imgs', async t => {
   const hidden = `<img style="display:none" src="//${'a'.repeat(64)}">`
-  const result = await callsFor(`${hidden.repeat(40)}<img src="/real.jpg">`)
+  const result = await callsFor(`${hidden.repeat(70)}<img src="/real.jpg">`)
   t.is(result.image, 'https://example.com/real.jpg')
   t.deepEqual(result.calls, ['/real.jpg'])
 })

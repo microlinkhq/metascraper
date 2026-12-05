@@ -6,8 +6,6 @@ const LAZY_SOURCE_ATTRIBUTES = ['data-src', 'data-lazy-src', 'data-original']
 
 const LAZY_SRCSET_ATTRIBUTES = ['data-srcset', 'data-lazy-srcset']
 
-const MAX_SRCSET_CANDIDATES = 32
-
 const HIDDEN_STYLE =
   /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!important\s*)?(?:;|$)/i
 
@@ -155,11 +153,7 @@ const isLinkedUrl = value => {
 const findSrcsetImage = (srcset, toImageUrl) => {
   if (srcset === undefined) return
   let index = skipSeparators(srcset, 0)
-  for (
-    let candidates = 0;
-    index < srcset.length && candidates < MAX_SRCSET_CANDIDATES;
-    candidates++
-  ) {
+  while (index < srcset.length) {
     const start = index
     index = readUntilWhitespace(srcset, index)
     const end = trimTrailingCommas(srcset, start, index)
@@ -204,18 +198,16 @@ const findSource = (el, toImageUrl) => {
   return toImageUrl(src) ?? findLazySource(el, toImageUrl) ?? srcset()
 }
 
-const findImgSource = (el, url, toImageUrl, resolveImage) =>
-  isTrackingPixel(el)
-    ? undefined
-    : findSource(el, value => toImageUrl(value, url, resolveImage))
+const findImgSource = (el, toImageUrl) =>
+  isTrackingPixel(el) ? undefined : findSource(el, toImageUrl)
 
-const createImgSource = toImageUrl => {
+const createImgSource = () => {
   const verdicts = new WeakMap()
-  return (el, url, resolveImage) => {
+  return (el, url, toImageUrl) => {
     const node = el.get(0)
     const cached = verdicts.get(node)
     if (cached !== undefined && cached.url === url) return cached.image
-    const image = findImgSource(el, url, toImageUrl, resolveImage)
+    const image = findImgSource(el, toImageUrl)
     verdicts.set(node, { url, image })
     return image
   }

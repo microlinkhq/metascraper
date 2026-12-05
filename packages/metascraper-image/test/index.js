@@ -691,6 +691,9 @@ for (const descriptors of [
   '100w',
   '1.5x',
   '1e2x',
+  '1E2x',
+  '0x',
+  '-0x',
   '0.5x',
   '2x',
   '100w 50h',
@@ -942,4 +945,22 @@ test('skip a 1x1 data gif whose header is longer than 256 characters', async t =
 test('read a lazy value before a data src with leading spaces', async t => {
   const html = page(`<img src=" ${pngOf(2, 2)}" data-src="/lazy.jpg">`)
   t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+test('skip an img whose width and height are 1 px with a space', async t => {
+  const html = page(
+    '<img width="1 px" height="1 px" src="/a.jpg"><img src="/b.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/b.jpg')
+})
+
+test('skip the author rule when the first author img has no src', async t => {
+  const html = page(
+    '<img src="/hero.jpg"><img alt="author"><img alt="author" src="/me.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
+})
+
+test('skip a 0x0 data gif', async t => {
+  t.is(await imageOf(afterImg(gifOf(0, 0))), 'https://example.com/photo.jpg')
 })
