@@ -103,3 +103,17 @@ test('read #imgBlkFront before another .a-dynamic-image', async t => {
 
   t.is(metadata.image, 'https://m.media-amazon.com/images/I/book._SY466_.jpg')
 })
+
+test('read #landingImage before an earlier #imgTagWrapperId img', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<div id="imgTagWrapperId"><img src="https://m.media-amazon.com/images/I/wrapper._SX300_.jpg" data-old-hires="https://m.media-amazon.com/images/I/wrapper._SL1500_.jpg"></div>
+<img id="landingImage" src="https://m.media-amazon.com/images/I/landing._SX300_.jpg" data-old-hires="https://m.media-amazon.com/images/I/landing._SL1500_.jpg">
+</body></html>`
+  const url = 'https://www.amazon.com/dp/B0123456789'
+  const metadata = await metascraper({ html, url })
+
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/landing._SL1500_.jpg'
+  )
+})
