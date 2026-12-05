@@ -443,3 +443,87 @@ test('ignore a data uri with an uppercase scheme in a lazy attribute', async t =
   )
   t.is(await imageOf(html), 'https://example.com/logo.png')
 })
+
+const MAX_PATHOLOGICAL_SRCSET_MS = 1000
+
+const elapsedOf = async html => {
+  const start = performance.now()
+  await imageOf(html)
+  return performance.now() - start
+}
+
+for (const [name, html] of [
+  ['10k commas in srcset', page(`<img srcset="${','.repeat(10000)}">`)],
+  [
+    '10k commas in data-srcset behind a placeholder',
+    page(`<img src="${PIXEL_GIF}" data-srcset="${','.repeat(10000)}">`)
+  ],
+  ['50k spaces in srcset', page(`<img srcset="${' '.repeat(50000)}">`)],
+  [
+    '2,000 imgs with 1,000 spaces of srcset',
+    page(`<img srcset="${' '.repeat(1000)}">`.repeat(2000))
+  ]
+]) {
+  test(`parse ${name} in linear time`, async t => {
+    t.true((await elapsedOf(html)) < MAX_PATHOLOGICAL_SRCSET_MS)
+  })
+}
+
+test('read the srcset url before descriptors with commas inside parentheses', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" srcset="data:image/gif;base64,AAA (a, b) 1x, https://example.com/real.jpg 2x">`
+  )
+  t.is(await imageOf(html), 'https://example.com/real.jpg')
+})
+
+test('read a lazy-only img inside an article', async t => {
+  const html = page(
+    '<img src="/other.jpg"><article><img data-src="/lazy.jpg"></article>'
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+test('read a lazy value with surrounding whitespace', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-src=" https://example.com/a.jpg ">`
+  )
+  t.is(await imageOf(html), 'https://example.com/a.jpg')
+})
+
+test('read data-src before srcset when src is not an image', async t => {
+  const html = page(
+    '<img src="https://example.com/clip.mp4" data-src="https://example.com/lazy.jpg" srcset="https://example.com/set.jpg 1x">'
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+test('skip a lazy value whose extension is only a prefix', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-src="a.jpgx"><img src="https://example.com/photo.jpg">`
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+test('prefer the author img over an earlier img', async t => {
+  const html = page(
+    '<img src="https://example.com/logo.png"><img alt="Author photo" src="https://example.com/author.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/author.jpg')
+})
+
+test('keep a data png whose bytes are not a png', async t => {
+  const notPng = toDataUri('png', Buffer.alloc(64))
+  t.is(await imageOf(page(`<img src="${notPng}">`)), notPng)
+})
+
+test('keep a data gif whose bytes are not a gif', async t => {
+  const notGif = toDataUri('gif', Buffer.alloc(64))
+  t.is(await imageOf(page(`<img src="${notGif}">`)), notGif)
+})
+
+test('skip a 1x1 data gif with a line break in its payload', async t => {
+  t.is(
+    await imageOf(afterImg(PIXEL_GIF.replace('base64,', 'base64,\n'))),
+    'https://example.com/photo.jpg'
+  )
+})

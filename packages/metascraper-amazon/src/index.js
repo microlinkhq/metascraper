@@ -46,7 +46,18 @@ const AMAZON_DOMAINS = new Set([
   ...AMZN_SUFFIXES.map(suffix => `amzn.${suffix}`)
 ])
 
-const MAIN_IMAGE = '#landingImage, #imgBlkFront, #imgTagWrapperId img'
+const MAIN_IMAGE_SELECTORS = [
+  '#landingImage',
+  '#imgBlkFront',
+  '#imgTagWrapperId img'
+]
+
+const mainImageAttr = ($, name) => {
+  for (const selector of MAIN_IMAGE_SELECTORS) {
+    const value = $(selector).attr(name)
+    if (value) return value
+  }
+}
 
 const lastLabels = (labels, count) => labels.slice(-count).join('.')
 
@@ -99,8 +110,8 @@ module.exports = () => {
     ],
     publisher: () => 'Amazon',
     image: [
-      toUrl($ => $(MAIN_IMAGE).attr('data-old-hires')),
-      toUrl($ => $(MAIN_IMAGE).attr('src')),
+      toUrl($ => mainImageAttr($, 'data-old-hires')),
+      toUrl($ => mainImageAttr($, 'src')),
       toUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
       toUrl($ => $('.a-dynamic-image').attr('src'))
     ]

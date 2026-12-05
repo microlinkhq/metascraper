@@ -8,17 +8,24 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-const { isPixelOrBeacon, isPlaceholderImage } = require('./placeholder')
+const {
+  isBeaconUrl,
+  isDataUri,
+  isPixelDataUri,
+  isPlaceholderUrl
+} = require('./placeholder')
 const { createImgSource } = require('./img')
 
 const withoutPlaceholders = isPlaceholder => (value, opts) => {
+  if (isPixelDataUri(value)) return undefined
   const result = image(value, opts)
-  return result === undefined || isPlaceholder(result) ? undefined : result
+  if (result === undefined) return undefined
+  return !isDataUri(result) && isPlaceholder(result) ? undefined : result
 }
 
-const declaredImage = withoutPlaceholders(isPixelOrBeacon)
+const declaredImage = withoutPlaceholders(isBeaconUrl)
 
-const guessedImage = withoutPlaceholders(isPlaceholderImage)
+const guessedImage = withoutPlaceholders(isPlaceholderUrl)
 
 const toImage = toRule(declaredImage)
 
