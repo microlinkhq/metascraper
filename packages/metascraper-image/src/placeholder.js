@@ -32,8 +32,6 @@ const PNG_HEIGHT_OFFSET = 20
 
 const MAX_PIXEL_SIZE = 1
 
-const WHITESPACE = /\s+/g
-
 const URL_SUFFIX_START = /[?#]|$/
 
 const readDimensions = (format, bytes) => {
@@ -57,9 +55,10 @@ const isTinyDimensions = ([width, height]) =>
 const isPlaceholderDataUri = value => {
   const header = BASE64_IMAGE_HEADER.exec(value)
   if (!header) return false
-  const payload = value
-    .slice(header[0].length, header[0].length + IMAGE_HEADER_BASE64_LENGTH)
-    .replace(WHITESPACE, '')
+  const payload = value.slice(
+    header[0].length,
+    header[0].length + IMAGE_HEADER_BASE64_LENGTH
+  )
   const dimensions = readDimensions(
     header[1].toLowerCase(),
     Buffer.from(payload, 'base64')
@@ -76,9 +75,15 @@ const isPlaceholderFilename = url => PLACEHOLDER_FILENAMES.has(filenameOf(url))
 
 const isBeaconUrl = url => BEACON_URLS.some(pattern => pattern.test(url))
 
-const isPlaceholderImage = url =>
-  url.startsWith('data:')
-    ? isPlaceholderDataUri(url)
-    : isPlaceholderFilename(url) || isBeaconUrl(url)
+const isPixelOrBeacon = url =>
+  url.startsWith('data:') ? isPlaceholderDataUri(url) : isBeaconUrl(url)
 
-module.exports = { MAX_PIXEL_SIZE, isPlaceholderImage }
+const isPlaceholderImage = url =>
+  isPixelOrBeacon(url) || isPlaceholderFilename(url)
+
+module.exports = {
+  MAX_PIXEL_SIZE,
+  isPixelOrBeacon,
+  isPlaceholderFilename,
+  isPlaceholderImage
+}

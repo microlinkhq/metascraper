@@ -12,8 +12,22 @@ const PIXEL_GIF =
 const PIXEL_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
-const TWO_BY_TWO_GIF =
-  'data:image/gif;base64,R0lGODlhAgACAIAAAP///wAAACH5BAAAAAAALAAAAAACAAIAAAICRF4AOw=='
+const toDataUri = (format, bytes) =>
+  `data:image/${format};base64,${bytes.toString('base64')}`
+
+const gifOf = (width, height) => {
+  const bytes = Buffer.from(PIXEL_GIF.split(',')[1], 'base64')
+  bytes.writeUInt16LE(width, 6)
+  bytes.writeUInt16LE(height, 8)
+  return toDataUri('gif', bytes)
+}
+
+const pngOf = (width, height) => {
+  const bytes = Buffer.from(PIXEL_PNG.split(',')[1], 'base64')
+  bytes.writeUInt32BE(width, 16)
+  bytes.writeUInt32BE(height, 20)
+  return toDataUri('png', bytes)
+}
 
 const fixture = name => readFile(resolve(__dirname, 'fixtures', name), 'utf8')
 
@@ -22,6 +36,12 @@ const imageOf = async (html, url = 'https://example.com/post') =>
 
 const page = body =>
   `<!DOCTYPE html><html><head></head><body>${body}</body></html>`
+
+const withMeta = (property, content) =>
+  `<!DOCTYPE html><html><head><meta property="${property}" content="${content}"></head><body><img src="https://example.com/photo.jpg"></body></html>`
+
+const afterImg = src =>
+  page(`<img src="${src}"><img src="https://example.com/photo.jpg">`)
 
 test('skip a script injected beacon that comes before the real image', async t => {
   const html = await fixture('smyk.html')
@@ -37,14 +57,21 @@ for (const beacon of [
   'https://fls-eu.amazon.ae/1/batch/1/OP/A2VIGQ35RCS4UG:704-2050514-4907732:B5XENX5SRWNFVB69672A$uedata=s:%2Frd%2Fuedata',
   'https://t.co/1/i/adsct?bci=4&eci=3&event=%7B%7D&p_id=Twitter',
   'https://www.facebook.com/tr?id=123&ev=PageView&noscript=1',
+  'https://www.facebook.com/tr/?id=123&ev=PageView',
   'https://bat.bing.com/action/0?ti=123&Ver=2',
   'https://www.smyk.com/sbbi/?sbbpg=utMedia&vii=dh547ff8'
 ]) {
-  test(`skip the beacon ${new URL(beacon).hostname}`, async t => {
-    const html = page(
-      `<img src="${beacon}"><img src="https://example.com/photo.jpg">`
-    )
-    t.is(await imageOf(html), 'https://example.com/photo.jpg')
+  test(`skip the beacon ${beacon}`, async t => {
+    t.is(await imageOf(afterImg(beacon)), 'https://example.com/photo.jpg')
+  })
+}
+
+for (const image of [
+  'https://www.facebook.com/tr/photo.jpg',
+  'https://example.com/blog/sbbi/photo.jpg'
+]) {
+  test(`keep ${image}, which only looks like a beacon`, async t => {
+    t.is(await imageOf(page(`<img src="${image}">`)), image)
   })
 }
 
@@ -91,9 +118,54 @@ test('read data-src over a blank.png placeholder', async t => {
   )
 })
 
-test('read data-original over src', async t => {
+test('read data-original when there is no src', async t => {
+  const html = page('<img data-original="https://example.com/photo.jpg">')
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+test('read data-src before data-lazy-src and data-original', async t => {
   const html = page(
-    '<img src="https://example.com/loading.svg" data-original="https://example.com/photo.jpg">'
+    `<img src="${PIXEL_GIF}" data-original="https://example.com/original.jpg" data-lazy-src="https://example.com/lazy.jpg" data-src="https://example.com/src.jpg">`
+  )
+  t.is(await imageOf(html), 'https://example.com/src.jpg')
+})
+
+test('read data-lazy-src before data-original', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-original="https://example.com/original.jpg" data-lazy-src="https://example.com/lazy.jpg">`
+  )
+  t.is(await imageOf(html), 'https://example.com/lazy.jpg')
+})
+
+test('read the first data-srcset entry over a placeholder', async t => {
+  const html = page(
+    `<img src="${PIXEL_GIF}" data-srcset="https://example.com/photo.jpg 1x, https://example.com/photo-2x.jpg 2x">`
+  )
+  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+})
+
+for (const lazy of ['#', 'true', '{{ image }}', '{"w":1}']) {
+  test(`keep a real src next to data-src=${lazy}`, async t => {
+    const html = page(
+      `<img src="https://example.com/photo.jpg" data-src='${lazy}'>`
+    )
+    t.is(
+      await imageOf(html, 'https://example.com/post/'),
+      'https://example.com/photo.jpg'
+    )
+  })
+}
+
+test('keep a real src over a lazy thumbnail', async t => {
+  const html = page(
+    '<img src="https://example.com/photo-hd.jpg" data-src="https://example.com/thumb-50.jpg">'
+  )
+  t.is(await imageOf(html), 'https://example.com/photo-hd.jpg')
+})
+
+test('read data-src when src is a beacon', async t => {
+  const html = page(
+    '<img src="https://www.facebook.com/tr?id=1" data-src="https://example.com/photo.jpg">'
   )
   t.is(await imageOf(html), 'https://example.com/photo.jpg')
 })
@@ -108,51 +180,74 @@ test('skip a 1x1.gif even when it declares a large size', async t => {
 for (const filename of [
   '1x1.gif',
   'blank.gif',
+  'blank.png',
   'pixel.gif',
+  'pixel.png',
   'spacer.gif',
   'transparent.png',
   'Spacer.GIF'
 ]) {
-  test(`skip the placeholder file ${filename}`, async t => {
-    const html = page(
-      `<img src="https://example.com/img/${filename}?v=2"><img src="https://example.com/photo.jpg">`
+  test(`skip the img placeholder file ${filename}`, async t => {
+    t.is(
+      await imageOf(afterImg(`https://example.com/img/${filename}?v=2`)),
+      'https://example.com/photo.jpg'
     )
-    t.is(await imageOf(html), 'https://example.com/photo.jpg')
   })
 }
+
+test('read the placeholder filename before the query', async t => {
+  t.is(
+    await imageOf(afterImg('https://example.com/img/pixel.png?r=/b/c.jpg')),
+    'https://example.com/photo.jpg'
+  )
+})
 
 test('keep a file that only contains a placeholder name', async t => {
   const html = page('<img src="https://example.com/img/pixel-art.png">')
   t.is(await imageOf(html), 'https://example.com/img/pixel-art.png')
 })
 
-test('skip a 1x1 data png', async t => {
-  const html = page(
-    `<img src="${PIXEL_PNG}"><img src="https://example.com/photo.jpg">`
-  )
-  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+test('skip a 1x1 data gif', async t => {
+  t.is(await imageOf(afterImg(PIXEL_GIF)), 'https://example.com/photo.jpg')
 })
 
-test('keep a data gif larger than 1x1', async t => {
-  const html = page(`<img src="${TWO_BY_TWO_GIF}">`)
-  t.is(await imageOf(html), TWO_BY_TWO_GIF)
+test('skip a 1x1 data png', async t => {
+  t.is(await imageOf(afterImg(PIXEL_PNG)), 'https://example.com/photo.jpg')
 })
+
+test('skip a 1x1 data gif with an uppercase format', async t => {
+  t.is(
+    await imageOf(afterImg(PIXEL_GIF.replace('image/gif', 'image/GIF'))),
+    'https://example.com/photo.jpg'
+  )
+})
+
+for (const [name, dataUri] of [
+  ['gif 2x2', gifOf(2, 2)],
+  ['gif 1x2', gifOf(1, 2)],
+  ['gif 2x1', gifOf(2, 1)],
+  ['png 1x2', pngOf(1, 2)],
+  ['png 2x1', pngOf(2, 1)]
+]) {
+  test(`keep a data ${name}`, async t => {
+    t.is(await imageOf(page(`<img src="${dataUri}">`)), dataUri)
+  })
+}
+
+for (const truncated of [
+  'data:image/gif;base64,R0lGODlh',
+  'data:image/png;base64,iVBORw0KGgo='
+]) {
+  test(`keep a data uri too short to have a size: ${truncated}`, async t => {
+    t.is(await imageOf(page(`<img src="${truncated}">`)), truncated)
+  })
+}
 
 test('skip a data gif placeholder with nothing else on the page', async t => {
   t.is(await imageOf(page(`<img src="${PIXEL_GIF}">`)), null)
 })
 
-test('skip a preloader with opacity 0.01', async t => {
-  const html = await fixture('pearltrees.html')
-  t.is(
-    await imageOf(html, 'https://www.pearltrees.com/julet/item844400411'),
-    null
-  )
-})
-
 for (const [name, attributes] of [
-  ['opacity 0', 'style="opacity: 0"'],
-  ['opacity 5%', 'style="opacity:5%"'],
   ['display none', 'style="width:10px; display: none"'],
   ['visibility hidden', 'style="visibility:hidden !important"'],
   ['the hidden attribute', 'hidden'],
@@ -166,11 +261,11 @@ for (const [name, attributes] of [
   })
 }
 
-test('keep an img with opacity 0.5', async t => {
+test('keep an img that fades in from opacity 0', async t => {
   const html = page(
-    '<img src="https://example.com/photo.jpg" style="opacity: 0.5">'
+    '<article><img style="opacity:0;transition:opacity .3s" src="/hero.jpg"></article><img src="/footer-badge.png">'
   )
-  t.is(await imageOf(html), 'https://example.com/photo.jpg')
+  t.is(await imageOf(html), 'https://example.com/hero.jpg')
 })
 
 test('skip a hidden img inside an article', async t => {
@@ -180,11 +275,34 @@ test('skip a hidden img inside an article', async t => {
   t.is(await imageOf(html), 'https://example.com/article.jpg')
 })
 
-test('skip an og:image that is a placeholder pixel', async t => {
+test('keep a declared og:image named pixel.png', async t => {
   const html = await fixture('simaitalia.html')
   t.is(
     await imageOf(html, 'https://www.simaitalia.org/en/'),
-    'https://www.simaitalia.org/wp-content/uploads/2022/02/logo-sima-3.png'
+    'https://www.simaitalia.org/wp-content/plugins/beaver-builder-lite-version/img/pixel.png'
+  )
+})
+
+test('keep a declared og:image named transparent.png', async t => {
+  t.is(
+    await imageOf(
+      withMeta('og:image', 'https://shop.example.com/img/transparent.png')
+    ),
+    'https://shop.example.com/img/transparent.png'
+  )
+})
+
+test('skip a declared og:image that is a 1x1 data gif', async t => {
+  t.is(
+    await imageOf(withMeta('og:image', PIXEL_GIF)),
+    'https://example.com/photo.jpg'
+  )
+})
+
+test('skip a declared og:image that is a beacon', async t => {
+  t.is(
+    await imageOf(withMeta('og:image', 'https://www.facebook.com/tr?id=1')),
+    'https://example.com/photo.jpg'
   )
 })
 
@@ -211,7 +329,10 @@ test('read srcset when there is no src', async t => {
 
 test('ignore a data uri in a lazy attribute', async t => {
   const html = page(
-    `<article><img data-src="${TWO_BY_TWO_GIF}"></article><img src="https://example.com/logo.png">`
+    `<article><img data-src="${gifOf(
+      2,
+      2
+    )}"></article><img src="https://example.com/logo.png">`
   )
   t.is(await imageOf(html), 'https://example.com/logo.png')
 })
@@ -224,7 +345,8 @@ test('return the first visible image of a normal page', async t => {
 })
 
 test('prefer og:image over any img', async t => {
-  const html =
-    '<!DOCTYPE html><html><head><meta property="og:image" content="https://example.com/og.jpg"></head><body><img src="https://example.com/photo.jpg"></body></html>'
-  t.is(await imageOf(html), 'https://example.com/og.jpg')
+  t.is(
+    await imageOf(withMeta('og:image', 'https://example.com/og.jpg')),
+    'https://example.com/og.jpg'
+  )
 })
