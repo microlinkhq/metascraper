@@ -11,13 +11,15 @@ const {
   url
 } = require('@metascraper/helpers')
 
-const isAmazonDomain = domain => {
-  if (!domain) return false
+const AMAZON_HOSTNAME = /(?:^|\.)(?:amazon|amzn)\.(?:com?\.)?[a-z]+$/
+
+const isAmazonUrl = url => {
+  const { domain, hostname } = parseUrl(url)
   if (domain === 'a.co') return true
-  return /^(?:amazon|amzn)\./.test(domain)
+  return Boolean(hostname) && AMAZON_HOSTNAME.test(hostname)
 }
 
-const test = memoizeOne(url => isAmazonDomain(parseUrl(url).domain))
+const test = memoizeOne(isAmazonUrl)
 
 const SUFFIX_LANGUAGES = {
   ca: 'en',
@@ -56,7 +58,9 @@ module.exports = () => {
     ],
     publisher: () => 'Amazon',
     image: [
-      toUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
+      toUrl($ =>
+        $filter($, $('.a-dynamic-image'), el => el.attr('data-old-hires'))
+      ),
       toUrl($ => $('.a-dynamic-image').attr('src'))
     ]
   }

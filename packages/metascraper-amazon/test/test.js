@@ -14,6 +14,10 @@ test('true', t => {
   t.true(validator('https://www.amazon.it/dp/B0123456789'))
   t.true(validator('https://amzn.to/abc123'))
   t.true(validator('https://a.co/abc123'))
+  t.true(validator('https://www.amazon.com.be/-/en/dp/B0G5GVX8VK'))
+  t.true(validator('https://www.amazon.com.tr/dp/B0123456789'))
+  t.true(validator('https://www.amazon.ae/dp/B0CRTYZG5C'))
+  t.true(validator('https://www.amazon.sa/dp/B0123456789'))
 })
 
 test('false', t => {

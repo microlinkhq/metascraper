@@ -8,9 +8,20 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-const toImage = toRule(image)
+const { isPlaceholderImage } = require('./placeholder')
+const { createImgSource } = require('./img')
 
-const getSrc = el => el.attr('src')
+const usefulImage = (value, opts) => {
+  const result = image(value, opts)
+  return result === undefined || isPlaceholderImage(result) ? undefined : result
+}
+
+const toImage = toRule(usefulImage)
+
+const imgSource = createImgSource((value, url) => usefulImage(value, { url }))
+
+const $img = selector => ($, url) =>
+  $filter($, $(selector), el => imgSource(el, url))
 
 module.exports = () => {
   const rules = {
@@ -24,10 +35,10 @@ module.exports = () => {
       toImage($jsonld('image.0.url')),
       toImage($jsonld('image.url')),
       toImage($jsonld('image')),
-      toImage($ => $filter($, $('article img[src]'), getSrc)),
-      toImage($ => $filter($, $('#content img[src]'), getSrc)),
-      toImage($ => $('img[alt*="author" i]').attr('src')),
-      toImage($ => $('img[src]:not([aria-hidden="true"])').attr('src'))
+      toImage($img('article img')),
+      toImage($img('#content img')),
+      toImage($img('img[alt*="author" i]')),
+      toImage($img('img'))
     ]
   }
 

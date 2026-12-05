@@ -63,3 +63,18 @@ test('product url for amazon.es', async t => {
   t.is(typeof date, 'string')
   t.snapshot(metadata)
 })
+
+test('product url for amazon.com.be', async t => {
+  const html = await readFile(
+    resolve(__dirname, 'fixtures/amazon-com-be/product-url.html')
+  )
+  const url =
+    'https://www.amazon.com.be/-/en/BOOSTEADY-Shooting-Goalkeeper-Training-Equipment/dp/B0G5GVX8VK'
+  const metadata = await metascraper({ html, url })
+
+  t.is(metadata.publisher, 'Amazon')
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/81Zm6FfAgYL._AC_SL1500_.jpg'
+  )
+})
