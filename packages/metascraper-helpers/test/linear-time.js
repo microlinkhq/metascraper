@@ -99,3 +99,47 @@ for (const { name, fn, expected } of cases) {
     t.true(ms < BUDGET_MS, `took ${ms.toFixed(0)}ms`)
   })
 }
+
+const GROWTH = 4
+
+const MAX_GROWTH_RATIO = 8
+
+const RUNS = 5
+
+const fastest = fn => {
+  let best = Infinity
+  for (let run = 0; run < RUNS; run++) best = Math.min(best, elapsed(fn).ms)
+  return best
+}
+
+const scalingCases = [
+  {
+    name: 'extension of a path segment',
+    size: 1000000,
+    fn: n => extension('/' + 'a'.repeat(n) + '.jpg')
+  },
+  {
+    name: 'url with a long host',
+    size: 200000,
+    fn: n => url('http://' + 'a'.repeat(n) + '/sbbi', opts)
+  },
+  {
+    name: 'isUrl of nested host labels',
+    size: 200000,
+    fn: n => isUrl('a.com.'.repeat(n / 6) + '-')
+  }
+]
+
+for (const { name, size, fn } of scalingCases) {
+  test.serial(`${name} grows linearly`, t => {
+    const small = fastest(() => fn(size))
+    const large = fastest(() => fn(size * GROWTH))
+    const ratio = large / small
+    t.true(
+      ratio < MAX_GROWTH_RATIO,
+      `${GROWTH}x input took ${ratio.toFixed(1)}x time (${small.toFixed(
+        1
+      )}ms -> ${large.toFixed(1)}ms)`
+    )
+  })
+}
