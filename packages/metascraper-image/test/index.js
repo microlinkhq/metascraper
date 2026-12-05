@@ -765,10 +765,10 @@ test('read data-src behind an uppercase data src', async t => {
   t.is(await imageOf(html), 'https://example.com/lazy.jpg')
 })
 
-test('skip a 1x1 data gif with 80 characters of parameters', async t => {
+test('skip a 1x1 data gif with a 60-character charset', async t => {
   const src = PIXEL_GIF.replace(
     'image/gif;',
-    `image/gif;name=${'a'.repeat(80)};`
+    `image/gif;charset=${'a'.repeat(60)};`
   )
   t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
 })
