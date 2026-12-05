@@ -1,0 +1,177 @@
+'use strict'
+
+const test = require('ava').default
+
+const metascraper = require('metascraper')([require('..')()])
+const { isGuessedPlaceholderUrl } = require('../src/placeholder')
+const { createImageValidator } = require('../src/validate')
+
+const isGuessedImage = createImageValidator({
+  isPlaceholderUrl: isGuessedPlaceholderUrl
+})
+
+const checkWithoutImage = value =>
+  isGuessedImage(value, 'https://example.com/', () => undefined)
+
+const MAX_ELAPSED_MS = 1000
+
+const PIXEL_GIF =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+const page = body =>
+  `<!DOCTYPE html><html><head></head><body>${body}</body></html>`
+
+const elapsedOf = async run => {
+  const start = performance.now()
+  await run()
+  return performance.now() - start
+}
+
+const extractionTimeOf = html =>
+  elapsedOf(() => metascraper({ html, url: 'https://example.com/' }))
+
+for (const [name, html] of [
+  ['10k commas in srcset', page(`<img srcset="${','.repeat(10000)}">`)],
+  [
+    '10k commas in data-srcset behind a placeholder',
+    page(`<img src="${PIXEL_GIF}" data-srcset="${','.repeat(10000)}">`)
+  ],
+  ['50k spaces in srcset', page(`<img srcset="${' '.repeat(50000)}">`)],
+  [
+    '2,000 imgs with 1,000 spaces of srcset',
+    page(`<img srcset="${' '.repeat(1000)}">`.repeat(2000))
+  ],
+  [
+    '50k spaces of srcset descriptors',
+    page(`<img srcset="/a.jpg${' 1x'.repeat(25000)}">`)
+  ],
+  [
+    'a width of 40k digits',
+    page(`<img width="${'1'.repeat(40000)}x" height="1" src="/a.jpg">`)
+  ],
+  [
+    'a width of 100k spaces',
+    page(`<img width="1${' '.repeat(100000)}x" height="1" src="/a.jpg">`)
+  ],
+  [
+    '20 imgs with 10k-digit sizes',
+    page(
+      `<img width="${'1'.repeat(10000)}x" height="${'1'.repeat(
+        10000
+      )}x" src="/blank.gif">`.repeat(20)
+    )
+  ],
+  [
+    'HIDDEN_STYLE: 100k spaces around display:none',
+    page(
+      `<img src="/a.jpg" style=";${' '.repeat(100000)}display:none${' '.repeat(
+        100000
+      )}x">`
+    )
+  ],
+  [
+    'HIDDEN_STYLE: 10k declarations without a terminator',
+    page(
+      `<img src="/a.jpg" style="${';display:none  !important  '.repeat(
+        10000
+      )}x">`
+    )
+  ],
+  [
+    'TEMPLATE_OR_WHITESPACE and IMAGE_EXTENSION: a lazy value of 50k dots',
+    page(`<img src="${PIXEL_GIF}" data-src="${'a.'.repeat(50000)}">`)
+  ],
+  [
+    'IMAGE_EXTENSION: a lazy value of 20k ".jpg" without an end',
+    page(`<img src="${PIXEL_GIF}" data-src="${'.jpg'.repeat(20000)}x">`)
+  ],
+  ...[
+    ['src', value => `<img src="${value}">`],
+    ['data-src', value => `<img src="${PIXEL_GIF}" data-src="${value}">`],
+    [
+      'data-src without src',
+      value => `<article id="content"><img data-src="${value}"></article>`
+    ],
+    ['srcset', value => `<img src="${PIXEL_GIF}" srcset="${value} 1x">`]
+  ].flatMap(([attribute, imgOf]) =>
+    [
+      `//bat.bing.com/action/${'a'.repeat(2000)}.jpg`,
+      `//t.co/1/i/adsct/${'a'.repeat(2000)}.jpg`,
+      `//www.facebook.com/tr/?${'a'.repeat(2000)}.jpg`,
+      `//cdn.example.com/${'a'.repeat(2000)}/blank.gif`
+    ].map(beacon => [
+      `1,000 protocol-relative ${beacon.slice(2, 14)} in ${attribute}`,
+      page(imgOf(beacon).repeat(1000))
+    ])
+  ),
+  [
+    '1 img with 1,000 protocol-relative beacons in srcset',
+    page(
+      `<img src="${PIXEL_GIF}" srcset="${Array(1000)
+        .fill(`//t.co/1/i/adsct/${'a'.repeat(2000)}.jpg 1x`)
+        .join(', ')}">`
+    )
+  ],
+  ...[
+    ['no dot in a protocol-relative host', `//${'a'.repeat(2040)}`],
+    ['an encoded .mp4 extension', `/${'a'.repeat(2030)}.mp%34`],
+    ['an encoded dot before mp4', `/${'a'.repeat(2030)}%2Emp4`],
+    ['a tab after .mp4', `/${'a'.repeat(2030)}.mp4%09`],
+    ['three leading slashes', `///${'a'.repeat(2030)}.jpg`]
+  ].flatMap(([name, value]) => [
+    [`1,000 imgs with ${name}`, page(`<img src="${value}">`.repeat(1000))],
+    [
+      `1 srcset of 2,500 candidates with ${name}`,
+      page(
+        `<img src="/x.mp4" srcset="${Array(2500)
+          .fill(`${value} 1x`)
+          .join(', ')}">`
+      )
+    ]
+  ]),
+  [
+    '500 imgs with 2,000-character .mp4 names',
+    page(`<img src="/${'a'.repeat(2000)}.mp4">`.repeat(500))
+  ],
+  [
+    '500 imgs with 5,000-character .mp4 names',
+    page(`<img src="/${'a'.repeat(5000)}.mp4">`.repeat(500))
+  ]
+]) {
+  test.serial(`extract ${name} in linear time`, async t => {
+    t.true((await extractionTimeOf(html)) < MAX_ELAPSED_MS)
+  })
+}
+
+for (const [name, value] of [
+  ['BEACON_URLS fls: a 100k host label', `https://fls-${'a'.repeat(100000)}`],
+  [
+    'BEACON_URLS fls: 50k domain labels',
+    `https://fls-a.amazon.${'a.'.repeat(50000)}`
+  ],
+  ['BEACON_URLS t.co: 100k path', `https://t.co/1/i/${'a'.repeat(100000)}`],
+  [
+    'BEACON_URLS facebook: 100k slashes',
+    `https://www.facebook.com/tr${'/'.repeat(100000)}`
+  ],
+  ['BEACON_URLS bing: 100k path', `https://bat.bing.com/${'a'.repeat(100000)}`],
+  ['BEACON_URLS sbbi: a 100k host', `https://${'a'.repeat(100000)}/sbbi`],
+  [
+    'BEACON_URLS sbbi: 100k ampersands',
+    `https://x.com/sbbi/?${'&'.repeat(100000)}`
+  ],
+  [
+    'BEACON_URLS sbbi: 50k parameters',
+    `https://x.com/sbbi/?${'a&'.repeat(50000)}`
+  ],
+  [
+    'BASE64_IMAGE_HEADER: 100k parameters',
+    `data:image/gif${';a'.repeat(50000)}`
+  ],
+  ['filename: 100k slashes', `/${'/'.repeat(100000)}blank.gif`]
+]) {
+  test.serial(`check ${name} in linear time`, async t => {
+    const elapsed = await elapsedOf(() => checkWithoutImage(value))
+    t.true(elapsed < MAX_ELAPSED_MS)
+  })
+}
