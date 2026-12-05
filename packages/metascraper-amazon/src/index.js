@@ -11,14 +11,53 @@ const {
   url
 } = require('@metascraper/helpers')
 
-const AMAZON_HOSTNAME = /(?:^|\.)(?:amazon|amzn)\.(?:com?\.)?[a-z]+$/
+const AMAZON_SUFFIXES = [
+  'ae',
+  'ca',
+  'cn',
+  'co.jp',
+  'co.uk',
+  'co.za',
+  'com',
+  'com.au',
+  'com.be',
+  'com.br',
+  'com.mx',
+  'com.tr',
+  'de',
+  'eg',
+  'es',
+  'fr',
+  'ie',
+  'in',
+  'it',
+  'nl',
+  'pl',
+  'sa',
+  'se',
+  'sg'
+]
+
+const AMZN_SUFFIXES = ['asia', 'com', 'eu', 'in', 'to']
+
+const AMAZON_DOMAINS = new Set([
+  'a.co',
+  ...AMAZON_SUFFIXES.map(suffix => `amazon.${suffix}`),
+  ...AMZN_SUFFIXES.map(suffix => `amzn.${suffix}`)
+])
 
 const MAIN_IMAGE = '#landingImage, #imgBlkFront, #imgTagWrapperId img'
 
+const lastLabels = (labels, count) => labels.slice(-count).join('.')
+
 const isAmazonUrl = url => {
-  const { domain, hostname } = parseUrl(url)
-  if (domain === 'a.co') return true
-  return Boolean(hostname) && AMAZON_HOSTNAME.test(hostname)
+  const { hostname } = parseUrl(url)
+  if (!hostname) return false
+  const labels = hostname.split('.')
+  return (
+    AMAZON_DOMAINS.has(lastLabels(labels, 2)) ||
+    AMAZON_DOMAINS.has(lastLabels(labels, 3))
+  )
 }
 
 const test = memoizeOne(isAmazonUrl)
