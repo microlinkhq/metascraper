@@ -36,9 +36,9 @@
     "data-uri-utils": "~1.0.15",
     "debug-logfmt": "~1.4.15",
     "entities": "~8.1.0",
-    "file-extension": "~4.0.5",
     "has-values": "~2.0.1",
     "image-extensions": "~1.1.0",
+    "ip-regex": "4.3.0",
     "is-relative-url": "~4.1.1",
     "is-uri": "~1.2.14",
     "iso-639-3": "~3.0.1",
@@ -52,13 +52,15 @@
     "normalize-url": "9",
     "re2": "~1.27.0",
     "smartquotes": "~2.3.2",
+    "tlds": "~1.261.0",
     "tldts": "~7.6.1",
-    "url-regex-safe": "~4.0.0",
     "video-extensions": "2"
   },
   "devDependencies": {
     "ava": "8",
-    "cheerio": "latest"
+    "cheerio": "latest",
+    "file-extension": "~4.0.5",
+    "url-regex-safe": "~4.0.0"
   },
   "engines": {
     "node": ">= 22.13"
