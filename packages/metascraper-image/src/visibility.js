@@ -197,7 +197,7 @@ const stylePixelsOf = value => {
   const pixels = Number(number)
   if (pixels < 0) return
   if (unit === PIXEL_UNIT || (unit === '' && pixels === 0)) return pixels
-  if (unit !== '') return UNMEASURED
+  return unit === '' ? undefined : UNMEASURED
 }
 
 const VISIBILITY_KEYWORDS = new Set([
