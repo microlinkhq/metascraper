@@ -250,6 +250,27 @@ test('.url', t => {
   )
 })
 
+test('.url keeps an apostrophe in the resolved URL', t => {
+  t.is(
+    url('thumbs/DSCF0203.jpg', {
+      url: "https://espagne.seville.af24.fr/L'alcazar/Palais%20du%20Roi%20Pedro/index.html"
+    }),
+    "https://espagne.seville.af24.fr/L'alcazar/Palais%20du%20Roi%20Pedro/thumbs/DSCF0203.jpg"
+  )
+  t.is(
+    url("image.jpg#it's", { url: 'https://example.com/' }),
+    "https://example.com/image.jpg#it's"
+  )
+  t.is(
+    url('image.jpg', { url: 'https://example.com/it%27s/index.html' }),
+    "https://example.com/it's/image.jpg"
+  )
+  t.is(
+    url("https://example.com/a//it's", { url: 'https://example.com/' }),
+    "https://example.com/a/it's"
+  )
+})
+
 test('.absoluteUrl', t => {
   t.is(
     absoluteUrl(
