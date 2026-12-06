@@ -157,13 +157,23 @@ const stylePixelsOf = value => {
   if (unit !== '') return UNMEASURED
 }
 
-const sizeOf = (el, style, dimension) => {
-  const declared = style.get(dimension)
-  const styled =
-    declared === undefined ? undefined : stylePixelsOf(declared.value)
+const declaredPixelsOf = (style, property) => {
+  const declared = style.get(property)
+  return declared === undefined ? undefined : stylePixelsOf(declared.value)
+}
+
+const preferredSizeOf = (el, style, dimension) => {
+  const styled = declaredPixelsOf(style, dimension)
   if (styled !== undefined) return styled
   const attribute = el.attr(dimension)
   return attribute === undefined ? undefined : attributePixelsOf(attribute)
+}
+
+const sizeOf = (el, style, dimension) => {
+  const preferred = preferredSizeOf(el, style, dimension) ?? UNMEASURED
+  const maximum = declaredPixelsOf(style, `max-${dimension}`) ?? UNMEASURED
+  const minimum = declaredPixelsOf(style, `min-${dimension}`) ?? 0
+  return Math.max(minimum, Math.min(preferred, maximum))
 }
 
 const isTiny = size => size <= MAX_PIXEL_SIZE

@@ -1391,7 +1391,11 @@ for (const attributes of [
   'width="600" style="width:1px" height="1"',
   'width="1" height="1" style="width:-5px"',
   'width="1" height="1" style="width:1;height:1"',
-  'width="1" height="1" style="width:1px !important;height:auto;height:0 ! important"'
+  'width="1" height="1" style="width:1px !important;height:auto;height:0 ! important"',
+  'style="max-width:1px;max-height:0"',
+  'width="600" height="600" style="max-width:1px;max-height:1px"',
+  'style="width:600px;height:600px;max-width:1px;max-height:1px;min-width:0"',
+  'width="1" height="1" style="max-width:none;min-height:-5px"'
 ]) {
   test(`skip an img rendered at most 1 pixel by ${attributes}`, async t => {
     const html = page(
@@ -1410,7 +1414,11 @@ for (const attributes of [
   'style="width:1px"',
   'style="width:1px;height:1e1px"',
   'width="600" height="1" style="width:-5px"',
-  'width="600" height="600" style="width:1;height:1"'
+  'width="600" height="600" style="width:1;height:1"',
+  'style="max-width:1px"',
+  'width="1" height="1" style="min-width:2px"',
+  'width="1" height="1" style="min-height:auto"',
+  'style="max-width:1px;max-height:1px;min-width:10px"'
 ]) {
   test(`keep an img not rendered at 1 pixel by ${attributes}`, async t => {
     const html = page(
@@ -1458,5 +1466,33 @@ for (const attributes of [
       `<img src="https://example.com/a.jpg" ${attributes}><img src="https://example.com/photo.jpg">`
     )
     t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+const truncated = (dataUri, length) => {
+  const [header, payload] = dataUri.split(',')
+  const bytes = Buffer.from(payload, 'base64').subarray(0, length)
+  return `${header},${bytes.toString('base64')}`
+}
+
+for (const [name, src] of [
+  ['10-byte 1x1 data gif', truncated(PIXEL_GIF, 10)],
+  ['24-byte 1x1 data png', truncated(PIXEL_PNG, 24)]
+]) {
+  test(`skip a ${name}`, async t => {
+    t.is(await imageOf(afterImg(src)), 'https://example.com/photo.jpg')
+  })
+}
+
+for (const [name, src] of [
+  ['9-byte data gif', truncated(PIXEL_GIF, 9)],
+  ['23-byte data png', truncated(PIXEL_PNG, 23)],
+  [
+    '2x2 data gif with an uppercase scheme',
+    gifOf(2, 2).replace('data:', 'DATA:')
+  ]
+]) {
+  test(`keep a ${name}`, async t => {
+    t.is(await imageOf(afterImg(src)), src)
   })
 }
