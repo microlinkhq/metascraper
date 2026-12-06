@@ -1408,6 +1408,7 @@ for (const attributes of [
   'style="width:1px;height:1px;width:5bogus"',
   'style="width:1px;height:1px;width:1e"',
   'style="width:1px;height:1px;width:none"',
+  'style="width:1px;height:1px;height:none"',
   'style="width:1px;height:1px;width:"',
   'style="max-width:1px;max-height:1px;max-width:auto"',
   'width="1" height="1" style="min-width:none"'
@@ -1431,6 +1432,7 @@ for (const attributes of [
   'width="600" height="1" style="width:-5px"',
   'width="600" height="600" style="width:1;height:1"',
   'width="1" height="1" style="width:2ex"',
+  'width="1" height="1" style="height:auto"',
   'width="1" height="1" style="width:fit-content"',
   'width="1" height="1" style="width:-webkit-fill-available"',
   'width="1" height="1" style="width:inherit"',
