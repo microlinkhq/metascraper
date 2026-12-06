@@ -1450,7 +1450,10 @@ for (const attributes of [
   'hidden style="display:blocks"',
   'hidden style="display:block blocks"',
   'style="display:none;display:"',
-  'style="display:none;display:foo"'
+  'style="display:none;display:foo"',
+  'style="visibility:hidden;visibility:foo"',
+  'style="visibility:hidden;visibility:"',
+  'style="visibility:hidden;visibility:-1"'
 ]) {
   test(`skip a lone img hidden by ${attributes}`, async t => {
     const html = page(
@@ -1467,6 +1470,10 @@ for (const attributes of [
   'hidden style="display:var(--display)"',
   'hidden style="display:-webkit-box"',
   'hidden style="display:revert-layer"',
+  'style="visibility:hidden;visibility:visible"',
+  'style="visibility:hidden;visibility:var(--visibility)"',
+  'style="visibility:hidden;visibility:UNSET"',
+  'style="width:1px;height:1px;width:calc(1px - 5px)"',
   'style="display\\:none"',
   'style="color:red\\;display:none"',
   'style="/* display:none */"',

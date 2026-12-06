@@ -43,6 +43,14 @@ const CSS_FUNCTION_START = '('
 
 const CSS_WHITESPACE = /\s+/
 
+const GLOBAL_KEYWORDS = [
+  'inherit',
+  'initial',
+  'unset',
+  'revert',
+  'revert-layer'
+]
+
 const DISPLAY_KEYWORDS = new Set([
   'none',
   'contents',
@@ -83,11 +91,7 @@ const DISPLAY_KEYWORDS = new Set([
   '-ms-inline-flexbox',
   '-ms-grid',
   '-ms-inline-grid',
-  'inherit',
-  'initial',
-  'unset',
-  'revert',
-  'revert-layer'
+  ...GLOBAL_KEYWORDS
 ])
 
 const withoutComments = style => {
@@ -196,15 +200,36 @@ const stylePixelsOf = value => {
   if (unit !== '') return UNMEASURED
 }
 
-const isDisplayValue = value =>
-  value.includes(CSS_FUNCTION_START) ||
-  value.split(CSS_WHITESPACE).every(keyword => DISPLAY_KEYWORDS.has(keyword))
+const VISIBILITY_KEYWORDS = new Set([
+  'visible',
+  'hidden',
+  'collapse',
+  ...GLOBAL_KEYWORDS
+])
 
-const isDropped = ({ property, value }) => {
-  if (value === '') return true
-  if (property === 'display') return !isDisplayValue(value)
-  return stylePixelsOf(value) === undefined
+const isCssFunction = value => value.includes(CSS_FUNCTION_START)
+
+const KEYWORD_VALUE_IS_VALID = new Map([
+  [
+    'display',
+    value =>
+      value
+        .split(CSS_WHITESPACE)
+        .every(keyword => DISPLAY_KEYWORDS.has(keyword))
+  ],
+  ['visibility', value => VISIBILITY_KEYWORDS.has(value)]
+])
+
+const isValidValue = ({ property, value }) => {
+  if (isCssFunction(value)) return true
+  const isValidKeyword = KEYWORD_VALUE_IS_VALID.get(property)
+  return isValidKeyword === undefined
+    ? stylePixelsOf(value) !== undefined
+    : isValidKeyword(value)
 }
+
+const isDropped = declaration =>
+  declaration.value === '' || !isValidValue(declaration)
 
 const styleOf = el => {
   const effective = new Map()
