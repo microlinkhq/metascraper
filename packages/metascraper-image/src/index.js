@@ -34,7 +34,7 @@ const createScan = ({ alreadyChecked, budget, check }) => {
   return {
     toImageUrl: value => {
       calls++
-      if (calls <= alreadyChecked || isCutShort) return
+      if (calls <= alreadyChecked) return
       if (!budget.spend()) {
         isCutShort = true
         return
