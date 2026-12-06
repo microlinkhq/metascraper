@@ -146,6 +146,21 @@ test('read the main image from #imgTagWrapperId img alone', async t => {
   )
 })
 
+test('read #imgTagWrapperId img before an earlier .a-dynamic-image', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<img class="a-dynamic-image" src="https://m.media-amazon.com/images/I/other._AC_SS260_.jpg">
+<div id="imgTagWrapperId"><img src="https://m.media-amazon.com/images/I/wrapper._SX300_.jpg"></div>
+</body></html>`
+  const metadata = await metascraper({
+    html,
+    url: 'https://www.amazon.com/dp/B0123456789'
+  })
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/wrapper._SX300_.jpg'
+  )
+})
+
 const PIXEL_GIF =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
