@@ -190,14 +190,27 @@ test.serial('never spend the budget on hidden imgs', async t => {
   t.deepEqual(result.calls, ['/real.jpg'])
 })
 
+const LONG_PNG_PAYLOAD = `${Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64'
+).toString('base64')}${'A'.repeat(9000)}`
+
 test.serial(
   'cap an img src with an upper-case data scheme like a url',
   async t => {
-    const result = await callsFor(`<img src="Data://${'a'.repeat(9000)}">`)
+    const src = `Data:image/png;base64,${LONG_PNG_PAYLOAD}`
+    const result = await callsFor(`<img src="${src}">`)
     t.is(result.image, null)
     t.deepEqual(result.calls, [])
   }
 )
+
+test.serial('keep a long img src with a lower-case data scheme', async t => {
+  const src = `data:image/png;base64,${LONG_PNG_PAYLOAD}`
+  const result = await callsFor(`<img src="${src}">`)
+  t.is(result.image, src)
+  t.deepEqual(result.calls, [src])
+})
 
 test.serial(
   'drop a relative img that resolves past 8,192 characters',
@@ -357,3 +370,24 @@ test.serial(
     t.is(result.calls.length, 64)
   }
 )
+
+const srcsetOfBlanks = count =>
+  Array.from({ length: count }, (_, index) => `/blank.gif?${index}`).join(', ')
+
+for (const [position, expected] of [
+  [65, 'https://example.com/real.jpg'],
+  [72, 'https://example.com/real.jpg'],
+  [73, null]
+]) {
+  test.serial(
+    `resume a cut short img at its next candidate, finding candidate ${position}`,
+    async t => {
+      const srcset = `${srcsetOfBlanks(position - 2)}, /real.jpg`
+      const result = await callsFor(
+        `<article><img src="/blank.gif" srcset="${srcset}"></article>`
+      )
+      t.is(result.image, expected)
+      t.deepEqual(result.calls, expected ? ['/real.jpg'] : [])
+    }
+  )
+}

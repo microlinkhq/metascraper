@@ -62,19 +62,25 @@ const growthOf = async inputOfScale => {
 const extractionTimeOf = html => elapsedOf(extractionOf(html))
 
 for (const [name, html] of [
-  ['10k commas in srcset', page(`<img srcset="${','.repeat(10000)}">`)],
+  [
+    '10k commas in srcset',
+    page(`<img src="${PIXEL_GIF}" srcset="${','.repeat(10000)}">`)
+  ],
   [
     '10k commas in data-srcset behind a placeholder',
     page(`<img src="${PIXEL_GIF}" data-srcset="${','.repeat(10000)}">`)
   ],
-  ['50k spaces in srcset', page(`<img srcset="${' '.repeat(50000)}">`)],
+  [
+    '50k spaces in srcset',
+    page(`<img src="${PIXEL_GIF}" srcset="${' '.repeat(50000)}">`)
+  ],
   [
     '2,000 imgs with 1,000 spaces of srcset',
-    page(`<img srcset="${' '.repeat(1000)}">`.repeat(2000))
+    page(`<img src="${PIXEL_GIF}" srcset="${' '.repeat(1000)}">`.repeat(2000))
   ],
   [
     '50k spaces of srcset descriptors',
-    page(`<img srcset="/a.jpg${' 1x'.repeat(25000)}">`)
+    page(`<img src="${PIXEL_GIF}" srcset="/a.jpg${' 1x'.repeat(25000)}">`)
   ],
   [
     'a width of 40k digits',

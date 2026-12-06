@@ -23,8 +23,29 @@ const isGuessedImage = createImageValidator({
 
 const extractionStateOf = perExtraction(() => ({
   budget: createBudget(MAX_GUESSED_CANDIDATES),
-  rejected: new WeakSet()
+  rejected: new WeakSet(),
+  checkedCounts: new WeakMap()
 }))
+
+const createScan = ({ alreadyChecked, budget, check }) => {
+  let calls = 0
+  let checked = alreadyChecked
+  let isCutShort = false
+  return {
+    toImageUrl: value => {
+      calls++
+      if (calls <= alreadyChecked || isCutShort) return
+      if (!budget.spend()) {
+        isCutShort = true
+        return
+      }
+      checked = calls
+      return check(value)
+    },
+    isCutShort: () => isCutShort,
+    checkedCount: () => checked
+  }
+}
 
 const toImage = toRule((value, { url }) => isDeclaredImage(value, url, image))
 
@@ -41,20 +62,21 @@ const toImgImage =
   ) =>
     extraction => {
       const { htmlDom: $, url } = extraction
-      const { budget, rejected } = extractionStateOf(extraction)
+      const { budget, rejected, checkedCounts } = extractionStateOf(extraction)
       budget.topUp(minimumCandidates)
-      let isCutShort = false
-      const toImageUrl = value => {
-        if (budget.spend()) return isGuessedImage(value, url, image)
-        isCutShort = true
-      }
       for (const node of select($(selector)).toArray()) {
         if (budget.isSpent()) return
         const el = $(node)
         if (rejected.has(node) || isSkipped(el)) continue
-        const found = findImgSource(el, toImageUrl)
+        const scan = createScan({
+          alreadyChecked: checkedCounts.get(node) ?? 0,
+          budget,
+          check: value => isGuessedImage(value, url, image)
+        })
+        const found = findImgSource(el, scan.toImageUrl)
         if (found) return found
-        if (!isCutShort) rejected.add(node)
+        if (scan.isCutShort()) checkedCounts.set(node, scan.checkedCount())
+        else rejected.add(node)
       }
     }
 

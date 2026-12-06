@@ -341,7 +341,7 @@ test('read srcset behind an empty src', async t => {
 
 test('ignore a data uri in a lazy attribute', async t => {
   const html = page(
-    `<article><img data-src="${gifOf(
+    `<article><img src="" data-src="${gifOf(
       2,
       2
     )}"></article><img src="https://example.com/logo.png">`
@@ -448,7 +448,7 @@ test('skip a 1x1 data gif with an uppercase scheme', async t => {
 
 test('ignore a data uri with an uppercase scheme in a lazy attribute', async t => {
   const html = page(
-    `<article><img data-src="${gifOf(2, 2).replace(
+    `<article><img src="" data-src="${gifOf(2, 2).replace(
       'data:',
       'DATA:'
     )}"></article><img src="https://example.com/logo.png">`
@@ -662,10 +662,12 @@ test('keep the first img of a page when it fades in from opacity 0', async t => 
 })
 
 test('drop a srcset candidate whose descriptors are not valid', async t => {
-  const html = page('<img srcset="/img/a b.jpg 1x"><img src="/real.jpg">')
+  const html = page(
+    '<img src="" srcset="/img/a b.jpg 1x, /good.jpg"><img src="/real.jpg">'
+  )
   t.is(
     await imageOf(html, 'https://example.com/a/'),
-    'https://example.com/real.jpg'
+    'https://example.com/good.jpg'
   )
 })
 
