@@ -106,7 +106,7 @@ const EXTENSIONS = {
 
 const REGEX_BY = /^[\s\n]*by[\s\n]+|@[\s\n]*/i
 
-const REGEX_LOCATION = /^[A-Z\s]+\s[-—–]\s+/
+const REGEX_LOCATION = /^[A-Z\s]+\s[-—–]\s/
 
 const REGEX_TITLE_SEPARATOR = /^[^|\-/•—]+/
 
