@@ -1429,6 +1429,7 @@ for (const attributes of [
   'style="visibility:hidd\\65 n"',
   'style="display:block;display:none"',
   'style="display:none !important;display:block"',
+  'style="display:none;displayx"',
   'hidden style=""',
   'hidden style="color:red"',
   'hidden="until-found" style="display:block"',
