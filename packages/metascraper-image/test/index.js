@@ -1396,7 +1396,9 @@ for (const attributes of [
   'width="1" height="1" style="min-width:auto;min-height:AUTO"',
   'width="600" height="600" style="max-width:1px;max-height:1px"',
   'style="width:600px;height:600px;max-width:1px;max-height:1px;min-width:0"',
-  'width="1" height="1" style="max-width:none;min-height:-5px"'
+  'width="1" height="1" style="max-width:none;min-height:-5px"',
+  'style="width:1px;width:-5px;height:1px;height:"',
+  'style="width:1px;width:2;height:1px;height: !important"'
 ]) {
   test(`skip an img rendered at most 1 pixel by ${attributes}`, async t => {
     const html = page(
@@ -1442,7 +1444,13 @@ for (const attributes of [
   'hidden style=""',
   'hidden style="color:red"',
   'hidden="until-found" style="display:block"',
-  'hidden="UNTIL-FOUND" style="display:block"'
+  'hidden="UNTIL-FOUND" style="display:block"',
+  'hidden style="display:"',
+  'hidden style="display: !important"',
+  'hidden style="display:blocks"',
+  'hidden style="display:block blocks"',
+  'style="display:none;display:"',
+  'style="display:none;display:foo"'
 ]) {
   test(`skip a lone img hidden by ${attributes}`, async t => {
     const html = page(
@@ -1455,6 +1463,10 @@ for (const attributes of [
 for (const attributes of [
   'hidden style="display:block"',
   'hidden style="DISPLAY:inline"',
+  'hidden style="display:inline   flex"',
+  'hidden style="display:var(--display)"',
+  'hidden style="display:-webkit-box"',
+  'hidden style="display:revert-layer"',
   'style="display\\:none"',
   'style="color:red\\;display:none"',
   'style="/* display:none */"',

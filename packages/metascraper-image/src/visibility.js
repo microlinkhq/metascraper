@@ -39,6 +39,66 @@ const UNMEASURED = Infinity
 
 const AUTO = 'auto'
 
+const CSS_FUNCTION_START = '('
+
+const CSS_WHITESPACE = /\s+/
+
+const SIZE_PROPERTIES = new Set([
+  'width',
+  'height',
+  'min-width',
+  'min-height',
+  'max-width',
+  'max-height'
+])
+
+const DISPLAY_KEYWORDS = new Set([
+  'none',
+  'contents',
+  'block',
+  'inline',
+  'run-in',
+  'flow',
+  'flow-root',
+  'table',
+  'flex',
+  'grid',
+  'ruby',
+  'math',
+  'list-item',
+  'inline-block',
+  'inline-table',
+  'inline-flex',
+  'inline-grid',
+  'table-row-group',
+  'table-header-group',
+  'table-footer-group',
+  'table-row',
+  'table-cell',
+  'table-column-group',
+  'table-column',
+  'table-caption',
+  'ruby-base',
+  'ruby-text',
+  'ruby-base-container',
+  'ruby-text-container',
+  '-webkit-box',
+  '-webkit-inline-box',
+  '-webkit-flex',
+  '-webkit-inline-flex',
+  '-moz-box',
+  '-moz-inline-box',
+  '-ms-flexbox',
+  '-ms-inline-flexbox',
+  '-ms-grid',
+  '-ms-inline-grid',
+  'inherit',
+  'initial',
+  'unset',
+  'revert',
+  'revert-layer'
+])
+
 const withoutComments = style => {
   let result = ''
   let index = 0
@@ -117,20 +177,6 @@ const declarationOf = text => {
   }
 }
 
-const styleOf = el => {
-  const effective = new Map()
-  const style = el.attr('style')
-  if (style === undefined) return effective
-  for (const text of splitUnescaped(withoutComments(style), ';')) {
-    const declaration = declarationOf(text)
-    if (declaration === undefined) continue
-    const current = effective.get(declaration.property)
-    if (current?.important && !declaration.important) continue
-    effective.set(declaration.property, declaration)
-  }
-  return effective
-}
-
 const attributePixelsOf = value => {
   const start = skipAsciiWhitespace(value, 0)
   let end = skipDigits(value, start)
@@ -157,6 +203,30 @@ const stylePixelsOf = value => {
   if (pixels < 0) return
   if (unit === PIXEL_UNIT || (unit === '' && pixels === 0)) return pixels
   if (unit !== '') return UNMEASURED
+}
+
+const isDisplayValue = value =>
+  value.includes(CSS_FUNCTION_START) ||
+  value.split(CSS_WHITESPACE).every(keyword => DISPLAY_KEYWORDS.has(keyword))
+
+const isDropped = ({ property, value }) => {
+  if (value === '') return true
+  if (property === 'display') return !isDisplayValue(value)
+  return SIZE_PROPERTIES.has(property) && stylePixelsOf(value) === undefined
+}
+
+const styleOf = el => {
+  const effective = new Map()
+  const style = el.attr('style')
+  if (style === undefined) return effective
+  for (const text of splitUnescaped(withoutComments(style), ';')) {
+    const declaration = declarationOf(text)
+    if (declaration === undefined || isDropped(declaration)) continue
+    const current = effective.get(declaration.property)
+    if (current?.important && !declaration.important) continue
+    effective.set(declaration.property, declaration)
+  }
+  return effective
 }
 
 const declaredPixelsOf = (style, property) => {
