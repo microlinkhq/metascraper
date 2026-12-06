@@ -473,6 +473,26 @@ test('.description', t => {
     ),
     'He talks about the ocean and his favorite animal the cowrie…'
   )
+
+  t.is(description('LONDON - Breaking news here'), 'Breaking news here')
+  t.is(description('NEW YORK - Breaking news here'), 'Breaking news here')
+  t.is(description('PARIS — Breaking news here'), 'Breaking news here')
+  t.is(description('BERLIN – Breaking news here'), 'Breaking news here')
+  t.is(
+    description('   NEW   YORK   -   Breaking news here'),
+    'Breaking news here'
+  )
+  t.is(description('NEW\t\nYORK\t-\nBreaking news here'), 'Breaking news here')
+  t.is(description('   - Breaking news here'), 'Breaking news here')
+  t.is(description(' - Breaking news here'), '- Breaking news here')
+  t.is(
+    description('London - Breaking news here'),
+    'London - Breaking news here'
+  )
+  t.is(description('LONDON -Breaking news here'), 'LONDON -Breaking news here')
+  t.is(description('     '), '')
+  t.is(description('     hello world'), 'hello world')
+  t.is(description('\t\n  hello\t\nworld  '), 'hello world')
 })
 
 test('.$jsonld', t => {
