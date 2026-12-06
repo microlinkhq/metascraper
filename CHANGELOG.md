@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.59.2](https://github.com/microlinkhq/metascraper/compare/v5.59.1...v5.59.2) (2026-12-06)
+
+### Bug Fixes
+
+* **image:** skip beacons, placeholders and hidden imgs ([#902](https://github.com/microlinkhq/metascraper/issues/902)) ([6f5db1a](https://github.com/microlinkhq/metascraper/commit/6f5db1a8fa008a8af770461670e6b167ad74f17e)), closes [#899](https://github.com/microlinkhq/metascraper/issues/899) [#904](https://github.com/microlinkhq/metascraper/issues/904) [#904](https://github.com/microlinkhq/metascraper/issues/904) [#904](https://github.com/microlinkhq/metascraper/issues/904)
+
+## [5.59.1](https://github.com/microlinkhq/metascraper/compare/v5.59.0...v5.59.1) (2026-12-06)
+
+### Bug Fixes
+
+* **amazon:** match store domains by allowlist, read the main image first ([#912](https://github.com/microlinkhq/metascraper/issues/912)) ([7dc3b3f](https://github.com/microlinkhq/metascraper/commit/7dc3b3fcd9605eeb91494351e4401ed9e3650af1)), closes [#902](https://github.com/microlinkhq/metascraper/issues/902) [#899](https://github.com/microlinkhq/metascraper/issues/899)
+
 # [5.59.0](https://github.com/microlinkhq/metascraper/compare/v5.58.14...v5.59.0) (2026-12-05)
 
 ### Features
