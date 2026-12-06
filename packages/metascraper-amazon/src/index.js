@@ -47,13 +47,14 @@ const AMAZON_DOMAINS = new Set([
   ...AMZN_SUFFIXES.map(suffix => `amzn.${suffix}`)
 ])
 
-const MAIN_IMAGE_SELECTORS = [
+const IMAGE_SELECTORS = [
   '#landingImage',
   '#imgBlkFront',
-  '#imgTagWrapperId img'
+  '#imgTagWrapperId img',
+  '.a-dynamic-image'
 ]
 
-const MAIN_IMAGE_ATTRIBUTES = ['data-old-hires', 'src']
+const IMAGE_ATTRIBUTES = ['data-old-hires', 'src']
 
 const lastLabels = (labels, count) => labels.slice(-count).join('.')
 
@@ -96,9 +97,9 @@ const linkedUrl = (value, opts) => {
 
 const toLinkedUrl = toRule(linkedUrl)
 
-const mainImageRules = () =>
-  MAIN_IMAGE_SELECTORS.flatMap(selector =>
-    MAIN_IMAGE_ATTRIBUTES.map(name => toLinkedUrl($ => $(selector).attr(name)))
+const imageRules = () =>
+  IMAGE_SELECTORS.flatMap(selector =>
+    IMAGE_ATTRIBUTES.map(name => toLinkedUrl($ => $(selector).attr(name)))
   )
 
 module.exports = () => {
@@ -116,11 +117,7 @@ module.exports = () => {
       toTitle($ => $filter($, $('#item_name')))
     ],
     publisher: () => 'Amazon',
-    image: [
-      ...mainImageRules(),
-      toLinkedUrl($ => $('.a-dynamic-image').attr('data-old-hires')),
-      toLinkedUrl($ => $('.a-dynamic-image').attr('src'))
-    ]
+    image: imageRules()
   }
 
   rules.test = ({ url }) => test(url)
