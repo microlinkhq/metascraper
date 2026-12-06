@@ -109,6 +109,38 @@ for (const [name, html] of [
     )
   ],
   [
+    'style: 100k backslashes',
+    page(`<img src="/a.jpg" style="${'\\\\'.repeat(50000)}">`)
+  ],
+  [
+    'style: 50k hex escapes',
+    page(`<img src="/a.jpg" style="display:${'\\6e '.repeat(50000)}">`)
+  ],
+  [
+    'style: 50k comment openers',
+    page(`<img src="/a.jpg" style="${'/*'.repeat(50000)}">`)
+  ],
+  [
+    'style: 50k empty comments',
+    page(`<img src="/a.jpg" style="display:${'/**/'.repeat(50000)}none">`)
+  ],
+  [
+    'style: 50k escaped semicolons',
+    page(`<img src="/a.jpg" style="display:${'\\;'.repeat(50000)}">`)
+  ],
+  [
+    'style: 50k escaped colons',
+    page(`<img src="/a.jpg" style="${'\\:'.repeat(50000)}">`)
+  ],
+  [
+    'style: a width of 100k letters',
+    page(`<img src="/a.jpg" style="width:1${'p'.repeat(100000)}">`)
+  ],
+  [
+    'style: a max-height of 40k digits',
+    page(`<img src="/a.jpg" style="max-height:${'1'.repeat(40000)}px">`)
+  ],
+  [
     'TEMPLATE_OR_WHITESPACE and IMAGE_EXTENSION: a lazy value of 50k dots',
     page(`<img src="${PIXEL_GIF}" data-src="${'a.'.repeat(50000)}">`)
   ],

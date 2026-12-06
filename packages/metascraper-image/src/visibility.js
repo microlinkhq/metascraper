@@ -37,6 +37,8 @@ const REPLACEMENT_CHARACTER = '�'
 
 const UNMEASURED = Infinity
 
+const AUTO = 'auto'
+
 const withoutComments = style => {
   let result = ''
   let index = 0
@@ -169,10 +171,16 @@ const preferredSizeOf = (el, style, dimension) => {
   return attribute === undefined ? undefined : attributePixelsOf(attribute)
 }
 
+const minimumSizeOf = (style, dimension) => {
+  const property = `min-${dimension}`
+  if (style.get(property)?.value === AUTO) return 0
+  return declaredPixelsOf(style, property) ?? 0
+}
+
 const sizeOf = (el, style, dimension) => {
   const preferred = preferredSizeOf(el, style, dimension) ?? UNMEASURED
   const maximum = declaredPixelsOf(style, `max-${dimension}`) ?? UNMEASURED
-  const minimum = declaredPixelsOf(style, `min-${dimension}`) ?? 0
+  const minimum = minimumSizeOf(style, dimension)
   return Math.max(minimum, Math.min(preferred, maximum))
 }
 

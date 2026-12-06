@@ -1393,6 +1393,7 @@ for (const attributes of [
   'width="1" height="1" style="width:1;height:1"',
   'width="1" height="1" style="width:1px !important;height:auto;height:0 ! important"',
   'style="max-width:1px;max-height:0"',
+  'width="1" height="1" style="min-width:auto;min-height:AUTO"',
   'width="600" height="600" style="max-width:1px;max-height:1px"',
   'style="width:600px;height:600px;max-width:1px;max-height:1px;min-width:0"',
   'width="1" height="1" style="max-width:none;min-height:-5px"'
@@ -1417,7 +1418,7 @@ for (const attributes of [
   'width="600" height="600" style="width:1;height:1"',
   'style="max-width:1px"',
   'width="1" height="1" style="min-width:2px"',
-  'width="1" height="1" style="min-height:auto"',
+  'width="1" height="1" style="min-height:1em"',
   'style="max-width:1px;max-height:1px;min-width:10px"'
 ]) {
   test(`keep an img not rendered at 1 pixel by ${attributes}`, async t => {
