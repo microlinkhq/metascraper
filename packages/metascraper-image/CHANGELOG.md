@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.59.2](https://github.com/microlinkhq/metascraper/compare/v5.59.1...v5.59.2) (2026-12-06)
+
+### Bug Fixes
+
+* **image:** skip beacons, placeholders and hidden imgs ([#902](https://github.com/microlinkhq/metascraper/issues/902)) ([6f5db1a](https://github.com/microlinkhq/metascraper/commit/6f5db1a8fa008a8af770461670e6b167ad74f17e)), closes [#899](https://github.com/microlinkhq/metascraper/issues/899) [#904](https://github.com/microlinkhq/metascraper/issues/904) [#904](https://github.com/microlinkhq/metascraper/issues/904) [#904](https://github.com/microlinkhq/metascraper/issues/904)
+
 ## [5.58.13](https://github.com/microlinkhq/metascraper/compare/v5.58.12...v5.58.13) (2026-12-05)
 
 **Note:** Version bump only for package metascraper-image
