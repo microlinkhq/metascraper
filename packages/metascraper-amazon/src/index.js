@@ -97,10 +97,8 @@ const linkedUrl = (value, opts) => {
 const toLinkedUrl = toRule(linkedUrl)
 
 const mainImageRules = () =>
-  MAIN_IMAGE_ATTRIBUTES.flatMap(name =>
-    MAIN_IMAGE_SELECTORS.map(selector =>
-      toLinkedUrl($ => $(selector).attr(name))
-    )
+  MAIN_IMAGE_SELECTORS.flatMap(selector =>
+    MAIN_IMAGE_ATTRIBUTES.map(name => toLinkedUrl($ => $(selector).attr(name)))
   )
 
 module.exports = () => {
