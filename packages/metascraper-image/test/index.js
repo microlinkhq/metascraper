@@ -584,7 +584,9 @@ for (const [width, height] of [
   ['1', '600'],
   ['600', '1'],
   ['1%', '1%'],
-  ['1em', '1em']
+  ['1.%', '1.%'],
+  ['.5', '.5'],
+  ['', '1']
 ]) {
   test(`keep an img whose size is ${width} by ${height}`, async t => {
     const html = page(
@@ -1373,5 +1375,87 @@ for (const src of [
       await imageOf(afterImg(src), 'https://example.com/x/'),
       'https://example.com/photo.jpg'
     )
+  })
+}
+
+for (const attributes of [
+  'width="1em" height="1em"',
+  'width="1pt" height="1;"',
+  'width="1." height="0"',
+  'width=" 1 " height="\t0.5px"',
+  'style="width:1px;height:1px"',
+  'style="width:0;height:0"',
+  'style="WIDTH:+1PX;height:1e0px"',
+  'style="width:.5px;height:0.0"',
+  'width="600" height="600" style="width:1px;height:1px"',
+  'width="600" style="width:1px" height="1"',
+  'width="1" height="1" style="width:-5px"',
+  'width="1" height="1" style="width:1;height:1"',
+  'width="1" height="1" style="width:1px !important;height:auto;height:0 ! important"'
+]) {
+  test(`skip an img rendered at most 1 pixel by ${attributes}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" ${attributes}><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/photo.jpg')
+  })
+}
+
+for (const attributes of [
+  'width="1" height="1" style="width:auto"',
+  'width="1" height="1" style="height:50%"',
+  'width="1" height="1" style="width:1em"',
+  'width="1" height="1" style="width:calc(100px)"',
+  'width="1" height="1" style="width:2px"',
+  'style="width:1px"',
+  'style="width:1px;height:1e1px"',
+  'width="600" height="1" style="width:-5px"',
+  'width="600" height="600" style="width:1;height:1"'
+]) {
+  test(`keep an img not rendered at 1 pixel by ${attributes}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" ${attributes}><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
+  })
+}
+
+for (const attributes of [
+  'style="display:/* fade */none"',
+  'style="display:none/*;*/"',
+  'style="display:none/* unterminated"',
+  'style="display:\\6e one"',
+  'style="dis\\play:none"',
+  'style="visibility:hidd\\65 n"',
+  'style="display:block;display:none"',
+  'style="display:none !important;display:block"',
+  'hidden style=""',
+  'hidden style="color:red"',
+  'hidden="until-found" style="display:block"',
+  'hidden="UNTIL-FOUND" style="display:block"'
+]) {
+  test(`skip a lone img hidden by ${attributes}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" ${attributes}><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/photo.jpg')
+  })
+}
+
+for (const attributes of [
+  'hidden style="display:block"',
+  'hidden style="DISPLAY:inline"',
+  'style="display\\:none"',
+  'style="color:red\\;display:none"',
+  'style="/* display:none */"',
+  'style="display:block !important;display:none"',
+  'style="display:none\\110000"',
+  'style="display:\\110000 none"'
+]) {
+  test(`keep an img shown by ${attributes}`, async t => {
+    const html = page(
+      `<img src="https://example.com/a.jpg" ${attributes}><img src="https://example.com/photo.jpg">`
+    )
+    t.is(await imageOf(html), 'https://example.com/a.jpg')
   })
 }

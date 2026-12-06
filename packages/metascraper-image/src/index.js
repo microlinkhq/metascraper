@@ -4,7 +4,8 @@ const { $jsonld, $meta, image, toRule } = require('@metascraper/helpers')
 
 const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
 const { createImageValidator } = require('./validate')
-const { findImgSource, isInvisible } = require('./img')
+const { findImgSource } = require('./img')
+const { isInvisible } = require('./visibility')
 const { createBudget, perExtraction } = require('./budget')
 
 const MAX_GUESSED_URL_LENGTH = 8192
