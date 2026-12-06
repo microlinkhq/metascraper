@@ -5,6 +5,7 @@ const test = require('ava').default
 const {
   audio,
   author,
+  description,
   extension,
   getUrls,
   image,
@@ -89,6 +90,16 @@ const cases = [
     name: 'getUrls of a long word',
     fn: () => getUrls(LONG_WORD),
     expected: []
+  },
+  {
+    name: 'description of leading whitespace',
+    fn: () => description(' '.repeat(LONG)),
+    expected: ''
+  },
+  {
+    name: 'description of leading whitespace followed by text',
+    fn: () => description(' '.repeat(LONG) + 'x'),
+    expected: 'x'
   }
 ]
 
@@ -127,6 +138,16 @@ const scalingCases = [
     name: 'isUrl of nested host labels',
     size: 200000,
     fn: n => isUrl('a.com.'.repeat(n / 6) + '-')
+  },
+  {
+    name: 'description of leading whitespace',
+    size: 200000,
+    fn: n => description(' '.repeat(n))
+  },
+  {
+    name: 'description of leading whitespace followed by text',
+    size: 200000,
+    fn: n => description(' '.repeat(n) + 'x')
   }
 ]
 
