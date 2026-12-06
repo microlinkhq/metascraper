@@ -285,26 +285,33 @@ for (const [name, body, expected] of [
   )
 }
 
-const ALCAZAR_THUMBS = count =>
-  Array.from(
-    { length: count },
-    (_, index) => `<img src="/photos/l'alcazar/thumbs/DSCF${index}.jpg">`
-  ).join('')
-
-for (const thumbs of [63, 64, 200]) {
+for (const rejected of [63, 64, 200]) {
   test.serial(
-    `return the last-resort img after ${thumbs} article imgs that image() rejects`,
+    `return the last-resort img after ${rejected} article imgs that image() rejects`,
     async t => {
       const result = await callsFor(
-        `<header><img src="/res/logo.png"></header><article>${ALCAZAR_THUMBS(
-          thumbs
-        )}</article>`,
-        'https://espagne.seville.af24.fr/alcazar/index.html'
+        `<header><img src="/res/logo.png"></header><article>${REJECTED_BY_IMAGE_ONLY.repeat(
+          rejected
+        )}</article>`
       )
-      t.is(result.image, 'https://espagne.seville.af24.fr/res/logo.png')
+      t.is(result.image, 'https://example.com/res/logo.png')
     }
   )
 }
+
+test.serial(
+  'return the first article img whose path has an apostrophe',
+  async t => {
+    const result = await callsFor(
+      '<header><img src="/res/logo.png"></header><article><img src="/photos/l\'alcazar/thumbs/DSCF0.jpg"></article>',
+      'https://espagne.seville.af24.fr/alcazar/index.html'
+    )
+    t.is(
+      result.image,
+      "https://espagne.seville.af24.fr/photos/l'alcazar/thumbs/DSCF0.jpg"
+    )
+  }
+)
 
 test.serial(
   'give the last-resort rule 8 candidates once the earlier rules spent the budget',
