@@ -29,7 +29,7 @@ const PROTOCOL = '(?:(?:[a-z]+:)?//)?'
 const PORT = '(?::\\d{2,5})?'
 
 const pathPattern = ({ parens }) => {
-  const disallowed = parens ? '\\s"\'' : '\\s"\\)\''
+  const disallowed = parens ? '\\s"' : '\\s"\\)\''
   return `(?:(?:[/?#][^${disallowed}]*[^${disallowed}.?!])|[/])?`
 }
 

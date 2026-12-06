@@ -203,11 +203,13 @@ const findMismatch = compare => {
   }
 }
 
+// isUrl allows an apostrophe after the host, url-regex-safe does not (#901),
+// so compare against url-regex-safe with the apostrophe percent-encoded.
 test('isUrl accepts the same strings as url-regex-safe', t => {
   t.is(
     findMismatch(input => [
       isUrl(input),
-      backtrackingUrlRegexForTest.test(input)
+      backtrackingUrlRegexForTest.test(input.replaceAll("'", '%27'))
     ]),
     undefined
   )
