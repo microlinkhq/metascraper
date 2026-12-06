@@ -16,6 +16,14 @@ const skipAsciiWhitespace = (value, index) => {
   return index
 }
 
+const skipExponent = (value, index) => {
+  if (value[index] !== 'e' && value[index] !== 'E') return index
+  let digitsStart = index + 1
+  if (value[digitsStart] === '-' || value[digitsStart] === '+') digitsStart++
+  const digitsEnd = skipDigits(value, digitsStart)
+  return digitsEnd === digitsStart ? -1 : digitsEnd
+}
+
 const isValidFloat = value => {
   let index = value[0] === '-' ? 1 : 0
   const integerEnd = skipDigits(value, index)
@@ -27,13 +35,7 @@ const isValidFloat = value => {
     hasDigits = true
     index = fractionEnd
   }
-  if (!hasDigits) return false
-  if (value[index] === 'e' || value[index] === 'E') {
-    index++
-    if (value[index] === '-' || value[index] === '+') index++
-    index = skipDigits(value, index)
-  }
-  return index === value.length
+  return hasDigits && skipExponent(value, index) === value.length
 }
 
 module.exports = {

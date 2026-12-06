@@ -39,6 +39,8 @@ const UNMEASURED = Infinity
 
 const AUTO = 'auto'
 
+const NONE = 'none'
+
 const CSS_FUNCTION_START = '('
 
 const CSS_WHITESPACE = /\s+/
@@ -193,12 +195,79 @@ const stylePixelsOf = value => {
   const unitStart = unitStartOf(value)
   const unit = value.slice(unitStart)
   const number = value.slice(value[0] === '+' ? 1 : 0, unitStart)
-  if (!isValidFloat(number)) return UNMEASURED
+  if (!isValidFloat(number)) return
   const pixels = Number(number)
   if (pixels < 0) return
-  if (unit === PIXEL_UNIT || (unit === '' && pixels === 0)) return pixels
-  return unit === '' ? undefined : UNMEASURED
+  if (unit === PIXEL_UNIT) return pixels
+  if (unit === '') return pixels === 0 ? pixels : undefined
+  return LENGTH_UNITS.has(unit) ? UNMEASURED : undefined
 }
+
+const SIZING_KEYWORDS = [
+  'min-content',
+  'max-content',
+  'fit-content',
+  'stretch',
+  '-webkit-fill-available',
+  '-moz-available',
+  ...GLOBAL_KEYWORDS
+]
+
+const PREFERRED_SIZE_KEYWORDS = new Set([AUTO, ...SIZING_KEYWORDS])
+
+const MAXIMUM_SIZE_KEYWORDS = new Set([NONE, ...SIZING_KEYWORDS])
+
+const LENGTH_UNITS = new Set([
+  '%',
+  'em',
+  'rem',
+  'ex',
+  'rex',
+  'ch',
+  'rch',
+  'ic',
+  'ric',
+  'cap',
+  'rcap',
+  'lh',
+  'rlh',
+  'vw',
+  'vh',
+  'vi',
+  'vb',
+  'vmin',
+  'vmax',
+  'svw',
+  'svh',
+  'svi',
+  'svb',
+  'svmin',
+  'svmax',
+  'lvw',
+  'lvh',
+  'lvi',
+  'lvb',
+  'lvmin',
+  'lvmax',
+  'dvw',
+  'dvh',
+  'dvi',
+  'dvb',
+  'dvmin',
+  'dvmax',
+  'cqw',
+  'cqh',
+  'cqi',
+  'cqb',
+  'cqmin',
+  'cqmax',
+  'cm',
+  'mm',
+  'q',
+  'in',
+  'pt',
+  'pc'
+])
 
 const VISIBILITY_KEYWORDS = new Set([
   'visible',
@@ -209,7 +278,14 @@ const VISIBILITY_KEYWORDS = new Set([
 
 const isCssFunction = value => value.includes(CSS_FUNCTION_START)
 
-const KEYWORD_VALUE_IS_VALID = new Map([
+const isSizeValue = keywords => value =>
+  keywords.has(value) || stylePixelsOf(value) !== undefined
+
+const isPreferredSize = isSizeValue(PREFERRED_SIZE_KEYWORDS)
+
+const isMaximumSize = isSizeValue(MAXIMUM_SIZE_KEYWORDS)
+
+const VALUE_IS_VALID = new Map([
   [
     'display',
     value =>
@@ -217,19 +293,19 @@ const KEYWORD_VALUE_IS_VALID = new Map([
         .split(CSS_WHITESPACE)
         .every(keyword => DISPLAY_KEYWORDS.has(keyword))
   ],
-  ['visibility', value => VISIBILITY_KEYWORDS.has(value)]
+  ['visibility', value => VISIBILITY_KEYWORDS.has(value)],
+  ['width', isPreferredSize],
+  ['height', isPreferredSize],
+  ['min-width', isPreferredSize],
+  ['min-height', isPreferredSize],
+  ['max-width', isMaximumSize],
+  ['max-height', isMaximumSize]
 ])
 
-const isValidValue = ({ property, value }) => {
-  if (isCssFunction(value)) return true
-  const isValidKeyword = KEYWORD_VALUE_IS_VALID.get(property)
-  return isValidKeyword === undefined
-    ? stylePixelsOf(value) !== undefined
-    : isValidKeyword(value)
+const isValidDeclaration = ({ property, value }) => {
+  const isValid = VALUE_IS_VALID.get(property)
+  return isValid !== undefined && (isCssFunction(value) || isValid(value))
 }
-
-const isDropped = declaration =>
-  declaration.value === '' || !isValidValue(declaration)
 
 const styleOf = el => {
   const effective = new Map()
@@ -237,7 +313,7 @@ const styleOf = el => {
   if (style === undefined) return effective
   for (const text of splitUnescaped(withoutComments(style), ';')) {
     const declaration = declarationOf(text)
-    if (declaration === undefined || isDropped(declaration)) continue
+    if (declaration === undefined || !isValidDeclaration(declaration)) continue
     const current = effective.get(declaration.property)
     if (current?.important && !declaration.important) continue
     effective.set(declaration.property, declaration)
@@ -247,7 +323,8 @@ const styleOf = el => {
 
 const declaredPixelsOf = (style, property) => {
   const declared = style.get(property)
-  return declared === undefined ? undefined : stylePixelsOf(declared.value)
+  if (declared === undefined) return
+  return stylePixelsOf(declared.value) ?? UNMEASURED
 }
 
 const preferredSizeOf = (el, style, dimension) => {

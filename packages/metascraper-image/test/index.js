@@ -1401,7 +1401,16 @@ for (const attributes of [
   'width="1" height="1" style="max-width:none;min-height:-5px"',
   'style="width:1px;width:-5px;height:1px;height:"',
   'style="width:1px;width:2;height:1px;height: !important"',
-  'style="width:1px;height:1px;widthx"'
+  'style="width:1px;height:1px;widthx"',
+  'width="1" height="1" style="width:1e+px"',
+  'width="1" height="1" style="height:1e-px"',
+  'style="width:1px;height:1px;width:bogus"',
+  'style="width:1px;height:1px;width:5bogus"',
+  'style="width:1px;height:1px;width:1e"',
+  'style="width:1px;height:1px;width:none"',
+  'style="width:1px;height:1px;width:"',
+  'style="max-width:1px;max-height:1px;max-width:auto"',
+  'width="1" height="1" style="min-width:none"'
 ]) {
   test(`skip an img rendered at most 1 pixel by ${attributes}`, async t => {
     const html = page(
@@ -1421,6 +1430,15 @@ for (const attributes of [
   'style="width:1px;height:1e1px"',
   'width="600" height="1" style="width:-5px"',
   'width="600" height="600" style="width:1;height:1"',
+  'width="1" height="1" style="width:2ex"',
+  'width="1" height="1" style="width:fit-content"',
+  'width="1" height="1" style="width:-webkit-fill-available"',
+  'width="1" height="1" style="width:inherit"',
+  'width="1" height="1" style="width:1e1px"',
+  'width="1" height="1" style="height:.5e1px"',
+  'width="1" height="1" style="height:2E+0PX"',
+  'width="1" height="1" style="width:10Q"',
+  'style="max-width:1px;max-height:1px;max-width:none"',
   'style="max-width:1px"',
   'width="1" height="1" style="min-width:2px"',
   'width="1" height="1" style="min-height:1em"',
