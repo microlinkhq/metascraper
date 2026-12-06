@@ -1398,7 +1398,8 @@ for (const attributes of [
   'style="width:600px;height:600px;max-width:1px;max-height:1px;min-width:0"',
   'width="1" height="1" style="max-width:none;min-height:-5px"',
   'style="width:1px;width:-5px;height:1px;height:"',
-  'style="width:1px;width:2;height:1px;height: !important"'
+  'style="width:1px;width:2;height:1px;height: !important"',
+  'style="width:1px;height:1px;widthx"'
 ]) {
   test(`skip an img rendered at most 1 pixel by ${attributes}`, async t => {
     const html = page(
