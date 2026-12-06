@@ -43,15 +43,6 @@ const CSS_FUNCTION_START = '('
 
 const CSS_WHITESPACE = /\s+/
 
-const SIZE_PROPERTIES = new Set([
-  'width',
-  'height',
-  'min-width',
-  'min-height',
-  'max-width',
-  'max-height'
-])
-
 const DISPLAY_KEYWORDS = new Set([
   'none',
   'contents',
@@ -212,7 +203,7 @@ const isDisplayValue = value =>
 const isDropped = ({ property, value }) => {
   if (value === '') return true
   if (property === 'display') return !isDisplayValue(value)
-  return SIZE_PROPERTIES.has(property) && stylePixelsOf(value) === undefined
+  return stylePixelsOf(value) === undefined
 }
 
 const styleOf = el => {
