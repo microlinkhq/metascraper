@@ -379,6 +379,27 @@ const url = (value, { url = '' } = {}) => {
 const getISODate = date =>
   date && !Number.isNaN(date.getTime()) ? date.toISOString() : undefined
 
+// chrono-node collects every date in its input before returning the first one,
+// which grows faster than linearly with the length of the input. A line longer
+// than one window is read in overlapping windows instead, and the first date
+// that starts inside a window's own span (before its overlap) is the answer.
+const CHRONO_WINDOW = 4096
+
+const CHRONO_OVERLAP = 256
+
+const parseFirstDate = text => {
+  if (text.length <= CHRONO_WINDOW + CHRONO_OVERLAP) { return chrono.parseDate(text) }
+  for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
+    const chunk = text.slice(start, start + CHRONO_WINDOW + CHRONO_OVERLAP)
+    const isLast = start + CHRONO_WINDOW >= text.length
+    const result = chrono
+      .parse(chunk)
+      .find(({ index }) => isLast || index < CHRONO_WINDOW)
+    if (result) return result.start.date()
+  }
+  return null
+}
+
 const date = value => {
   if (isDate(value)) return value.toISOString()
   if (!(isString(value) || isNumber(value))) return
@@ -395,7 +416,7 @@ const date = value => {
 
   if (isString(value)) {
     for (const item of value.split('\n').filter(Boolean)) {
-      const parsed = chrono.parseDate(item)
+      const parsed = parseFirstDate(item)
       isoDate = getISODate(parsed)
       if (isoDate) break
     }

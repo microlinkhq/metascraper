@@ -554,6 +554,17 @@ test('.date', t => {
   t.is(date(1594767608 * 1000000), '2020-07-14T23:00:08.000Z')
   t.is(date(1594767608 * 1000000000), '2020-07-14T23:00:08.000Z')
   t.is(date('11 juil. 2019'), undefined)
+  // lines longer than one chrono window are read in overlapping windows
+  t.is(date('x '.repeat(10000) + 'Jun 20 2018'), '2018-06-20T12:00:00.000Z')
+  t.is(
+    date('x'.repeat(4090) + ' Jun 20 2018 ' + 'y '.repeat(3000)),
+    '2018-06-20T12:00:00.000Z'
+  )
+  t.is(
+    date('Jun 20 2018 ' + 'x '.repeat(10000) + 'Jun 2019'),
+    '2018-06-20T12:00:00.000Z'
+  )
+  t.is(date('x '.repeat(10000)), undefined)
   const now = new Date()
   t.is(date(now), now.toISOString())
 })

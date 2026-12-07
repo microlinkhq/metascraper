@@ -5,6 +5,7 @@ const test = require('ava').default
 const {
   audio,
   author,
+  date,
   description,
   extension,
   getUrls,
@@ -90,6 +91,16 @@ const cases = [
     name: 'getUrls of a long word',
     fn: () => getUrls(LONG_WORD),
     expected: []
+  },
+  {
+    name: 'date of a long line of dates',
+    fn: () => date('2020-01-01 '.repeat((LONG * 10) / 11)),
+    expected: '2020-01-01T12:00:00.000Z'
+  },
+  {
+    name: 'date after a long line of text',
+    fn: () => date('x '.repeat(LONG * 5) + 'March 3, 2021'),
+    expected: '2021-03-03T12:00:00.000Z'
   },
   {
     name: 'description of leading whitespace',
