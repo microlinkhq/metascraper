@@ -359,6 +359,8 @@ const author = (value, opts) =>
 
 const url = (value, { url = '' } = {}) => {
   if (!isString(value) || isEmpty(value)) return
+  // `isUri` below accepts any scheme, so keep `javascript:` out here too
+  if (protocol(value) === 'javascript') return
 
   try {
     const absoluteUrl = normalizeUrl(url, value)
