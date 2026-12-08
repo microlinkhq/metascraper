@@ -565,6 +565,12 @@ test('.date', t => {
     '2018-06-20T12:00:00.000Z'
   )
   t.is(date('x '.repeat(10000)), undefined)
+  // a window that starts mid-word must not see a word boundary there
+  t.is(date('x'.repeat(4096) + 'Jun 20 2018' + ' y'.repeat(300)), undefined)
+  t.is(
+    date('x'.repeat(4095) + ' Jun 20 2018' + ' y'.repeat(300)),
+    '2018-06-20T12:00:00.000Z'
+  )
   const now = new Date()
   t.is(date(now), now.toISOString())
 })

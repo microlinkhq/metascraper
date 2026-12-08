@@ -383,18 +383,30 @@ const getISODate = date =>
 // which grows faster than linearly with the length of the input. A line longer
 // than one window is read in overlapping windows instead, and the first date
 // that starts inside a window's own span (before its overlap) is the answer.
+// Every window after the first also carries a little left context, so chrono
+// sees the real character before the window and does not treat the window
+// start as a word boundary.
 const CHRONO_WINDOW = 4096
 
 const CHRONO_OVERLAP = 256
 
+const CHRONO_CONTEXT = 32
+
 const parseFirstDate = text => {
   if (text.length <= CHRONO_WINDOW + CHRONO_OVERLAP) { return chrono.parseDate(text) }
   for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
-    const chunk = text.slice(start, start + CHRONO_WINDOW + CHRONO_OVERLAP)
+    const context = Math.min(start, CHRONO_CONTEXT)
+    const chunk = text.slice(
+      start - context,
+      start + CHRONO_WINDOW + CHRONO_OVERLAP
+    )
     const isLast = start + CHRONO_WINDOW >= text.length
     const result = chrono
       .parse(chunk)
-      .find(({ index }) => isLast || index < CHRONO_WINDOW)
+      .find(
+        ({ index }) =>
+          index >= context && (isLast || index < context + CHRONO_WINDOW)
+      )
     if (result) return result.start.date()
   }
   return null
