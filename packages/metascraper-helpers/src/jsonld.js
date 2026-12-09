@@ -117,12 +117,19 @@ const $jsonld = propName => $ => {
   return isString(value) ? decodeHTML(value) : value
 }
 
-const valuesOf = (data, prop) => {
-  if (data === null || typeof data !== 'object') return []
-  return [
-    ...[data[prop]].flat().filter(isString),
-    ...Object.values(data).flatMap(value => valuesOf(value, prop))
-  ]
+const valuesOf = (root, prop) => {
+  const values = []
+  const pending = [root]
+  while (pending.length > 0) {
+    const data = pending.pop()
+    if (data === null || typeof data !== 'object') continue
+    values.push(...[data[prop]].flat().filter(isString))
+    const children = Object.values(data)
+    for (let index = children.length - 1; index >= 0; index--) {
+      pending.push(children[index])
+    }
+  }
+  return values
 }
 
 const $jsonldValues = prop => $ =>

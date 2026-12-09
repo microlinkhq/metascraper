@@ -465,3 +465,19 @@ test('$metaAll reads every matching tag, by name or property, in order', t => {
   )
   t.deepEqual($metaAll('og:video')($), ['a', 'b'])
 })
+
+test('$jsonldValues reads a node nested deeper than the call stack', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const depth = 100000
+  const deep =
+    '{"a":'.repeat(depth) +
+    '{"contentUrl":"https://a.com/3.mp4"}' +
+    '}'.repeat(depth)
+  const json = `{"contentUrl":"https://a.com/1.m3u8","video":{"contentUrl":"https://a.com/2.mp4"},"deep":${deep}}`
+  const $ = cheerio.load(`<script type="application/ld+json">${json}</script>`)
+  t.deepEqual($jsonldValues('contentUrl')($), [
+    'https://a.com/1.m3u8',
+    'https://a.com/2.mp4',
+    'https://a.com/3.mp4'
+  ])
+})
