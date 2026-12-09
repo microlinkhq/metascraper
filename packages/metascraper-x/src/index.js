@@ -24,7 +24,35 @@ const toUrl = toRule(url)
 
 const X_DOMAINS = ['twitter.com', 'x.com']
 
+const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/
+
+const RESERVED_ROUTES = new Set([
+  'compose',
+  'explore',
+  'hashtag',
+  'home',
+  'i',
+  'intent',
+  'login',
+  'logout',
+  'messages',
+  'notifications',
+  'privacy',
+  'search',
+  'settings',
+  'share',
+  'signup',
+  'tos'
+])
+
 const test = memoizeOne(url => isUrlOnDomains(url, X_DOMAINS))
+
+const getProfileUsername = url => {
+  const segment = new URL(url).pathname.split('/')[1]
+  if (!USERNAME_REGEX.test(segment)) return
+  if (RESERVED_ROUTES.has(segment.toLowerCase())) return
+  return segment
+}
 
 const getAuthorName = memoizeOne(ogTitle =>
   ogTitle?.split(' on X:')[0].split(' (@')[0].trim()
@@ -35,7 +63,8 @@ module.exports = ({ resolveUrl = url => url } = {}) => {
     author: [toAuthor($ => getAuthorName($meta('og:title')($)))],
     title: [
       toTitle(($, url) => {
-        const username = new URL(url).pathname.split('/')[1]
+        const username = getProfileUsername(url)
+        if (!username) return
         const authorName = getAuthorName($meta('og:title')($))
         return authorName
           ? `${authorName} (@${username}) on X`

@@ -28,6 +28,27 @@ test('from a X profile', async t => {
   t.snapshot(metadata)
 })
 
+test('no profile title for routes that are not a profile', async t => {
+  const metascraper = require('metascraper')([metascraperX()])
+  const html = '<html></html>'
+  const urls = [
+    'https://x.com/',
+    'https://x.com/home',
+    'https://x.com/Home',
+    'https://x.com/i/flow/login',
+    'https://x.com/search?q=node',
+    'https://x.com/explore',
+    'https://x.com/settings/account',
+    'https://x.com/hashtag/node'
+  ]
+  for (const url of urls) {
+    const { title } = await metascraper({ url, html })
+    t.is(title, null, url)
+  }
+  const { title } = await metascraper({ url: 'https://x.com/kikobeats', html })
+  t.is(title, '@kikobeats on X')
+})
+
 test('from a X profile from og:image', async t => {
   const url = 'https://x.com/kikobeats?mx=2'
   const html = await readFile(resolve(__dirname, 'fixtures/profile-og.html'))
