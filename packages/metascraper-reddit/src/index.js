@@ -5,8 +5,8 @@ const {
   $meta,
   description,
   image,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   title,
   toRule
 } = require('@metascraper/helpers')
@@ -17,7 +17,7 @@ const toImage = toRule(image)
 
 const REDDIT_DOMAINS = ['reddit.com', 'redd.it']
 
-const test = memoizeOne(url => REDDIT_DOMAINS.includes(parseUrl(url).domain))
+const test = memoizeOne(url => isUrlOnDomains(url, REDDIT_DOMAINS))
 
 const previewUrl = url =>
   typeof url === 'string'

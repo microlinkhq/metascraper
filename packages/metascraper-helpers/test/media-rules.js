@@ -1,0 +1,179 @@
+'use strict'
+
+const cheerio = require('cheerio')
+const test = require('ava').default
+
+const { createIframeBundle, findRule, mediaRules } = require('..')
+
+const url = 'https://example.com'
+
+const scrape = (html, rules) =>
+  findRule(rules, { htmlDom: cheerio.load(html), url }, 'media')
+
+test('og beats twitter, jsonld, and the DOM', async t => {
+  const html = `
+    <video src="/dom.mp4"></video>
+    <script type="application/ld+json">{"contentUrl":"/jsonld.mp4"}</script>
+    <meta name="twitter:player:stream" content="/stream.mp4">
+    <meta property="og:video" content="/og.mp4">
+  `
+  t.is(await scrape(html, mediaRules('video')), `${url}/og.mp4`)
+})
+
+test('the kind picks the og prefix and the DOM tag', async t => {
+  const html =
+    '<meta property="og:video" content="/v.mp4"><audio src="/a.mp3"></audio>'
+  t.is(await scrape(html, mediaRules('audio')), `${url}/a.mp3`)
+})
+
+test('audio reads an mpeg or mp4 DOM subtype as mp3', async t => {
+  for (const type of ['audio/mpeg', 'audio/mp4']) {
+    const html = `<audio src="/stream" type="${type}"></audio>`
+    t.is(await scrape(html, mediaRules('audio')), `${url}/stream`)
+  }
+})
+
+test('video keeps the DOM subtype as is', async t => {
+  const html = '<video src="/stream" type="video/mpeg"></video>'
+  t.is(await scrape(html, mediaRules('video')), `${url}/stream`)
+  t.is(
+    await scrape(
+      '<video src="/stream" type="video/mp3"></video>',
+      mediaRules('video')
+    ),
+    undefined
+  )
+})
+
+test('subtype aliases ignore inherited keys', async t => {
+  const html = '<audio src="/stream" type="audio/constructor"></audio>'
+  t.is(await scrape(html, mediaRules('audio')), undefined)
+})
+
+const PLAYLIST = 'https://cdn.example.com/a/playlist.m3u8'
+const FILE = 'https://cdn.example.com/a.mp4'
+
+const videoObject = src =>
+  `<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"${src}"}</script>`
+
+test('by default each rule answers its first candidate, playlist or not', async t => {
+  const rules = mediaRules('video')
+  t.is(
+    await scrape(
+      `<meta property="og:video:secure_url" content="${PLAYLIST}"><meta property="og:video" content="${FILE}">`,
+      rules
+    ),
+    PLAYLIST
+  )
+  t.is(await scrape(videoObject(PLAYLIST) + videoObject(FILE), rules), PLAYLIST)
+  t.is(
+    await scrape(
+      `<video><source src="${PLAYLIST}"><source src="${FILE}"></video>`,
+      rules
+    ),
+    PLAYLIST
+  )
+})
+
+test('by default a candidate that is not a video ends its rule', async t => {
+  const html = `<meta property="og:video:secure_url" content="https://cdn.example.com/page.html"><meta property="og:video" content="${FILE}">`
+  t.is(await scrape(html, mediaRules('video')), undefined)
+})
+
+test('by default JSON-LD keeps the value $jsonld picks over a nested one before it', async t => {
+  const nested = `<script type="application/ld+json">{"@type":"Article","video":{"contentUrl":"${PLAYLIST}"}}</script>`
+  const html = nested + videoObject(FILE)
+  t.is(await scrape(html, mediaRules('video')), FILE)
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), FILE)
+})
+
+test('with playlists: false each rule answers its first file that is not a playlist', async t => {
+  const rules = mediaRules('video', { playlists: false })
+  for (const html of [
+    `<meta property="og:video:secure_url" content="${PLAYLIST}"><meta property="og:video" content="${FILE}">`,
+    `<meta property="og:video:secure_url" content="https://cdn.example.com/page.html"><meta property="og:video" content="${FILE}">`,
+    videoObject(PLAYLIST) + videoObject(FILE),
+    `<video><source src="${PLAYLIST}"><source src="${FILE}"></video>`,
+    `<video src="${PLAYLIST}"></video><video src="${FILE}"></video>`
+  ]) {
+    t.is(await scrape(html, rules), FILE, html)
+  }
+})
+
+test('with playlists: false a rule with only playlists answers nothing', async t => {
+  const rules = mediaRules('video', { playlists: false })
+  for (const html of [
+    `<meta property="og:video" content="${PLAYLIST}">`,
+    `<meta name="twitter:player:stream" content="${PLAYLIST}">`,
+    videoObject(PLAYLIST),
+    `<video src="${PLAYLIST}"></video>`,
+    `<video><source src="${PLAYLIST}"></video>`,
+    `<meta property="og:video" content="${PLAYLIST.toUpperCase()}?token=1">`
+  ]) {
+    t.is(await scrape(html, rules), undefined, html)
+  }
+})
+
+test('a playlist is told by its path, not by its query', async t => {
+  const file = `${FILE}?next=b.m3u8`
+  const html = `<meta property="og:video" content="${file}">`
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), file)
+})
+
+test('an unknown kind fails when the rules are built', t => {
+  t.throws(() => mediaRules('image'), { instanceOf: TypeError })
+})
+
+test('createIframeBundle shares one iframe fetch across props', async t => {
+  let calls = 0
+  const bundle = createIframeBundle('metascraper-test', {
+    image: [({ htmlDom: $ }) => $('video').attr('poster')],
+    video: mediaRules('video')
+  })({
+    getIframe: async () => {
+      calls += 1
+      return cheerio.load('<video poster="/p.png" src="/v.mp4"></video>')
+    }
+  })
+
+  t.is(bundle.pkgName, 'metascraper-test')
+  t.deepEqual(Object.keys(bundle), ['image', 'video', 'pkgName'])
+
+  const args = { htmlDom: cheerio.load('<iframe src="/frame">'), url }
+  t.is(await findRule(bundle.image, args, 'image'), '/p.png')
+  t.is(await findRule(bundle.video, args, 'video'), `${url}/v.mp4`)
+  t.is(calls, 1)
+})
+
+const recordSelectors = html => {
+  const $ = cheerio.load(html)
+  const selectors = []
+  const spy = (selector, ...rest) => {
+    selectors.push(selector)
+    return $(selector, ...rest)
+  }
+  return { $: spy, selectors }
+}
+
+test('the type meta is only read when its source meta exists', async t => {
+  const page = recordSelectors('<p>no media</p>')
+  await findRule(mediaRules('video'), { htmlDom: page.$, url }, 'video')
+  const typeQueries = page.selectors.filter(selector =>
+    /og:video:type|twitter:player:stream:content_type/.test(selector)
+  )
+  t.deepEqual(typeQueries, [])
+
+  const withSource = recordSelectors('<meta property="og:video" content="/v">')
+  await findRule(mediaRules('video'), { htmlDom: withSource.$, url }, 'video')
+  t.true(
+    withSource.selectors.some(selector => selector.includes('og:video:type'))
+  )
+})
+
+test('a DOM node without a valid source does not hide a later one', async t => {
+  for (const kind of ['audio', 'video']) {
+    const ext = kind === 'audio' ? 'mp3' : 'mp4'
+    const html = `<${kind} src="/a.txt"></${kind}><${kind} src="/b.${ext}"></${kind}>`
+    t.is(await scrape(html, mediaRules(kind)), `${url}/b.${ext}`)
+  }
+})

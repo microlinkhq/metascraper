@@ -86,7 +86,7 @@ module.exports = opts => {
       const iconSrc = chain(manifest)
         .get('icons')
         .filter(icon => toLower(icon.purpose) !== 'monochrome')
-        .map(props => Object.assign(props, { size: parseSize(props.sizes) }))
+        .map(icon => ({ ...icon, size: parseSize(icon.sizes) }))
         .orderBy('size', 'desc')
         .first()
         .get('src')

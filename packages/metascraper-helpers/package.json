@@ -69,7 +69,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC NODE_ENV=test ava --timeout 30s"
+    "test": "NODE_PATH=.. TZ=UTC ava --timeout 30s"
   },
   "license": "MIT",
   "publishConfig": {

@@ -3,9 +3,11 @@
 const test = require('ava').default
 const { mergeRules } = require('../../src/rules')
 
+const ruleReturning = id => () => id
+
 const getRuleIdsByProp = merged =>
   Object.fromEntries(
-    merged.map(([propName, rules]) => [propName, rules.map(rule => rule.id)])
+    merged.map(([propName, rules]) => [propName, rules.map(rule => rule())])
   )
 
 const findRules = (merged, propName) =>
@@ -83,17 +85,17 @@ test('add a new rule for a prop that exists', async t => {
 
 test('merge inline rules before base rules preserving rule-set order', t => {
   const baseRules = [
-    ['title', [{ id: 'base-title-1' }, { id: 'base-title-2' }]],
-    ['description', [{ id: 'base-description-1' }]]
+    ['title', [ruleReturning('base-title-1'), ruleReturning('base-title-2')]],
+    ['description', [ruleReturning('base-description-1')]]
   ]
 
   const inlineRules = [
     {
-      title: [{ id: 'inline-title-1' }, { id: 'inline-title-2' }]
+      title: [ruleReturning('inline-title-1'), ruleReturning('inline-title-2')]
     },
     {
-      title: [{ id: 'inline-title-3' }],
-      description: [{ id: 'inline-description-1' }]
+      title: [ruleReturning('inline-title-3')],
+      description: [ruleReturning('inline-description-1')]
     }
   ]
 
@@ -114,8 +116,8 @@ test('merge inline rules before base rules preserving rule-set order', t => {
 })
 
 test('accept non-array inline rule values', t => {
-  const baseRules = [['title', [{ id: 'base-title-1' }]]]
-  const inlineRules = [{ title: { id: 'inline-title-1' } }]
+  const baseRules = [['title', [ruleReturning('base-title-1')]]]
+  const inlineRules = [{ title: ruleReturning('inline-title-1') }]
 
   const merged = mergeRules(inlineRules, baseRules)
 
@@ -130,10 +132,10 @@ for (const [metaName, metaValue] of [
   ['pkgName', 'inline-bundle']
 ]) {
   test(`propagate inline ${metaName} only to inline rules`, t => {
-    const baseRule = { id: 'base-title-1' }
-    const inlineOne = { id: 'inline-title-1' }
-    const inlineTwo = { id: 'inline-title-2' }
-    const inlineDescription = { id: 'inline-description-1' }
+    const baseRule = ruleReturning('base-title-1')
+    const inlineOne = ruleReturning('inline-title-1')
+    const inlineTwo = ruleReturning('inline-title-2')
+    const inlineDescription = ruleReturning('inline-description-1')
 
     const baseRules = [
       ['title', [baseRule]],
@@ -157,6 +159,21 @@ for (const [metaName, metaValue] of [
     t.is(descriptionRules[0][metaName], metaValue)
     t.is(baseRule[metaName], undefined)
     t.false(merged.some(([propName]) => propName === metaName))
+  })
+}
+
+for (const [metaName, metaValue] of [
+  ['test', () => true],
+  ['pkgName', 'own-rule']
+]) {
+  test(`keep a rule's own ${metaName} when its bundle sets none`, t => {
+    const ownRule = Object.assign(ruleReturning('inline-title-1'), {
+      [metaName]: metaValue
+    })
+
+    const merged = mergeRules([{ title: [ownRule] }], [])
+
+    t.is(findRules(merged, 'title')[0][metaName], metaValue)
   })
 }
 
@@ -261,15 +278,15 @@ test('baseRules array should not be mutated (fails without cloneDeep)', t => {
 
 test('omit filters both base and inline rules', t => {
   const baseRules = [
-    ['title', [{ id: 'base-title-1' }]],
-    ['description', [{ id: 'base-description-1' }]]
+    ['title', [ruleReturning('base-title-1')]],
+    ['description', [ruleReturning('base-description-1')]]
   ]
 
   const inlineRules = [
     {
-      title: [{ id: 'inline-title-1' }],
-      description: [{ id: 'inline-description-1' }],
-      image: [{ id: 'inline-image-1' }]
+      title: [ruleReturning('inline-title-1')],
+      description: [ruleReturning('inline-description-1')],
+      image: [ruleReturning('inline-image-1')]
     }
   ]
 
@@ -288,15 +305,15 @@ test('omit filters both base and inline rules', t => {
 
 test('pick filters both base and inline rules', t => {
   const baseRules = [
-    ['title', [{ id: 'base-title-1' }]],
-    ['description', [{ id: 'base-description-1' }]]
+    ['title', [ruleReturning('base-title-1')]],
+    ['description', [ruleReturning('base-description-1')]]
   ]
 
   const inlineRules = [
     {
-      title: [{ id: 'inline-title-1' }],
-      description: [{ id: 'inline-description-1' }],
-      image: [{ id: 'inline-image-1' }]
+      title: [ruleReturning('inline-title-1')],
+      description: [ruleReturning('inline-description-1')],
+      image: [ruleReturning('inline-image-1')]
     }
   ]
 
@@ -315,14 +332,14 @@ test('pick filters both base and inline rules', t => {
 
 test('pick has priority over omit', t => {
   const baseRules = [
-    ['title', [{ id: 'base-title-1' }]],
-    ['description', [{ id: 'base-description-1' }]]
+    ['title', [ruleReturning('base-title-1')]],
+    ['description', [ruleReturning('base-description-1')]]
   ]
 
   const inlineRules = [
     {
-      title: [{ id: 'inline-title-1' }],
-      image: [{ id: 'inline-image-1' }]
+      title: [ruleReturning('inline-title-1')],
+      image: [ruleReturning('inline-image-1')]
     }
   ]
 

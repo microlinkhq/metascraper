@@ -37,7 +37,7 @@ Any option provided here will passed to [@keyvhq/memoize#options](https://github
 Type: `boolean`<br>
 Default: `true`
 
-Whether `video` may be an HLS `.m3u8` playlist. With `false`, every candidate that resolves to one is skipped and the rule reads its next candidate, so `og:video` is read when `og:video:secure_url` is a playlist, a later `<source>` or `<video>` is read when the first is one, and an iframe that only names one gives no video:
+Whether `video` may be an HLS `.m3u8` playlist. With `true`, each rule reads only its first candidate. With `false`, each rule reads its candidates in order and answers the first video file that is not a playlist: `og:video:secure_url`, `og:video:url` and `og:video`, every JSON-LD `contentUrl`, and each `<video>` and `<source>`. An iframe that only names a playlist gives no video:
 
 ```js
 const rules = require('metascraper-video')({ playlists: false })

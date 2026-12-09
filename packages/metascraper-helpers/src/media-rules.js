@@ -1,0 +1,90 @@
+'use strict'
+
+const { $meta } = require('./dom')
+const { $jsonld, $jsonldValues } = require('./jsonld')
+const { audio, video } = require('./media')
+const { toRule } = require('./rule')
+
+const validatorByKind = { audio, video }
+
+const subtypeAliasesByKind = {
+  audio: { mpeg: 'mp3', mp4: 'mp3' },
+  video: {}
+}
+
+const subtypeOf = domNode => domNode?.attribs.type?.split(';')[0]?.split('/')[1]
+
+const isHlsPlaylist = value =>
+  URL.parse(value)?.pathname.toLowerCase().endsWith('.m3u8')
+
+const mediaRules = (kind, { playlists = true } = {}) => {
+  if (!Object.hasOwn(validatorByKind, kind)) {
+    throw new TypeError(`mediaRules kind must be audio or video, got ${kind}`)
+  }
+  const validate = validatorByKind[kind]
+  const typeAliases = subtypeAliasesByKind[kind]
+
+  const typeOf = domNode => {
+    const subtype = subtypeOf(domNode)
+    return Object.hasOwn(typeAliases, subtype) ? typeAliases[subtype] : subtype
+  }
+
+  const isSkipped = playlists ? () => false : isHlsPlaylist
+
+  const validateFile = (src, opts) => {
+    const result = validate(src, opts)
+    return isSkipped(result) ? undefined : result
+  }
+
+  const firstFile = (srcs, opts) => {
+    for (const src of playlists ? srcs.slice(0, 1) : srcs) {
+      const result = validateFile(src, opts)
+      if (result !== undefined) return result
+    }
+  }
+
+  const fromMeta =
+    (getSrcs, typeProperty) =>
+      ({ url, htmlDom: $ }) => {
+        const srcs = getSrcs($).filter(Boolean)
+        return srcs.length > 0
+          ? firstFile(srcs, { url, type: $meta(typeProperty)($) })
+          : undefined
+      }
+
+  const fromJsonld = ({ url, htmlDom: $ }) =>
+    firstFile(
+      playlists ? [$jsonld('contentUrl')($)] : $jsonldValues('contentUrl')($),
+      { url }
+    )
+
+  const fromDom = toRule((domNodes, opts) => {
+    for (const domNode of domNodes) {
+      const result = validateFile(domNode?.attribs.src, {
+        type: typeOf(domNode),
+        ...opts
+      })
+      if (result !== undefined) return result
+    }
+  })
+
+  return [
+    fromMeta(
+      $ => [
+        $meta(`og:${kind}:secure_url`)($),
+        $meta(`og:${kind}:url`)($),
+        $meta(`og:${kind}`)($)
+      ],
+      `og:${kind}:type`
+    ),
+    fromMeta(
+      $ => [$meta('twitter:player:stream')($)],
+      'twitter:player:stream:content_type'
+    ),
+    fromJsonld,
+    fromDom($ => $(kind).get()),
+    fromDom($ => $(`${kind} > source`).get())
+  ]
+}
+
+module.exports = { mediaRules }

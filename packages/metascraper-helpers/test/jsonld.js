@@ -431,3 +431,18 @@ test('$jsonld returns full object for direct get() when object has .name and non
   t.is(typeof result, 'object')
   t.is(result.name, 'Acme Corp')
 })
+
+test('$jsonldValues reads every value of a property, nested and decoded, in document order', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const $ = cheerio.load(`
+    <script type="application/ld+json">{"@type":"VideoObject","contentUrl":"https://a.com/1.m3u8"}</script>
+    <script type="application/ld+json">{"@type":"Article","video":{"@type":"VideoObject","contentUrl":"https://a.com/2.mp4?x=1&amp;y=2"}}</script>
+    <script type="application/ld+json">{"@graph":[{"@type":"VideoObject","contentUrl":["https://a.com/3.mp4","https://a.com/4.mp4"]},{"@type":"VideoObject","contentUrl":7}]}</script>
+  `)
+  t.deepEqual($jsonldValues('contentUrl')($), [
+    'https://a.com/1.m3u8',
+    'https://a.com/2.mp4?x=1&y=2',
+    'https://a.com/3.mp4',
+    'https://a.com/4.mp4'
+  ])
+})

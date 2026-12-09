@@ -5,9 +5,9 @@ const {
   author,
   date,
   image,
+  isUrlOnDomains,
   logo,
   memoizeOne,
-  parseUrl,
   sanetizeUrl,
   toRule
 } = require('@metascraper/helpers')
@@ -24,7 +24,7 @@ const toDate = toRule(date)
 
 const TELEGRAM_DOMAINS = ['telegram.me', 't.me']
 
-const test = memoizeOne(url => TELEGRAM_DOMAINS.includes(parseUrl(url).domain))
+const test = memoizeOne(url => isUrlOnDomains(url, TELEGRAM_DOMAINS))
 
 const createGetIframe = gotOpts => async (url, $) => {
   const iframe = $('iframe')

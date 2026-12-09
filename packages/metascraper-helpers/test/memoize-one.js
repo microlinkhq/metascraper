@@ -39,3 +39,23 @@ test('EqualityUrlAndHtmlDom returns false for different dom references', t => {
   t.false(isEqual)
   t.is(htmlCalls, 0)
 })
+
+test('requiring helpers leaves the memoize-one module untouched', t => {
+  const { memoizeOne: memoizeOneLib } = require('memoize-one')
+  t.is(memoizeOneLib.EqualityUrlAndHtmlDom, undefined)
+  t.is(memoizeOneLib.EqualityFirstArgument, undefined)
+})
+
+test('memoizeOne caches by the given equality', t => {
+  let calls = 0
+  const memoized = memoizeOne((url, $) => {
+    calls += 1
+    return url
+  }, memoizeOne.EqualityFirstArgument)
+
+  t.is(memoized('a', {}), 'a')
+  t.is(memoized('a', {}), 'a')
+  t.is(calls, 1)
+  t.is(memoized('b', {}), 'b')
+  t.is(calls, 2)
+})

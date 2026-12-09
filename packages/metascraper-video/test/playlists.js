@@ -71,6 +71,28 @@ test('a later video is read when the first is an HLS playlist', async t => {
   t.is(await filesOnly(html), FILE)
 })
 
+test('a later JSON-LD contentUrl is read when the first is an HLS playlist', async t => {
+  const videoObject = src =>
+    `<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"${src}"}</script>`
+  const html = videoObject(PLAYLIST) + videoObject(FILE)
+  t.is(await videoOf(html), PLAYLIST)
+  t.is(await filesOnly(html), FILE)
+})
+
+test('a nested JSON-LD contentUrl is read with playlists: false', async t => {
+  const html = `<script type="application/ld+json">{"@type":"Article","video":{"@type":"VideoObject","contentUrl":"${FILE}"}}</script>`
+  t.is(await videoOf(html), FILE)
+  t.is(await filesOnly(html), FILE)
+})
+
+test('a candidate that is not a video reads the next one only with playlists: false', async t => {
+  const html =
+    ogVideo('https://cdn.example.com/page.html', 'og:video:secure_url') +
+    ogVideo(FILE)
+  t.is(await videoOf(html), null)
+  t.is(await filesOnly(html), FILE)
+})
+
 test('a later rule is read when an earlier one names an HLS playlist', async t => {
   const html = ogVideo(PLAYLIST) + `<video src="${FILE}"></video>`
   t.is(await filesOnly(html), FILE)

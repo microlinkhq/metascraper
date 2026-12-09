@@ -38,8 +38,5 @@
   "files": [
     "src"
   ],
-  "scripts": {
-    "test": "exit 0"
-  },
   "license": "MIT"
 }

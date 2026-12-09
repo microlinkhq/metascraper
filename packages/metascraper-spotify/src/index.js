@@ -10,8 +10,8 @@ const {
   author,
   composeRule,
   description,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   sanetizeUrl,
   toRule
 } = require('@metascraper/helpers')
@@ -42,7 +42,9 @@ const createSpotify = ({ gotOpts, keyvOpts }) => {
   )
 }
 
-const test = memoizeOne(url => parseUrl(url).domainWithoutSuffix === 'spotify')
+const SPOTIFY_DOMAINS = ['spotify.com', 'spotify.link']
+
+const test = memoizeOne(url => isUrlOnDomains(url, SPOTIFY_DOMAINS))
 
 module.exports = ({ gotOpts, keyvOpts } = {}) => {
   const spotify = createSpotify({ gotOpts, keyvOpts })

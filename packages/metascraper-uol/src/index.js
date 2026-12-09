@@ -4,17 +4,15 @@ const {
   $filter,
   $jsonld,
   description,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   title,
   toRule
 } = require('@metascraper/helpers')
 
-const ROOT_DOMAINS = ['uol.com.br', 'torcedores.com']
+const UOL_DOMAINS = ['uol.com.br', 'torcedores.com']
 
-const test = memoizeOne(url =>
-  ROOT_DOMAINS.some(domain => parseUrl(url).domain === domain)
-)
+const test = memoizeOne(url => isUrlOnDomains(url, UOL_DOMAINS))
 
 const toTitle = toRule(title)
 const toDescription = toRule(description)
@@ -22,11 +20,11 @@ const toDescription = toRule(description)
 module.exports = () => {
   const rules = {
     title: [
-      toTitle(($, url) => $jsonld('headline')($, url)),
-      toTitle(($, url) => $jsonld('name')($, url)),
+      toTitle($jsonld('headline')),
+      toTitle($jsonld('name')),
       toTitle($ => $filter($, $('title')))
     ],
-    description: [toDescription(($, url) => $jsonld('description')($, url))]
+    description: [toDescription($jsonld('description'))]
   }
 
   rules.test = ({ url }) => test(url)
