@@ -26,10 +26,8 @@ const MEDIA_EXTENSIONS = new Set(
   Object.keys({ ...imageExtensions, ...audioExtensions, ...videoExtensions })
 )
 
-const pathExtension = value => {
-  const segment = URL.parse(value)?.pathname.split('/').pop() ?? ''
-  return segment.includes('.') ? segment.split('.').pop().toLowerCase() : ''
-}
+const pathExtension = value =>
+  URL.parse(value)?.pathname.split('.').pop().toLowerCase()
 
 const isPlaylist = (value, { type = '' }) => {
   const extension = pathExtension(value)

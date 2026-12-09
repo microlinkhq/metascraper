@@ -189,6 +189,17 @@ test('with playlists: false JSON-LD keeps the value $jsonld picks first', async 
   )
 })
 
+test('a file is told by any media extension whatever its type says', async t => {
+  for (const [kind, file, type] of [
+    ['video', 'https://cdn.example.com/a.jpg', 'video/m3u8'],
+    ['video', 'https://cdn.example.com/a.mp3', 'video/m3u8'],
+    ['audio', 'https://cdn.example.com/a.mp3', 'audio/m3u8']
+  ]) {
+    const html = `<${kind}><source src="${file}" type="${type}"></${kind}>`
+    t.is(await scrape(html, mediaRules(kind, { playlists: false })), file, file)
+  }
+})
+
 test('a media name is a file only as a dotted suffix', async t => {
   const stream = 'https://cdn.example.com/hls/mp4'
   const html = `<video><source src="${stream}" type="video/m3u8"></video>`
