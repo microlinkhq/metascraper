@@ -27,9 +27,9 @@ const MICROSECONDS_PER_MS = 1000
 const opts = { url: 'https://example.com/' }
 
 const elapsed = fn => {
-  const start = process.cpuUsage()
+  const start = process.threadCpuUsage()
   const result = fn()
-  const { user, system } = process.cpuUsage(start)
+  const { user, system } = process.threadCpuUsage(start)
   return { result, ms: (user + system) / MICROSECONDS_PER_MS }
 }
 
