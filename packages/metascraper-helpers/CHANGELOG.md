@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.4](https://github.com/microlinkhq/metascraper/compare/v5.60.3...v5.60.4) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** give loadIframe a deadline the worker cannot block ([#941](https://github.com/microlinkhq/metascraper/issues/941)) ([07d5684](https://github.com/microlinkhq/metascraper/commit/07d5684152c8c71e24f63587839610cd3c0a788a)), closes [#925](https://github.com/microlinkhq/metascraper/issues/925)
+
 ## [5.60.3](https://github.com/microlinkhq/metascraper/compare/v5.60.2...v5.60.3) (2026-12-09)
 
 ### Bug Fixes

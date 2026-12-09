@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.4](https://github.com/microlinkhq/metascraper/packages/metascraper-author/compare/v5.60.3...v5.60.4) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-author
+
 ## [5.60.3](https://github.com/microlinkhq/metascraper/packages/metascraper-author/compare/v5.60.2...v5.60.3) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-author
