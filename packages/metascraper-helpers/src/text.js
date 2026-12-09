@@ -75,21 +75,26 @@ const isAuthor = (str, opts = { relative: false }) =>
   isString(str) &&
   lte(size(str), AUTHOR_MAX_LENGTH)
 
-const author = (value, { removeBy = true, ...opts } = {}) =>
-  isAuthor(value) ? titleize(value, { removeBy, ...opts }) : undefined
+const toAuthor = (str, { removeBy = true, ...opts } = {}) =>
+  titleize(str, { removeBy, ...opts })
 
-const description = (
-  value,
+const author = (value, opts) =>
+  isAuthor(value) ? toAuthor(value, opts) : undefined
+
+const toDescription = (
+  str,
   { truncateLength = Number.MAX_SAFE_INTEGER, ellipsis = '…', ...opts } = {}
 ) => {
-  if (!isString(value)) return
-  let truncated = value.slice(0, truncateLength)
-  if (truncated.length < value.length) truncated = truncated.trim() + ellipsis
+  let truncated = str.slice(0, truncateLength)
+  if (truncated.length < str.length) truncated = truncated.trim() + ellipsis
   return titleize(removeLocation(truncated), opts).replace(
     /\s?\.\.\.?$/,
     ellipsis
   )
 }
+
+const description = (value, opts) =>
+  isString(value) ? toDescription(value, opts) : undefined
 
 const publisher = value =>
   isString(value) ? condenseWhitespace(value) : undefined

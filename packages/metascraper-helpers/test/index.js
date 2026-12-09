@@ -619,3 +619,8 @@ test('.date', t => {
   const now = new Date()
   t.is(date(now), now.toISOString())
 })
+
+test('author and description accept null options for non-string input', t => {
+  t.is(author(1, null), undefined)
+  t.is(description(1, null), undefined)
+})
