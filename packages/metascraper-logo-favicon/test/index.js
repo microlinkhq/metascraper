@@ -15,6 +15,11 @@ const createHtml = meta =>
 <body></body>
 </html>`.trim()
 
+const readmePickFn = (sizes, { pickBiggerSize, ...opts }) => {
+  const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
+  return appleTouchIcon ? appleTouchIcon.url : pickBiggerSize(sizes, opts)
+}
+
 test('provide `keyvOpts`', async t => {
   const cache = new Map()
   const hitUrl = await runServer(t, async ({ req, res }) => {
@@ -49,12 +54,7 @@ test('provide `pickFn`', async t => {
   const url = 'https://www.theverge.com'
   const html = await readFile(resolve(__dirname, 'fixtures/theverge.html'))
 
-  const pickFn = (sizes, { pickBiggerSize, ...opts }) => {
-    const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
-    return appleTouchIcon ? appleTouchIcon.url : pickBiggerSize(sizes, opts)
-  }
-
-  const metascraper = createMetascraper({ pickFn })
+  const metascraper = createMetascraper({ pickFn: readmePickFn })
   const metadata = await metascraper({ url, html })
   t.is(
     metadata.logo,
@@ -63,13 +63,9 @@ test('provide `pickFn`', async t => {
 })
 
 test('README `pickFn` falls back to the bigger size', async t => {
-  const pickFn = (sizes, { pickBiggerSize, ...opts }) => {
-    const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
-    return appleTouchIcon ? appleTouchIcon.url : pickBiggerSize(sizes, opts)
-  }
   const resolveFaviconUrl = async url => ({ url })
   const metascraper = createMetascraper({
-    pickFn,
+    pickFn: readmePickFn,
     resolveFaviconUrl,
     favicon: false,
     google: false,
