@@ -303,23 +303,27 @@ test('date finds the same first date as chrono over the whole line', t => {
   t.true(found > 0 && found < DATE_LINES, `${found} lines had a date`)
 })
 
-const WINDOW_EDGES = [4096, 4096 + 256]
+const WINDOW = 4096
+
+const OVERLAP = 256
 
 const EDGE_SWEEP = 48
 
 const EDGE_PREFIX_SEPARATORS = ['', ' ', ',']
 
+const sweep = edge =>
+  Array.from({ length: EDGE_SWEEP * 2 }, (_, step) => edge - EDGE_SWEEP + step)
+
+const windowStartPrefixes = sweep(WINDOW).map(offset => 'x'.repeat(offset))
+
+const chunkEndPrefixes = sweep(WINDOW + 1 + OVERLAP).map(
+  offset => 'x'.repeat(WINDOW) + ' ' + 'y'.repeat(offset - WINDOW - 1)
+)
+
 const edgeLines = () =>
-  WINDOW_EDGES.flatMap(edge =>
-    Array.from(
-      { length: EDGE_SWEEP * 2 },
-      (_, step) => edge - EDGE_SWEEP + step
-    )
-  ).flatMap(offset =>
+  [...windowStartPrefixes, ...chunkEndPrefixes].flatMap(prefix =>
     EDGE_PREFIX_SEPARATORS.flatMap(separator =>
-      DATE_TOKENS.map(
-        token => 'x'.repeat(offset) + separator + token + ' y'.repeat(300)
-      )
+      DATE_TOKENS.map(token => prefix + separator + token + ' z'.repeat(300))
     )
   )
 
