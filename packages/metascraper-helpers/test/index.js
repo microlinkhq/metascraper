@@ -186,6 +186,25 @@ test('.url', t => {
   t.is(url(NaN, { url: 'https://kikobeats.com' }), undefined)
   t.is(url('http://<foo>', { url: 'https://kikobeats.com' }), undefined)
 
+  t.is(url('javascript:alert(1)', { url: 'https://example.com/' }), undefined)
+  t.is(url('JavaScript:alert(1)', { url: 'https://example.com/' }), undefined)
+  t.is(url(' javascript:alert(1)', { url: 'https://example.com/' }), undefined)
+  t.is(
+    url('\u0001javascript:alert(1)', { url: 'https://example.com/' }),
+    undefined
+  )
+  t.is(url('java\tscript:alert(1)', { url: 'https://example.com/' }), undefined)
+  t.is(url('javascript:alert(1)'), undefined)
+  t.is(image('javascript:alert(1)', { url: 'https://example.com/' }), undefined)
+  t.is(
+    url('javascripts/app.js', { url: 'https://example.com/' }),
+    'https://example.com/javascripts/app.js'
+  )
+  t.is(
+    url('/javascript:alert(1)', { url: 'https://example.com/' }),
+    'https://example.com/javascript:alert(1)'
+  )
+
   t.is(
     url('data:::/img/appstore.svg', { url: 'https://kikobeats.com/' }),
     undefined
