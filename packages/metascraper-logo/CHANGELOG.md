@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.59.8](https://github.com/microlinkhq/metascraper/compare/v5.59.7...v5.59.8) (2026-12-09)
+
+### Bug Fixes
+
+* **logo:** resolve a relative logo before handing it to the filter ([#919](https://github.com/microlinkhq/metascraper/issues/919)) ([55fa0b3](https://github.com/microlinkhq/metascraper/commit/55fa0b3c3308324a556315e13c57aeabcbf7e55d))
+
 ## [5.59.7](https://github.com/microlinkhq/metascraper/compare/v5.59.6...v5.59.7) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-logo
