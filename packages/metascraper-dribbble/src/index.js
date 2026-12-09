@@ -7,15 +7,17 @@ const {
   author,
   date,
   description,
-  parseUrl,
-  toRule
+  toRule,
+  isUrlOnDomains
 } = require('@metascraper/helpers')
 
 const toAuthor = toRule(author)
 const toDate = toRule(date)
 const toDescription = toRule(description)
 
-const test = memoizeOne(url => parseUrl(url).domain === 'dribbble.com')
+const DRIBBBLE_DOMAINS = ['dribbble.com']
+
+const test = memoizeOne(url => isUrlOnDomains(url, DRIBBBLE_DOMAINS))
 
 const parseMetaDescription = memoizeOne(description => {
   if (!description || !description.includes(' | ')) {

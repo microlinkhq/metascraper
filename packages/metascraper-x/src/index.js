@@ -8,8 +8,8 @@ const {
   description,
   getUrls,
   image,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   title,
   toRule,
   url
@@ -22,9 +22,9 @@ const toTitle = toRule(title)
 const toDate = toRule(date)
 const toUrl = toRule(url)
 
-const test = memoizeOne(url =>
-  ['twitter.com', 'x.com'].includes(parseUrl(url).domain)
-)
+const X_DOMAINS = ['twitter.com', 'x.com']
+
+const test = memoizeOne(url => isUrlOnDomains(url, X_DOMAINS))
 
 const getAuthorName = memoizeOne(ogTitle =>
   ogTitle?.split(' on X:')[0].split(' (@')[0].trim()

@@ -6,14 +6,16 @@ const {
   image,
   memoizeOne,
   author,
-  parseUrl,
-  toRule
+  toRule,
+  isUrlOnDomains
 } = require('@metascraper/helpers')
 
 const toImage = toRule(image)
 const toAuthor = toRule(author)
 
-const test = memoizeOne(url => parseUrl(url).domain === 'bsky.app')
+const BLUESKY_DOMAINS = ['bsky.app']
+
+const test = memoizeOne(url => isUrlOnDomains(url, BLUESKY_DOMAINS))
 
 const getHandle = url => new URL(url).pathname.split('/')[2]
 

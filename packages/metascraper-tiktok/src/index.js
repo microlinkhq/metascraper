@@ -6,8 +6,8 @@ const {
   date,
   description,
   image,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   title,
   toRule
 } = require('@metascraper/helpers')
@@ -18,7 +18,9 @@ const toDescription = toRule(description)
 const toImage = toRule(image)
 const toTitle = toRule(title)
 
-const test = memoizeOne(url => parseUrl(url).domain === 'tiktok.com')
+const TIKTOK_DOMAINS = ['tiktok.com']
+
+const test = memoizeOne(url => isUrlOnDomains(url, TIKTOK_DOMAINS))
 
 // Assumes a valid TikTok Snowflake-style video ID
 const getTimestampFromId = id => {
