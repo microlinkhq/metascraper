@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.9](https://github.com/microlinkhq/metascraper/compare/v5.60.8...v5.60.9) (2026-12-09)
+
+### Bug Fixes
+
+* **logo-favicon:** pass content types, not the tuple, for <link> icons ([#946](https://github.com/microlinkhq/metascraper/issues/946)) ([b71b8cc](https://github.com/microlinkhq/metascraper/commit/b71b8cc0982ea19b32f4b339faff1d2b4ce14238)), closes [#930](https://github.com/microlinkhq/metascraper/issues/930)
+
 ## [5.60.8](https://github.com/microlinkhq/metascraper/compare/v5.60.7...v5.60.8) (2026-12-09)
 
 ### Bug Fixes
