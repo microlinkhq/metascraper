@@ -7,6 +7,8 @@ const test = require('ava').default
 
 const URL_REGEX_PATH = path.resolve(__dirname, '../src/url-regex.js')
 
+const GET_URLS_PATH = path.resolve(__dirname, '../src/get-urls.js')
+
 const RE2_UNAVAILABLE = `const Module = require('module')
 const load = Module._load
 Module._load = function (request, ...args) {
@@ -23,14 +25,13 @@ const inspect = (env, { preamble = '' } = {}) =>
       [
         '-e',
         `${preamble}
-        const { urlRegexForTest, urlRegexForMatch } = require(${JSON.stringify(
-          URL_REGEX_PATH
-        )})
+        const { urlRegexForTest } = require(${JSON.stringify(URL_REGEX_PATH)})
+        const { getUrls } = require(${JSON.stringify(GET_URLS_PATH)})
         console.log(JSON.stringify({
           engine: urlRegexForTest.constructor.name,
           accepts: urlRegexForTest.test('https://example.com/foo'),
           rejects: !urlRegexForTest.test('/foo'),
-          matches: 'see https://t.co/a or https://example.com and www.example.org'.match(urlRegexForMatch)
+          matches: getUrls('see https://t.co/a or https://example.com and www.example.org')
         }))`
       ],
       { env: { ...envWithoutRe2, ...env } }

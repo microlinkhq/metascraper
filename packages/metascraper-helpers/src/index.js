@@ -20,7 +20,8 @@ const isUri = require('is-uri')
 const { URL } = require('url')
 const tldts = require('tldts')
 
-const { urlRegexForTest, urlRegexForMatch } = require('./url-regex')
+const { urlRegexForTest } = require('./url-regex')
+const { getUrls } = require('./get-urls')
 
 const {
   chain,
@@ -687,8 +688,6 @@ const composeRule =
 
 const has = value =>
   value !== undefined && !Number.isNaN(value) && hasValues(value)
-
-const getUrls = input => String(input).match(urlRegexForMatch) ?? []
 
 const htmlCache = new WeakMap()
 
