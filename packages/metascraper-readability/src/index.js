@@ -50,7 +50,7 @@ const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
 module.exports = ({ readabilityOpts } = {}) => {
   const readingByHtmlDom = new WeakMap()
 
-  const getReadbility = composeRule(($, url) => {
+  const getReadability = composeRule(($, url) => {
     if (!readingByHtmlDom.has($)) {
       readingByHtmlDom.set($, readability(url, getHtml($), readabilityOpts))
     }
@@ -58,11 +58,11 @@ module.exports = ({ readabilityOpts } = {}) => {
   })
 
   const rules = {
-    author: getReadbility({ from: 'byline', to: 'author' }),
-    description: getReadbility({ from: 'excerpt', to: 'description' }),
-    lang: getReadbility({ from: 'lang' }),
-    publisher: getReadbility({ from: 'siteName', to: 'publisher' }),
-    title: getReadbility({ from: 'title' })
+    author: getReadability({ from: 'byline', to: 'author' }),
+    description: getReadability({ from: 'excerpt', to: 'description' }),
+    lang: getReadability({ from: 'lang' }),
+    publisher: getReadability({ from: 'siteName', to: 'publisher' }),
+    title: getReadability({ from: 'title' })
   }
 
   rules.pkgName = 'metascraper-readability'
