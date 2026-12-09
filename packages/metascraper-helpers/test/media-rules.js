@@ -219,6 +219,29 @@ test('a manifest name is a playlist only as a dotted suffix', async t => {
   }
 })
 
+test('only playlists: false walks every JSON-LD value, and only past the first', async t => {
+  const jsonldModule = require('../src/jsonld')
+  const { $jsonldValues } = jsonldModule
+  let walks = 0
+  jsonldModule.$jsonldValues = prop => $ => {
+    ++walks
+    return $jsonldValues(prop)($)
+  }
+  delete require.cache[require.resolve('../src/media-rules')]
+  const spied = require('../src/media-rules').mediaRules
+  jsonldModule.$jsonldValues = $jsonldValues
+
+  const walksOf = async (html, opts) => {
+    walks = 0
+    await scrape(html, [spied('video', opts)[2]])
+    return walks
+  }
+
+  t.is(await walksOf(videoObject(PLAYLIST)), 0)
+  t.is(await walksOf(videoObject(FILE), { playlists: false }), 0)
+  t.is(await walksOf(videoObject(PLAYLIST), { playlists: false }), 1)
+})
+
 test('an unknown kind fails when the rules are built', t => {
   t.throws(() => mediaRules('image'), { instanceOf: TypeError })
 })

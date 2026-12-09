@@ -59,9 +59,9 @@ const mediaRules = (kind, { playlists = true } = {}) => {
   }
 
   const firstFile = (srcs, opts) => {
-    for (const src of playlists ? srcs.slice(0, 1) : srcs) {
+    for (const src of srcs) {
       const result = validateFile(src, opts)
-      if (result !== undefined) return result
+      if (result !== undefined || playlists) return result
     }
   }
 
@@ -74,10 +74,12 @@ const mediaRules = (kind, { playlists = true } = {}) => {
           : undefined
       }
 
-  const fromJsonld = ({ url, htmlDom: $ }) =>
-    firstFile([$jsonld('contentUrl')($), ...$jsonldValues('contentUrl')($)], {
-      url
-    })
+  function * jsonldSrcs ($) {
+    yield $jsonld('contentUrl')($)
+    yield * $jsonldValues('contentUrl')($)
+  }
+
+  const fromJsonld = ({ url, htmlDom: $ }) => firstFile(jsonldSrcs($), { url })
 
   const fromDom = toRule((domNodes, opts) => {
     for (const domNode of domNodes) {
