@@ -37,7 +37,7 @@ Any option provided here will passed to [@keyvhq/memoize#options](https://github
 Type: `boolean`<br>
 Default: `true`
 
-Whether `video` may be a streaming playlist: an HLS `.m3u8`, DASH `.mpd` or HDS `.f4m` manifest, or a URL with no media extension whose type ends in `m3u8`. With `true`, the Open Graph and JSON-LD rules read only their first candidate, and the `<video>` and `<source>` rules answer the first element that is a video. With `false`, each rule reads its candidates in order and answers the first video file that is not a playlist: `og:video:secure_url`, `og:video:url` and `og:video`, every JSON-LD `contentUrl`, and each `<video>` and `<source>`. An iframe that only names a playlist gives no video:
+Whether `video` may be a streaming playlist: an HLS `.m3u8`, DASH `.mpd` or HDS `.f4m` manifest, or a URL with no media extension whose type ends in `m3u8`. With `true`, the Open Graph and JSON-LD rules read only their first candidate, and the `<video>` and `<source>` rules answer the first element that is a video. With `false`, each rule reads its candidates in order and answers the first video file that is not a playlist: every `og:video:secure_url`, `og:video:url`, `og:video` and `twitter:player:stream` tag, every JSON-LD `contentUrl`, direct or nested, and each `<video>` and `<source>`. An iframe that only names a playlist gives no video:
 
 ```js
 const rules = require('metascraper-video')({ playlists: false })
