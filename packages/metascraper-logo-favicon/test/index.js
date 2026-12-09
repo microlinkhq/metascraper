@@ -103,6 +103,22 @@ test('a <link rel=icon> gets the same content types as /favicon.<ext>', async t 
   ])
 })
 
+test('a resolver cannot change the content types other instances check', async t => {
+  const seen = []
+  const resolveFaviconUrl = async (url, contentTypes) => {
+    seen.push(contentTypes)
+  }
+  const metascraper = createMetascraper({
+    resolveFaviconUrl,
+    google: false,
+    rootFavicon: false
+  })
+  const html = createHtml(['<link rel="icon" href="/icon.png">'])
+  await metascraper({ url: 'https://example.com', html })
+  t.is(seen.length, 3)
+  t.true(seen.every(contentTypes => Object.isFrozen(contentTypes)))
+})
+
 test('`pickFn` gets the bigger size by default', async t => {
   const url = 'https://www.theverge.com'
   const html = await readFile(resolve(__dirname, 'fixtures/theverge.html'))

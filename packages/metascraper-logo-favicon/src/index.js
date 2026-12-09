@@ -13,8 +13,8 @@ const {
 } = require('@metascraper/helpers')
 
 const ALLOWED_EXTENSION_CONTENT_TYPES = [
-  ['ico', ['image/vnd.microsoft.icon', 'image/x-icon']],
-  ['png', ['image/png']]
+  ['ico', Object.freeze(['image/vnd.microsoft.icon', 'image/x-icon'])],
+  ['png', Object.freeze(['image/png'])]
 ]
 
 const CONTENT_TYPES_BY_EXTENSION = new Map(ALLOWED_EXTENSION_CONTENT_TYPES)

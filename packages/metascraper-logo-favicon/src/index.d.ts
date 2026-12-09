@@ -3,7 +3,7 @@ type FaviconSize = Record<string, any> & {
   size: { width: number, height: number, square: boolean, priority: number }
 }
 
-type ResolveFaviconUrl = (faviconUrl: string, contentTypes: string[] | undefined, gotOpts: import('got').Options) => Promise<import('got').Response<string> | undefined>
+type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: import('got').Options) => Promise<import('got').Response<string> | undefined>
 
 type PickFnOptions = {
   resolveFaviconUrl: ResolveFaviconUrl,
