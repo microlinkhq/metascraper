@@ -2,7 +2,7 @@
   "name": "metascraper",
   "description": "Scrape metadata from any URL using Open Graph, JSON-LD, HTML meta tags, and smart fallbacks.",
   "homepage": "https://metascraper.js.org",
-  "version": "5.59.3",
+  "version": "5.59.4",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "repository": {

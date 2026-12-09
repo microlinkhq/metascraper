@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.59.4](https://github.com/microlinkhq/metascraper/compare/v5.59.3...v5.59.4) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** make title() and description() linear through smartquotes ([#918](https://github.com/microlinkhq/metascraper/issues/918)) ([ffb700f](https://github.com/microlinkhq/metascraper/commit/ffb700f4987a9e92691155e743fd3e0e1974d094)), closes [#908](https://github.com/microlinkhq/metascraper/issues/908), references [#908](https://github.com/microlinkhq/metascraper/issues/908)
+
 ## [5.59.3](https://github.com/microlinkhq/metascraper/compare/v5.59.2...v5.59.3) (2026-12-06)
 
 ### Bug Fixes
