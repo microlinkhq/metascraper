@@ -25,6 +25,17 @@ type Options = {
     opts: { timeout: number }
   ) => Promise<unknown>;
   /**
+   * Whether `audio` and `video` may be a streaming playlist (HLS, DASH, HDS,
+   * or any format not fetched over plain `http`/`https`). With `true`, `audio`
+   * ranks playlists and files together by bitrate, and `video` picks the best
+   * MP4 served from an `https` URL that is not an `.m3u8` or `.mpd` manifest,
+   * whatever protocol yt-dlp reports for it, falling back to the stream
+   * manifest only when none matches.
+   * With `false`, both are picked only among plain files.
+   * @default true
+   */
+  playlists?: boolean;
+  /**
    * The options to pass to https://github.com/sindresorhus/got#options
    * @default {}
    */

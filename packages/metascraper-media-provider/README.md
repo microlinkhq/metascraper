@@ -41,6 +41,17 @@ Default: `30000`
 
 The maximum time allowed to wait until considering the request as timed out.
 
+##### playlists
+
+Type: `boolean`<br>
+Default: `true`
+
+Whether `audio` and `video` may be a streaming playlist: HLS `.m3u8`, DASH `.mpd`, HDS `.f4m`, or any other format yt-dlp fetches through a protocol other than `http` or `https`. With `true`, `audio` ranks playlists and plain files together, so a playlist with a higher bitrate wins over a file, and `video` picks the best MP4 served from an `https` URL that is not an `.m3u8` or `.mpd` manifest, whatever protocol yt-dlp reports for it, and falls back to the stream manifest only when none matches. With `false`, both are picked only among plain files and `video` never falls back to the stream manifest, so either is `undefined` when the provider serves the media only as a stream:
+
+```js
+const rules = require('metascraper-media-provider')({ playlists: false })
+```
+
 ##### args
 
 Type: `function`<br>
