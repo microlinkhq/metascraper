@@ -3,7 +3,7 @@
 const cheerio = require('cheerio')
 const test = require('ava').default
 
-const { defaultGetIframe, findRule, withIframe } = require('..')
+const { defaultGetIframe, findRule, mediaRules, withIframe } = require('..')
 
 const url = 'https://example.com'
 
@@ -213,4 +213,55 @@ test('validate rejects the candidate behind an iframe', async t => {
     ),
     '/safe.mp4'
   )
+})
+
+test('stops probing at the first iframe that yields a value', async t => {
+  const probed = []
+  const rules = withIframe(
+    [contentRule],
+    async (_url, _$, src) => {
+      probed.push(src)
+      return cheerio.load('<meta property="og:video" content="/found.mp4">')
+    },
+    'video'
+  )
+
+  t.is(
+    await scrape(
+      '<iframe src="/ok"></iframe><iframe src="/skip"></iframe>',
+      rules
+    ),
+    '/found.mp4'
+  )
+  t.deepEqual(probed, [`${url}/ok`])
+})
+
+test('an iframe src that is neither http nor a path is never probed', async t => {
+  const rules = withIframe(
+    [contentRule],
+    () => t.fail('getIframe should not be called'),
+    'video'
+  )
+
+  t.is(
+    await scrape(
+      '<iframe src="about:blank"></iframe><iframe src="javascript:void(0)"></iframe><iframe src="data:text/html,x"></iframe><iframe src="relative/path"></iframe>',
+      rules
+    ),
+    undefined
+  )
+})
+
+test('a non-http media url behind an iframe yields nothing', async t => {
+  for (const kind of ['audio', 'video']) {
+    const rules = withIframe(
+      mediaRules(kind),
+      async () =>
+        cheerio.load(
+          `<meta property="og:${kind}" content="tg://join?invite=n3gS0R7pjFJhMWM0">`
+        ),
+      kind
+    )
+    t.is(await scrape('<iframe src="/player"></iframe>', rules), undefined)
+  }
 })

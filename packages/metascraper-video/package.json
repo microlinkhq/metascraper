@@ -34,7 +34,6 @@
     "@metascraper/helpers": "workspace:*"
   },
   "devDependencies": {
-    "async-listen": "latest",
     "ava": "8"
   },
   "engines": {
@@ -49,8 +48,7 @@
   "license": "MIT",
   "ava": {
     "files": [
-      "test/**/*.js",
-      "!test/helpers.js"
+      "test/**/*.js"
     ]
   }
 }
