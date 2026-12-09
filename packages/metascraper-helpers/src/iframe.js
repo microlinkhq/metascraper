@@ -5,8 +5,11 @@ const { normalizeUrl } = require('./url')
 const loadIframe = require('./load-iframe')
 const { $meta } = require('./dom')
 
-const defaultGetIframe = (url, $, { src }) =>
-  loadIframe(url, $.load(`<iframe src="${src}"></iframe>`))
+const defaultGetIframe = (url, $, { src }) => {
+  const $iframe = $.load('<iframe></iframe>')
+  $iframe('iframe').attr('src', src)
+  return loadIframe(url, $iframe)
+}
 
 const createGetIframeCached = getIframe => {
   const cacheByHtmlDom = new WeakMap()
@@ -47,20 +50,17 @@ const withIframe = (rules, getIframe, propName) => {
     const srcs = $('iframe[src^="http"], iframe[src^="/"]')
       .map((_, el) => $(el).attr('src'))
       .get()
+    const twitterPlayer = $meta('twitter:player')($)
+    if (twitterPlayer) srcs.push(twitterPlayer)
 
-    if (srcs.length > 0) {
-      const seen = new Set()
-      for (const src of srcs) {
-        const normalized = normalizeUrl(url, src)
-        if (!normalized || seen.has(normalized)) continue
-        seen.add(normalized)
-        const value = await probe(normalized, args)
-        if (has(value)) return value
-      }
+    const seen = new Set()
+    for (const src of srcs) {
+      const normalized = normalizeUrl(url, src)
+      if (!normalized || seen.has(normalized)) continue
+      seen.add(normalized)
+      const value = await probe(normalized, args)
+      if (has(value)) return value
     }
-
-    const twitter = $meta('twitter:player')($)
-    if (twitter) return probe(twitter, args)
   })
 }
 
