@@ -40,12 +40,15 @@ const isM3u8 = ({ url }) => new URL(url).pathname.endsWith('.m3u8')
 
 const isMpd = ({ url }) => new URL(url).pathname.endsWith('.mpd')
 
+const isF4m = ({ url }) => new URL(url).pathname.endsWith('.f4m')
+
 const FILE_PROTOCOLS = new Set(['http', 'https'])
 
 const isFile = format =>
   FILE_PROTOCOLS.has(format.protocol ?? 'https') &&
   !isM3u8(format) &&
-  !isMpd(format)
+  !isMpd(format) &&
+  !isF4m(format)
 
 const hasCodec = prop => format => format[prop] !== 'none'
 

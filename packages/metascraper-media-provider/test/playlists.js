@@ -12,6 +12,26 @@ const dashAudioVideo = require('./fixtures/provider/vimeo.json')
 const podcast = require('./fixtures/provider/acast.json')
 const fileVideo = require('./fixtures/provider/twitter.json')
 
+const YT_DLP_STREAMING_PROTOCOLS = [
+  'rtmp',
+  'rtmpe',
+  'rtmp_ffmpeg',
+  'm3u8_native',
+  'm3u8',
+  'f4m',
+  'http_dash_segments',
+  'http_dash_segments_generator',
+  'ism',
+  'mhtml',
+  'niconico_live',
+  'fc2_live',
+  'websocket_frag',
+  'youtube_live_chat',
+  'youtube_live_chat_replay',
+  'bunnycdn',
+  'soopvod'
+]
+
 const isPlaylist = url => new URL(url).pathname.endsWith('.m3u8')
 
 const withLouderPlaylist = track => ({
@@ -119,29 +139,45 @@ test('audio without playlists keeps files served over https or with no protocol'
   t.truthy(expected)
   t.is(getAudio(podcast, { playlists: false }), expected)
   t.is(podcast.protocol, 'https')
-  t.is(
-    getAudio({ ...podcast, protocol: undefined }, { playlists: false }),
-    expected
-  )
+  for (const protocol of [undefined, null]) {
+    t.is(getAudio({ ...podcast, protocol }, { playlists: false }), expected)
+  }
 })
 
-test('video without playlists skips formats served through a streaming protocol', t => {
+test('audio without playlists skips manifest URLs that have no protocol', t => {
+  for (const extension of ['.m3u8', '.mpd', '.f4m']) {
+    const manifest = {
+      ...podcast,
+      protocol: undefined,
+      url: `${podcast.url}${extension}`
+    }
+    t.truthy(getAudio(manifest), extension)
+    t.is(getAudio(manifest, { playlists: false }), undefined, extension)
+  }
+})
+
+test('without playlists every yt-dlp streaming protocol is skipped', t => {
+  for (const protocol of YT_DLP_STREAMING_PROTOCOLS) {
+    t.is(
+      getAudio({ ...podcast, protocol }, { playlists: false }),
+      undefined,
+      protocol
+    )
+    t.is(
+      getVideo(withProtocol(fileVideo, protocol), { playlists: false }),
+      undefined,
+      protocol
+    )
+  }
+})
+
+test('video without playlists keeps files served over https', t => {
   const expected = getVideo(fileVideo)
   t.truthy(expected)
   t.is(getVideo(fileVideo, { playlists: false }), expected)
   t.is(
     getVideo(withProtocol(fileVideo, 'https'), { playlists: false }),
     expected
-  )
-  t.is(
-    getVideo(withProtocol(fileVideo, 'm3u8_native'), { playlists: false }),
-    undefined
-  )
-  t.is(
-    getVideo(withProtocol(fileVideo, 'http_dash_segments'), {
-      playlists: false
-    }),
-    undefined
   )
 })
 
