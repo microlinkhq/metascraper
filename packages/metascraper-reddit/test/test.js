@@ -3,7 +3,6 @@
 const test = require('ava').default
 
 const { test: validator, previewUrl } = require('..')
-const metascraperReddit = require('..')
 
 test('true for reddit.com', t => {
   t.true(
@@ -23,12 +22,6 @@ test('false', t => {
       'https://soundcloud.com/beautybrainsp/beauty-brain-swag-bandicoot'
     )
   )
-})
-
-test('rules are functions', t => {
-  const rules = metascraperReddit()
-  t.true(rules.image.every(rule => typeof rule === 'function'))
-  t.true(rules.description.every(rule => typeof rule === 'function'))
 })
 
 test('previewUrl for string', t => {

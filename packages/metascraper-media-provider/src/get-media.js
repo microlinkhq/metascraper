@@ -4,11 +4,19 @@ const debug = require('debug-logfmt')(
   'metascraper-media-provider:provider:generic'
 )
 const { serializeError } = require('serialize-error')
-const { parseUrl } = require('@metascraper/helpers')
+const { isUrlOnDomains } = require('@metascraper/helpers')
 const asyncMemoizeOne = require('async-memoize-one')
 const youtubedl = require('youtube-dl-exec')
 
 const RE_UNSUPPORTED_URL = /Unsupported URL/
+
+const YOUTUBE_DOMAINS = [
+  'youtube.com',
+  'youtu.be',
+  'youtube-nocookie.com',
+  'youtubekids.com',
+  'youtube.googleapis.com'
+]
 
 const DEFAULT_FLAGS = {
   dumpSingleJson: true,
@@ -51,9 +59,9 @@ const getMedia = async ({
 
       data = await run(url, flags, { timeout: getRemainingTimeout(), ...props })
     } catch (error) {
-      const isYoutube = parseUrl(targetUrl).domain === 'youtube.com'
+      const isYoutube = isUrlOnDomains(targetUrl, YOUTUBE_DOMAINS)
       const isUnsupported = RE_UNSUPPORTED_URL.test(error.stderr)
-      isSupportedURL = isYoutube ? isUnsupported : !isUnsupported
+      isSupportedURL = isYoutube || !isUnsupported
 
       if (shouldRetry()) {
         debug('getInfo:error', { retryCount }, serializeError(error))

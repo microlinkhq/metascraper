@@ -8,6 +8,7 @@ const {
   $filter,
   author,
   date,
+  isUrlOnDomains,
   memoizeOne,
   title,
   toRule
@@ -37,9 +38,16 @@ const toDate = toRule(date)
 
 const toTitle = toRule(title)
 
-const getVideoInfo = memoizeOne(getVideoId)
+const YOUTUBE_DOMAINS = [
+  'youtube.com',
+  'youtu.be',
+  'youtube-nocookie.com',
+  'youtubekids.com',
+  'youtube.googleapis.com',
+  'i.ytimg.com'
+]
 
-const test = memoizeOne(url => getVideoInfo(url).service === 'youtube')
+const test = memoizeOne(url => isUrlOnDomains(url, YOUTUBE_DOMAINS))
 
 module.exports = ({ gotOpts } = {}) => {
   const rules = {

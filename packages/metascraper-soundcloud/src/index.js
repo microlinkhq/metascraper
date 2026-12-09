@@ -4,17 +4,17 @@ const {
   $filter,
   author,
   description,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   toRule
 } = require('@metascraper/helpers')
 
 const toDescription = toRule(description)
 const toAuthor = toRule(author)
 
-const test = memoizeOne(
-  url => parseUrl(url).domainWithoutSuffix === 'soundcloud'
-)
+const SOUNDCLOUD_DOMAINS = ['soundcloud.com']
+
+const test = memoizeOne(url => isUrlOnDomains(url, SOUNDCLOUD_DOMAINS))
 
 module.exports = () => {
   const rules = {

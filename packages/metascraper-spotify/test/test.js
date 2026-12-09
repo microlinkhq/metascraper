@@ -15,3 +15,11 @@ test('false', t => {
     url => t.false(validator(url))
   )
 })
+
+test('true for the spotify.link short host', t => {
+  t.true(validator('https://spotify.link/abc'))
+})
+
+test('false for a lookalike host on another tld', t => {
+  t.false(validator('https://spotify.top/track/4XfokvilxHAOQXfnWD9p0Q'))
+})

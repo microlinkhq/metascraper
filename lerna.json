@@ -2,12 +2,5 @@
   "packages": [
     "packages/*"
   ],
-  "version": "5.60.0",
-  "command": {
-    "bootstrap": {
-      "npmClientArgs": [
-        "--no-package-lock"
-      ]
-    }
-  }
+  "version": "5.60.0"
 }

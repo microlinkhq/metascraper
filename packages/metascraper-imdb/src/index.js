@@ -5,8 +5,8 @@ const {
   $meta,
   author,
   description,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   title,
   toRule
 } = require('@metascraper/helpers')
@@ -15,7 +15,9 @@ const toAuthor = toRule(author)
 const toDescription = toRule(description)
 const toTitle = toRule(title)
 
-const test = memoizeOne(url => parseUrl(url).domain === 'imdb.com')
+const IMDB_DOMAINS = ['imdb.com']
+
+const test = memoizeOne(url => isUrlOnDomains(url, IMDB_DOMAINS))
 
 module.exports = () => {
   const rules = {

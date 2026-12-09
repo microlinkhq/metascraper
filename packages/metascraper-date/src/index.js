@@ -43,12 +43,7 @@ const dateModifiedRules = () => {
   ]
 }
 
-module.exports = (
-  { datePublished, dateModified } = {
-    datePublished: false,
-    dateModified: false
-  }
-) => {
+module.exports = ({ datePublished, dateModified } = {}) => {
   const rules = {
     date: dateModifiedRules().concat(datePublishedRules(), dateRules())
   }

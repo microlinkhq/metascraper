@@ -17,7 +17,7 @@ module.exports = rules => {
     htmlDom,
     rules: inlineRules,
     validateUrl = true,
-    omitPropNames = new Set(),
+    omitPropNames,
     pickPropNames,
     ...props
   } = {}) => {

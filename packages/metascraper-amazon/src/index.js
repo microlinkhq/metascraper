@@ -4,6 +4,7 @@ const {
   $filter,
   author,
   isUrl,
+  isUrlOnDomains,
   lang,
   memoizeOne,
   parseUrl,
@@ -41,11 +42,11 @@ const AMAZON_SUFFIXES = [
 
 const AMZN_SUFFIXES = ['asia', 'com', 'eu', 'in', 'to']
 
-const AMAZON_DOMAINS = new Set([
+const AMAZON_DOMAINS = [
   'a.co',
   ...AMAZON_SUFFIXES.map(suffix => `amazon.${suffix}`),
   ...AMZN_SUFFIXES.map(suffix => `amzn.${suffix}`)
-])
+]
 
 const IMAGE_SELECTORS = [
   '#landingImage',
@@ -56,19 +57,7 @@ const IMAGE_SELECTORS = [
 
 const IMAGE_ATTRIBUTES = ['data-old-hires', 'src']
 
-const lastLabels = (labels, count) => labels.slice(-count).join('.')
-
-const isAmazonUrl = url => {
-  const { hostname } = parseUrl(url)
-  if (!hostname) return false
-  const labels = hostname.split('.')
-  return (
-    AMAZON_DOMAINS.has(lastLabels(labels, 2)) ||
-    AMAZON_DOMAINS.has(lastLabels(labels, 3))
-  )
-}
-
-const test = memoizeOne(isAmazonUrl)
+const test = memoizeOne(url => isUrlOnDomains(url, AMAZON_DOMAINS))
 
 const SUFFIX_LANGUAGES = {
   ca: 'en',

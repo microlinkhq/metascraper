@@ -2,80 +2,62 @@
 
 const castArray = value => (Array.isArray(value) ? value : [value])
 
-const attachRuleMeta = (rules, test, pkgName) => {
-  for (const rule of rules) {
-    if (test) rule.test = test
-    if (pkgName) rule.pkgName = pkgName
-  }
-}
+const withBundleMeta = (rule, test, pkgName) =>
+  Object.assign(args => rule(args), {
+    test: test || rule?.test,
+    pkgName: pkgName || rule?.pkgName
+  })
 
-const loadRules = rulesBundle => {
-  const acc = {}
+const bundleEntries = ({ test, pkgName, validate: _validate, ...props }) =>
+  Object.entries(props).map(([propName, rules]) => [
+    propName,
+    castArray(rules).map(rule => withBundleMeta(rule, test, pkgName))
+  ])
 
-  for (const { test, pkgName, validate: _validate, ...rules } of rulesBundle) {
-    for (const [propName, innerRules] of Object.entries(rules)) {
-      const processedRules = castArray(innerRules)
-      attachRuleMeta(processedRules, test, pkgName)
-
-      if (acc[propName]) {
-        acc[propName].push(...processedRules)
-      } else {
-        acc[propName] = processedRules
-      }
+const loadRules = bundles => {
+  const rulesByProp = {}
+  for (const bundle of bundles) {
+    for (const [propName, rules] of bundleEntries(bundle)) {
+      rulesByProp[propName] = (rulesByProp[propName] ?? []).concat(rules)
     }
   }
-  return Object.entries(acc)
+  return Object.entries(rulesByProp)
 }
 
 const mergeRules = (
-  rules,
+  inlineBundles,
   baseRules,
   omitPropNames = new Set(),
   pickPropNames
 ) => {
   const hasPickProps = Boolean(pickPropNames && pickPropNames.size > 0)
   const hasOmittedProps = Boolean(omitPropNames && omitPropNames.size > 0)
-  const hasInlineRules = Array.isArray(rules) && rules.length > 0
+  const hasInlineRules =
+    Array.isArray(inlineBundles) && inlineBundles.length > 0
 
   if (!hasPickProps && !hasOmittedProps && !hasInlineRules) {
     return baseRules
   }
 
-  const result = {}
+  const isIncluded = hasPickProps
+    ? propName => pickPropNames.has(propName)
+    : propName => !omitPropNames.has(propName)
 
-  const shouldIncludeProp = propName => {
-    if (hasPickProps) {
-      return pickPropNames.has(propName)
-    }
-    return !omitPropNames.has(propName)
+  const rulesByProp = {}
+  for (const [propName, rules] of baseRules) {
+    if (isIncluded(propName)) rulesByProp[propName] = rules
   }
 
-  for (const [propName, ruleArray] of baseRules) {
-    if (shouldIncludeProp(propName)) {
-      result[propName] = ruleArray
-    }
-  }
-
-  if (!hasInlineRules) {
-    return Object.entries(result)
-  }
-
-  for (const { test, pkgName, validate: _validate, ...ruleSet } of rules) {
-    for (const [propName, innerRules] of Object.entries(ruleSet)) {
-      if (!shouldIncludeProp(propName)) continue
-
-      const processedRules = castArray(innerRules)
-      attachRuleMeta(processedRules, test, pkgName)
-
-      if (result[propName]) {
-        result[propName] = processedRules.concat(result[propName])
-      } else {
-        result[propName] = processedRules
+  if (hasInlineRules) {
+    for (const bundle of inlineBundles) {
+      for (const [propName, rules] of bundleEntries(bundle)) {
+        if (!isIncluded(propName)) continue
+        rulesByProp[propName] = rules.concat(rulesByProp[propName] ?? [])
       }
     }
   }
 
-  return Object.entries(result)
+  return Object.entries(rulesByProp)
 }
 
 module.exports = { mergeRules, loadRules }
