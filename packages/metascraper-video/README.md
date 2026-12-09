@@ -20,6 +20,12 @@ $ npm install metascraper-video --save
 
 #### options
 
+##### getIframe
+
+Type: `function`
+
+It will be called to resolve the HTML behind each iframe present into the HTML, as `getIframe(url, $, { src })`. It returns a cheerio instance, or a `Promise` of one.
+
 ##### gotOpts
 
 Type: `object`
