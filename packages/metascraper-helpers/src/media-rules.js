@@ -36,8 +36,6 @@ const mediaRules = (kind, { playlists = true } = {}) => {
 
   const metaValues = playlists ? name => $ => [$meta(name)($)] : $metaAll
 
-  const jsonldValues = playlists ? () => [] : $jsonldValues('contentUrl')
-
   const validateFile = (src, opts) => {
     const result = validate(src, opts)
     return isSkipped(result, opts) ? undefined : result
@@ -60,7 +58,9 @@ const mediaRules = (kind, { playlists = true } = {}) => {
       }
 
   const fromJsonld = ({ url, htmlDom: $ }) =>
-    firstFile([$jsonld('contentUrl')($), ...jsonldValues($)], { url })
+    firstFile([$jsonld('contentUrl')($), ...$jsonldValues('contentUrl')($)], {
+      url
+    })
 
   const fromDom = toRule((domNodes, opts) => {
     for (const domNode of domNodes) {
