@@ -40,21 +40,23 @@ test('markup is correct', async t => {
   t.true(html.includes('Paul Jarvis'), 'should contain episode title')
 })
 
-test('worker does not keep process alive after resolving', async t => {
+const PROCESS_EXIT_BUDGET_MS = 3000
+
+const assertProcessExitsAfterResolving = ({ timeout }) => {
   const script = `
     const cheerio = require('cheerio')
     const { loadIframe } = require('./src')
     ;(async () => {
       const src = 'data:text/html,<html><body><script>setInterval(() => {}, 1000)<\\\\/script></body></html>'
       const $ = cheerio.load(\`<iframe src="\${src}"></iframe>\`)
-      await loadIframe('https://example.com', $, { timeout: 200 })
+      await loadIframe('https://example.com', $, { timeout: ${timeout} })
     })().catch(error => {
       console.error(error)
       process.exit(1)
     })
   `
 
-  await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['-e', script], {
       cwd: path.resolve(__dirname, '..'),
       stdio: ['ignore', 'ignore', 'pipe']
@@ -70,7 +72,7 @@ test('worker does not keep process alive after resolving', async t => {
       reject(
         new Error('Child process did not exit in time after loadIframe resolve')
       )
-    }, 3000)
+    }, PROCESS_EXIT_BUDGET_MS)
 
     child.once('exit', code => {
       clearTimeout(timeoutId)
@@ -78,11 +80,22 @@ test('worker does not keep process alive after resolving', async t => {
       reject(new Error(`Child process failed with code ${code}: ${stderr}`))
     })
   })
+}
 
+test.serial('worker does not keep process alive after resolving', async t => {
+  await assertProcessExitsAfterResolving({ timeout: 200 })
   t.pass()
 })
 
-test('resolves empty when page scripts never yield', async t => {
+test.serial(
+  'deadline timer does not keep process alive after resolving',
+  async t => {
+    await assertProcessExitsAfterResolving({ timeout: 10000 })
+    t.pass()
+  }
+)
+
+test.serial('resolves empty when page scripts never yield', async t => {
   const $ = cheerio.load(
     '<iframe src="https://example.com"></iframe><script>while (true) {}</script>'
   )
