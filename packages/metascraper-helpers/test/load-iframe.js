@@ -2,6 +2,8 @@
 
 const cheerio = require('cheerio')
 const { spawn } = require('child_process')
+const { once } = require('events')
+const http = require('http')
 const path = require('path')
 const test = require('ava').default
 
@@ -112,3 +114,21 @@ test('a timeout beyond the timer range still waits for the iframe', async t => {
   })
   t.is($iframe('p').text(), 'loaded')
 })
+
+test.serial(
+  'slow page startup does not eat into the iframe timeout',
+  async t => {
+    const server = http.createServer((req, res) =>
+      setTimeout(() => res.end('<p>slow</p>'), 1500)
+    )
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.teardown(() => server.close())
+    const src = `http://127.0.0.1:${server.address().port}/`
+    const $ = cheerio.load(
+      `<script>const end = Date.now() + 1600; while (Date.now() < end) {}</script><iframe src="${src}"></iframe>`
+    )
+    const $iframe = await loadIframe(src, $, { timeout: 2000 })
+    t.is($iframe('p').text(), 'slow')
+  }
+)

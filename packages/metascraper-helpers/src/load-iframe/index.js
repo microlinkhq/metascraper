@@ -19,7 +19,11 @@ module.exports = (url, $, { timeout: requestedTimeout = 5000 } = {}) => {
   })
   const { promise, resolve, reject } = Promise.withResolvers()
 
-  const onMessage = html => {
+  const onMessage = ({ timerStarted, html }) => {
+    if (timerStarted) {
+      deadline.refresh()
+      return
+    }
     resolve($.load(html || ''))
     worker.terminate().catch(() => {})
   }
@@ -44,7 +48,7 @@ module.exports = (url, $, { timeout: requestedTimeout = 5000 } = {}) => {
   }
 
   const deadline = setTimeout(onDeadline, timeout + WORKER_REPLY_GRACE_MS)
-  worker.once('message', onMessage)
+  worker.on('message', onMessage)
   worker.once('error', onError)
   worker.once('exit', onExit)
   return promise

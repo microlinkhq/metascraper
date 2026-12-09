@@ -43,13 +43,14 @@ async function main ({ url, html, timeout }) {
     )
   })
 
-  const timeoutReached = new Promise(
-    resolve => (timeoutId = setTimeout(resolve, timeout))
-  )
+  const timeoutReached = new Promise(resolve => {
+    timeoutId = setTimeout(resolve, timeout)
+    parentPort.postMessage({ timerStarted: true })
+  })
 
   return Promise.race([waitForIframe, timeoutReached])
 }
 
 main(workerData)
-  .then(html => parentPort.postMessage(html))
-  .catch(() => parentPort.postMessage(undefined))
+  .then(html => parentPort.postMessage({ html }))
+  .catch(() => parentPort.postMessage({}))
