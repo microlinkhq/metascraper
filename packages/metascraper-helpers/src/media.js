@@ -109,19 +109,19 @@ const isAudioContentType = isContentType(Object.keys(audioExtensions))
 const isMime = (contentType, type) =>
   type === get(EXTENSIONS, mimeExtension(contentType))
 
+const isPlayableFile = (urlValue, ext) =>
+  isExtension(urlValue, VIDEO, ext) || isExtension(urlValue, AUDIO, ext)
+
+const isNonEmptyDataUri = urlValue =>
+  dataUri.toBuffer(dataUri.normalize(urlValue)).length > 0
+
 const image = (value, opts) => {
   const urlValue = url(value, opts)
-
-  const result =
-    urlValue !== undefined &&
-    !isAudioUrl(urlValue, opts) &&
-    !isVideoUrl(urlValue, opts)
-      ? urlValue
-      : undefined
-
-  if (!dataUri.test(result)) return result
-  const buffer = dataUri.toBuffer(dataUri.normalize(result))
-  return buffer.length ? result : undefined
+  if (urlValue === undefined) return
+  if (dataUri.test(urlValue)) {
+    return isNonEmptyDataUri(urlValue) ? urlValue : undefined
+  }
+  return isPlayableFile(urlValue, opts?.ext) ? undefined : urlValue
 }
 
 const logo = image

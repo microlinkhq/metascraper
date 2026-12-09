@@ -407,6 +407,21 @@ test('.image', t => {
   t.is(image('data:,'), undefined)
 })
 
+test('.image rejects media urls the url regex does not recognize', t => {
+  const longPath = 'x'.repeat(3000)
+  t.is(image(`https://a.b/${longPath}.mp4`), undefined)
+  t.is(image(`https://a.b/${longPath}.mp3`), undefined)
+  t.is(image('https://xn--bcher-kva.example/v.mp4'), undefined)
+  t.is(image('https://[::1]/v.webm'), undefined)
+  t.is(image(`https://a.b/${longPath}.jpg`), `https://a.b/${longPath}.jpg`)
+})
+
+test('.image keeps an image data uri whose payload ends like a media file', t => {
+  const value =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kg/mp4'
+  t.is(image(value), value)
+})
+
 test('.isImageUrl', t => {
   t.false(isVideoUrl('demo.png'))
   t.false(isVideoUrl('/demo.png'))
@@ -623,4 +638,13 @@ test('.date', t => {
 test('author and description accept null options for non-string input', t => {
   t.is(author(1, null), undefined)
   t.is(description(1, null), undefined)
+})
+
+test('image honors an explicit ext when rejecting media', t => {
+  t.is(image('https://example.com/asset', { ext: 'mp4' }), undefined)
+  t.is(image('https://example.com/asset', { ext: 'mp3' }), undefined)
+  t.is(
+    image('https://example.com/asset', { ext: 'png' }),
+    'https://example.com/asset'
+  )
 })
