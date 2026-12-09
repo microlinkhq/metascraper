@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.59.7](https://github.com/microlinkhq/metascraper/compare/v5.59.6...v5.59.7) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** reject javascript: URIs in url() ([#914](https://github.com/microlinkhq/metascraper/issues/914)) ([0c94203](https://github.com/microlinkhq/metascraper/commit/0c94203a8f06be9609813fd294e9bf70b9d0dcdb))
+
 ## [5.59.6](https://github.com/microlinkhq/metascraper/compare/v5.59.5...v5.59.6) (2026-12-09)
 
 ### Bug Fixes
