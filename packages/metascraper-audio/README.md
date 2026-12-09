@@ -24,7 +24,7 @@ $ npm install metascraper-audio --save
 
 Type: `function`
 
-It will be called to get the HTML markup behind an iframe present into the HTML.
+It will be called as `getIframe(url, $, { src })` to load the document behind an iframe or `twitter:player` URL present into the HTML, where `src` is that absolute URL. It returns a cheerio instance, or a `Promise` of one.
 
 ##### gotOpts
 
