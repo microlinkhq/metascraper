@@ -47,17 +47,21 @@ test.serial('the same page at another url reads again', async t => {
   t.true(second.content.includes('href="https://b.example/next"'))
 })
 
-test.serial('interleaved scrapes parse each page once', async t => {
+const countParses = t => {
   const parse = Readability.prototype.parse
-  let parses = 0
+  const counter = { parses: 0 }
   Readability.prototype.parse = function (...args) {
-    parses++
+    counter.parses++
     return parse.apply(this, args)
   }
   t.teardown(() => {
     Readability.prototype.parse = parse
   })
+  return counter
+}
 
+test.serial('interleaved scrapes parse each page once', async t => {
+  const counter = countParses(t)
   const rules = require('metascraper-readability')()
   const pages = [0, 1, 2, 3].map(index => ({
     url: `https://example.com/${index}`,
@@ -73,5 +77,21 @@ test.serial('interleaved scrapes parse each page once', async t => {
     titles.slice(-pages.length),
     pages.map((_, index) => `Page ${index}`)
   )
-  t.is(parses, pages.length)
+  t.is(counter.parses, pages.length)
+})
+
+test.serial('the same document at another url parses again', async t => {
+  const counter = countParses(t)
+  const rules = require('metascraper-readability')()
+  const htmlDom = load(toHtml('shared'))
+  for (const url of [
+    'https://one.example/post',
+    'https://two.example/post',
+    'https://one.example/post',
+    'https://two.example/post'
+  ]) {
+    t.is(await rules.title({ htmlDom, url }), 'Page shared')
+  }
+
+  t.is(counter.parses, 2)
 })

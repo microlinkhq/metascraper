@@ -51,3 +51,22 @@ test('interleaved scrapes extract each page once', async t => {
   )
   t.is(extractions, pages.length)
 })
+
+test('the same document at another url extracts again', async t => {
+  const rules = metascraperDefuddle()
+  const htmlDom = load(
+    `<html><head><title>Shared</title></head><body><article><p>${'Body text for the article. '.repeat(
+      20
+    )}</p></article></body></html>`
+  )
+  const publishers = []
+  for (const url of [
+    'https://one.example/article',
+    'https://two.example/article',
+    'https://one.example/article'
+  ]) {
+    publishers.push(await rules.publisher({ htmlDom, url }))
+  }
+
+  t.deepEqual(publishers, ['one.example', 'two.example', 'one.example'])
+})

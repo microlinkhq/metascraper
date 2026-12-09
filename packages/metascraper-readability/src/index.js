@@ -48,13 +48,15 @@ const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
 }, isSameReading)
 
 module.exports = ({ readabilityOpts } = {}) => {
-  const readingByHtmlDom = new WeakMap()
+  const readingsByHtmlDom = new WeakMap()
 
   const getReadability = composeRule(($, url) => {
-    if (!readingByHtmlDom.has($)) {
-      readingByHtmlDom.set($, readability(url, getHtml($), readabilityOpts))
+    if (!readingsByHtmlDom.has($)) readingsByHtmlDom.set($, new Map())
+    const readingByUrl = readingsByHtmlDom.get($)
+    if (!readingByUrl.has(url)) {
+      readingByUrl.set(url, readability(url, getHtml($), readabilityOpts))
     }
-    return readingByHtmlDom.get($)
+    return readingByUrl.get(url)
   })
 
   const rules = {
