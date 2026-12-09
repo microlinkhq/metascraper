@@ -132,3 +132,15 @@ test.serial(
     t.is($iframe('p').text(), 'slow')
   }
 )
+
+test('resolves empty when there is no iframe', async t => {
+  const $ = cheerio.load('<p>no iframe</p>')
+  const $iframe = await loadIframe('https://example.com', $)
+  t.is($iframe.html(), '<html><head></head><body></body></html>')
+})
+
+test('resolves empty when the page cannot be loaded', async t => {
+  const $ = cheerio.load('<iframe src="https://example.com"></iframe>')
+  const $iframe = await loadIframe('not a url', $)
+  t.is($iframe.html(), '<html><head></head><body></body></html>')
+})
