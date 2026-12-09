@@ -31,12 +31,12 @@ const threadCpuMs = () => {
   return (user + system) / MICROSECONDS_PER_MS
 }
 
-const now = process.threadCpuUsage ? threadCpuMs : () => performance.now()
+const clockMs = process.threadCpuUsage ? threadCpuMs : () => performance.now()
 
 const elapsed = fn => {
-  const start = now()
+  const start = clockMs()
   const result = fn()
-  return { result, ms: now() - start }
+  return { result, ms: clockMs() - start }
 }
 
 const BLOCKED_MS = 200
