@@ -1,0 +1,27 @@
+{
+  "extractor": "soundcloud",
+  "extractor_key": "Soundcloud",
+  "webpage_url": "https://soundcloud.com/aviciiofficial/wake-me-up",
+  "formats": [
+    {
+      "format_id": "hls_mp3_1_0_preview",
+      "format": "hls_mp3_1_0_preview - audio only",
+      "ext": "mp3",
+      "protocol": "m3u8_native",
+      "abr": 128,
+      "acodec": "mp3",
+      "vcodec": "none",
+      "url": "https://cf-hls-media.sndcdn.com/playlist/0/30/BQTNSzapM7ok.128.mp3/playlist.m3u8"
+    },
+    {
+      "format_id": "http_mp3_1_0_preview",
+      "format": "http_mp3_1_0_preview - audio only",
+      "ext": "mp3",
+      "protocol": "http",
+      "abr": 128,
+      "acodec": "mp3",
+      "vcodec": "none",
+      "url": "https://cf-preview-media.sndcdn.com/preview/0/30/BQTNSzapM7ok.128.mp3"
+    }
+  ]
+}

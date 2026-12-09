@@ -41,6 +41,17 @@ Default: `30000`
 
 The maximum time allowed to wait until considering the request as timed out.
 
+##### playlists
+
+Type: `boolean`<br>
+Default: `true`
+
+Whether `audio` and `video` may be an HLS playlist (`.m3u8`) when the provider lists no file that matches. With `false`, `audio` is picked only among files, and `video` never falls back to the stream manifest, so either is `undefined` when the provider serves the media only as HLS:
+
+```js
+const rules = require('metascraper-media-provider')({ playlists: false })
+```
+
 ##### args
 
 Type: `function`<br>

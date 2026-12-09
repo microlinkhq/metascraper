@@ -1,0 +1,27 @@
+{
+  "extractor": "soundcloud",
+  "extractor_key": "Soundcloud",
+  "webpage_url": "https://soundcloud.com/forss/flickermood",
+  "formats": [
+    {
+      "format_id": "hls_aac_96k",
+      "format": "hls_aac_96k - audio only",
+      "ext": "m4a",
+      "protocol": "m3u8_native",
+      "abr": 96,
+      "acodec": "mp4a.40.2",
+      "vcodec": "none",
+      "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_96k/f5da7ef8-a128-4514-8fa8-e178ceea2814/playlist.m3u8"
+    },
+    {
+      "format_id": "hls_aac_160k",
+      "format": "hls_aac_160k - audio only",
+      "ext": "m4a",
+      "protocol": "m3u8_native",
+      "abr": 160,
+      "acodec": "mp4a.40.2",
+      "vcodec": "none",
+      "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_160k/fa250033-f3ae-45f5-a97d-5f743bced495/playlist.m3u8"
+    }
+  ]
+}

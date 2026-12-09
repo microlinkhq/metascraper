@@ -25,6 +25,13 @@ type Options = {
     opts: { timeout: number }
   ) => Promise<unknown>;
   /**
+   * Whether `audio` and `video` may be an HLS playlist (`.m3u8`) when no
+   * file matches. With `false`, `audio` skips playlists and `video` never
+   * falls back to the manifest.
+   * @default true
+   */
+  playlists?: boolean;
+  /**
    * The options to pass to https://github.com/sindresorhus/got#options
    * @default {}
    */

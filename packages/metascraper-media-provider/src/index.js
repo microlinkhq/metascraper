@@ -80,8 +80,8 @@ const compareOrderByAsc = (left, right) => {
 
 const getFormatUrls =
   (basicFilters, { orderBy }) =>
-    (input, extraFilters, { isStream }) => {
-      const filters = extraFilters.concat(basicFilters({ isStream }))
+    (input, extraFilters, { isStream, playlists }) => {
+      const filters = extraFilters.concat(basicFilters({ isStream, playlists }))
 
       const formats = get(input, 'formats') ||
       get(input, 'entries[0].formats') || [input]
@@ -126,23 +126,26 @@ const VIDEO_FILTERS = ({ isStream }) =>
     isStream ? undefined : hasVideoCodec
   ].filter(Boolean)
 
-const AUDIO_FILTERS = () => [
-  hasAudio,
-  isHttps,
-  negate(isDownloadable),
-  hasAudioCodec
-]
+const AUDIO_FILTERS = ({ playlists }) =>
+  [
+    hasAudio,
+    isHttps,
+    negate(isDownloadable),
+    playlists ? undefined : negate(isM3u8),
+    hasAudioCodec
+  ].filter(Boolean)
 
 const getVideoUrls = getFormatUrls(VIDEO_FILTERS, { orderBy: 'tbr' })
 
 const getAudioUrls = getFormatUrls(AUDIO_FILTERS, { orderBy: 'abr' })
 
-const getVideo = data =>
+const getVideo = (data, { playlists = true } = {}) =>
   getVideoUrls(data, [hasAudioCodec], { isStream: false }) ||
   getVideoUrls(data, [], { isStream: false }) ||
-  getVideoUrls(data, [], { isStream: true })
+  (playlists ? getVideoUrls(data, [], { isStream: true }) : undefined)
 
-const getAudio = data => getAudioUrls(data, [], { isStream: false })
+const getAudio = (data, { playlists = true } = {}) =>
+  getAudioUrls(data, [], { isStream: false, playlists })
 
 const getAuthor = ({ uploader, creator, uploader_id: uploaderId }) =>
   find([creator, uploader, uploaderId], str => authorFn(str))
@@ -163,11 +166,11 @@ const getImage = (url, { thumbnail }) => urlFn(thumbnail, { url })
 
 const getDescription = ({ description }) => descriptionFn(description)
 
-module.exports = (opts = {}) => {
+module.exports = ({ playlists = true, ...opts } = {}) => {
   const getMedia = createGetMedia(opts)
 
   const rules = {
-    audio: async ({ url }) => getAudio(await getMedia(url)),
+    audio: async ({ url }) => getAudio(await getMedia(url), { playlists }),
     author: async ({ url }) => getAuthor(await getMedia(url)),
     date: async ({ url }) => getDate(await getMedia(url)),
     description: async ({ url }) => getDescription(await getMedia(url)),
@@ -175,7 +178,7 @@ module.exports = (opts = {}) => {
     lang: async ({ url }) => getLang(await getMedia(url)),
     publisher: async ({ url }) => getPublisher(await getMedia(url)),
     title: async ({ url }) => getTitle(await getMedia(url)),
-    video: async ({ url }) => getVideo(await getMedia(url))
+    video: async ({ url }) => getVideo(await getMedia(url), { playlists })
   }
 
   rules.pkgName = 'metascraper-media-provider'
