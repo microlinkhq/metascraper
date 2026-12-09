@@ -189,11 +189,19 @@ test('with playlists: false JSON-LD keeps the value $jsonld picks first', async 
   )
 })
 
+test('a media name is a file only as a dotted suffix', async t => {
+  const stream = 'https://cdn.example.com/hls/mp4'
+  const html = `<video><source src="${stream}" type="video/m3u8"></video>`
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), undefined)
+})
+
 test('a manifest name is a playlist only as a dotted suffix', async t => {
   for (const file of [
     'https://cdn.example.com/video/mpd',
     'https://cdn.example.com/video/f4m',
-    'https://cdn.example.com/video/m3u8'
+    'https://cdn.example.com/video/m3u8',
+    'https://cdn.example.com/a.mpd.mp4',
+    'https://cdn.example.com/a.m3u8/index.mp4'
   ]) {
     const html = `<video><source src="${file}" type="video/mp4"></video>`
     t.is(await scrape(html, mediaRules('video', { playlists: false })), file)

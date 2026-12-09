@@ -118,13 +118,10 @@ const $jsonld = propName => $ => {
 }
 
 const valuesOf = (data, prop) => {
-  if (Array.isArray(data)) return data.flatMap(item => valuesOf(item, prop))
   if (data === null || typeof data !== 'object') return []
   return [
     ...[data[prop]].flat().filter(isString),
-    ...Object.keys(data)
-      .filter(key => !key.startsWith('@'))
-      .flatMap(key => valuesOf(data[key], prop))
+    ...Object.values(data).flatMap(value => valuesOf(value, prop))
   ]
 }
 

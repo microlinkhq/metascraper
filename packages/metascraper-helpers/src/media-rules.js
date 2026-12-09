@@ -2,7 +2,13 @@
 
 const { $meta, $metaAll } = require('./dom')
 const { $jsonld, $jsonldValues } = require('./jsonld')
-const { audio, isMediaExtension, video } = require('./media')
+const {
+  audio,
+  audioExtensions,
+  imageExtensions,
+  video,
+  videoExtensions
+} = require('./media')
 const { toRule } = require('./rule')
 
 const validatorByKind = { audio, video }
@@ -14,11 +20,24 @@ const subtypeAliasesByKind = {
 
 const subtypeOf = domNode => domNode?.attribs.type?.split(';')[0]?.split('/')[1]
 
-const PLAYLIST_PATH_RE = /\.(?:m3u8|mpd|f4m)$/i
+const PLAYLIST_EXTENSIONS = new Set(['m3u8', 'mpd', 'f4m'])
 
-const isPlaylist = (value, { type = '' }) =>
-  PLAYLIST_PATH_RE.test(URL.parse(value)?.pathname) ||
-  (!isMediaExtension(value) && type.endsWith('m3u8'))
+const MEDIA_EXTENSIONS = new Set(
+  Object.keys({ ...imageExtensions, ...audioExtensions, ...videoExtensions })
+)
+
+const pathExtension = value => {
+  const segment = URL.parse(value)?.pathname.split('/').pop() ?? ''
+  return segment.includes('.') ? segment.split('.').pop().toLowerCase() : ''
+}
+
+const isPlaylist = (value, { type = '' }) => {
+  const extension = pathExtension(value)
+  return (
+    PLAYLIST_EXTENSIONS.has(extension) ||
+    (!MEDIA_EXTENSIONS.has(extension) && type.endsWith('m3u8'))
+  )
+}
 
 const mediaRules = (kind, { playlists = true } = {}) => {
   if (!Object.hasOwn(validatorByKind, kind)) {
