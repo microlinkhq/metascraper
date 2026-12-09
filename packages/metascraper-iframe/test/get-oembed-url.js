@@ -45,3 +45,10 @@ test('ensure output URL is absolute', t => {
   const jsonUrl = getOembedUrl(url, cheerio.load(html))
   t.is(jsonUrl, `${url}${oembedUrl}`)
 })
+
+test('an unresolvable href yields no oEmbed URL', t => {
+  const $ = cheerio.load(
+    '<link type="application/json+oembed" href="javascript:void(0)">'
+  )
+  t.is(getOembedUrl('https://example.com', $), undefined)
+})
