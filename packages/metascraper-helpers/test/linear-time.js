@@ -161,7 +161,10 @@ const spin = ms => {
 
 test('msPerCall averages a sample over its calls', t => {
   const ms = msPerCall(() => spin(SPIN_MS))
-  t.true(ms < MIN_SAMPLE_MS / 2, `took ${ms.toFixed(1)}ms per call`)
+  t.true(
+    ms >= SPIN_MS && ms < MIN_SAMPLE_MS / 2,
+    `took ${ms.toFixed(1)}ms per call`
+  )
 })
 
 const fastest = fn => {
