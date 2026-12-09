@@ -1,5 +1,7 @@
+type FilterVerdict = boolean | string | null | undefined
+
 type Options = {
-  filter?: (url: string) => boolean | string | undefined | Promise<boolean | string | undefined>
+  filter?: (url: string) => FilterVerdict | Promise<FilterVerdict>
 }
 
 declare function rules(options?: Options): import('metascraper').Rules;
