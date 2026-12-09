@@ -20,7 +20,7 @@ const LONG = 100000
 
 const NESTED_LABELS = 'a.com.'.repeat(17) + '-'
 
-const LONG_WORD = 'a'.repeat(5000)
+const LONG_WORD = 'a'.repeat(LONG)
 
 const opts = { url: 'https://example.com/' }
 
@@ -123,7 +123,23 @@ const fastest = fn => {
   return best
 }
 
+const urlShapedWords = {
+  'a long word': n => 'a'.repeat(n),
+  'dotted labels': n => 'a.'.repeat(n / 2),
+  'underscored labels': n => 'a_'.repeat(n / 2),
+  'a scheme without a host': n => 'a'.repeat(n) + '://',
+  'a word before an unknown TLD': n => 'a'.repeat(n) + '.zz',
+  digits: n => '1'.repeat(n),
+  'repeated www prefixes': n => 'www.'.repeat(n / 4),
+  'repeated IPv4 addresses': n => 'aa1.2.3.4'.repeat(n / 9)
+}
+
 const scalingCases = [
+  ...Object.entries(urlShapedWords).map(([shape, createInput]) => ({
+    name: `getUrls of ${shape}`,
+    size: 200000,
+    fn: n => getUrls(createInput(n))
+  })),
   {
     name: 'extension of a path segment',
     size: 1000000,

@@ -26,6 +26,12 @@ const TLD = `(?:\\.(?:${[...tlds]
 
 const PROTOCOL = '(?:(?:[a-z]+:)?//)?'
 
+const LOCALHOST = 'localhost'
+
+const IPV4 = ipRegex.v4().source
+
+const IPV6 = ipRegex.v6().source
+
 const PORT = '(?::\\d{2,5})?'
 
 const pathPattern = ({ parens }) => {
@@ -34,11 +40,17 @@ const pathPattern = ({ parens }) => {
 }
 
 const urlPattern = options =>
-  `(?:${PROTOCOL}|www\\.)(?:localhost|${ipRegex.v4().source}|${
-    ipRegex.v6().source
-  }|${HOST}${DOMAIN}${TLD})${PORT}${pathPattern(options)}`
+  `(?:${PROTOCOL}|www\\.)(?:${LOCALHOST}|${IPV4}|${IPV6}|${HOST}${DOMAIN}${TLD})${PORT}${pathPattern(
+    options
+  )}`
 
 module.exports = {
-  urlRegexForTest: new UrlRegExp(`(?:^${urlPattern({ parens: true })}$)`, 'i'),
-  urlRegexForMatch: new UrlRegExp(urlPattern({ parens: false }), 'ig')
+  IPV4,
+  IPV6,
+  LABEL_CHAR,
+  LOCALHOST,
+  PORT,
+  pathPattern,
+  urlPattern,
+  urlRegexForTest: new UrlRegExp(`(?:^${urlPattern({ parens: true })}$)`, 'i')
 }
