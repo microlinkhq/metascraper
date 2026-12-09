@@ -7,7 +7,13 @@ const SCRIPT_PATH = path.resolve(__dirname, 'worker.js')
 
 const WORKER_REPLY_GRACE_MS = 1000
 
-module.exports = (url, $, { timeout = 5000 } = {}) => {
+const MAX_TIMER_DELAY_MS = 2 ** 31 - 1
+
+module.exports = (url, $, { timeout: requestedTimeout = 5000 } = {}) => {
+  const timeout = Math.min(
+    requestedTimeout,
+    MAX_TIMER_DELAY_MS - WORKER_REPLY_GRACE_MS
+  )
   const worker = new Worker(SCRIPT_PATH, {
     workerData: { url, html: $.html(), timeout }
   })

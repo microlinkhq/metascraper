@@ -104,3 +104,11 @@ test.serial('resolves empty when page scripts never yield', async t => {
   t.is($iframe.html(), '<html><head></head><body></body></html>')
   t.true(Date.now() - startedAt < 5000)
 })
+
+test('a timeout beyond the timer range still waits for the iframe', async t => {
+  const $ = cheerio.load('<iframe src="data:text/html,<p>loaded</p>"></iframe>')
+  const $iframe = await loadIframe('https://example.com', $, {
+    timeout: Infinity
+  })
+  t.is($iframe('p').text(), 'loaded')
+})
