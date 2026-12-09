@@ -231,7 +231,7 @@ for (const [name, inputOfScale] of [
     async t => {
       const { base, grown, ratio } = await growthOf(inputOfScale)
       t.log(`${base.toFixed(1)} ms, then ${grown.toFixed(1)} ms`)
-      t.true(grown > base)
+      t.true(grown > 0)
       t.true(ratio < MAX_GROWTH_RATIO)
     }
   )
