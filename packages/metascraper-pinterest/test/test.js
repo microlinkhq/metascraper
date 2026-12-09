@@ -47,20 +47,12 @@ const PINTEREST_HOSTS = [
 ]
 
 test('true', t => {
-  t.true(validator('https://www.pinterest.com/ballerbig681/'))
-  t.true(validator('https://pinterest.com/ballerbig681/'))
-  t.true(validator('https://www.pinterest.co.uk/ballerbig681/'))
-  t.true(validator('https://de.pinterest.com/ballerbig681/'))
-  t.true(validator('https://www.pinterest.de/ballerbig681/'))
-  t.true(validator('https://www.pinterest.com.mx/ballerbig681/'))
-  t.true(validator('https://pin.it/4xJbdTL1Q'))
-})
-
-test('every Pinterest host', t => {
   for (const host of PINTEREST_HOSTS) {
     t.true(validator(`https://${host}/ballerbig681/`), host)
     t.true(validator(`https://www.${host}/ballerbig681/`), `www.${host}`)
   }
+  t.true(validator('https://de.pinterest.com/ballerbig681/'))
+  t.true(validator('https://pin.it/4xJbdTL1Q'))
 })
 
 test('false', t => {
