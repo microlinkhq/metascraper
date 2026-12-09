@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.8](https://github.com/microlinkhq/metascraper/compare/v5.60.7...v5.60.8) (2026-12-09)
+
+### Bug Fixes
+
+* **iframe:** skip an oEmbed link whose href cannot be resolved ([#945](https://github.com/microlinkhq/metascraper/issues/945)) ([29e2986](https://github.com/microlinkhq/metascraper/commit/29e2986aa7b2dd0408529b38380cb0dc8d408a36)), closes [#929](https://github.com/microlinkhq/metascraper/issues/929)
+
 ## [5.60.7](https://github.com/microlinkhq/metascraper/compare/v5.60.6...v5.60.7) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-iframe
