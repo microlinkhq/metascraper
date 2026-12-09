@@ -33,11 +33,6 @@ const INSTAGRAM_DOMAINS = ['instagram.com']
 
 const test = memoizeOne(url => isUrlOnDomains(url, INSTAGRAM_DOMAINS))
 
-const getDescription = memoizeOne(
-  (_, $) => $meta('og:description')($),
-  memoizeOne.EqualityUrlAndHtmlDom
-)
-
 module.exports = () => {
   const rules = {
     author: ({ htmlDom: $ }) => {
@@ -45,8 +40,8 @@ module.exports = () => {
       const value = title?.split(' on Instagram')[0]
       return author(value)
     },
-    date: ({ htmlDom: $, url }) => {
-      const description = getDescription(url, $)
+    date: ({ htmlDom: $ }) => {
+      const description = $meta('og:description')($)
       const dateMatch = description?.match(/on ([^,]+, \d{4})/)
       if (dateMatch === null || dateMatch === undefined) return
       const dateString = `${dateMatch[1]} GMT`

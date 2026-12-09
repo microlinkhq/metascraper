@@ -20,11 +20,11 @@ const toDescription = toRule(description)
 module.exports = () => {
   const rules = {
     title: [
-      toTitle(($, url) => $jsonld('headline')($, url)),
-      toTitle(($, url) => $jsonld('name')($, url)),
+      toTitle($jsonld('headline')),
+      toTitle($jsonld('name')),
       toTitle($ => $filter($, $('title')))
     ],
-    description: [toDescription(($, url) => $jsonld('description')($, url))]
+    description: [toDescription($jsonld('description'))]
   }
 
   rules.test = ({ url }) => test(url)
