@@ -381,32 +381,26 @@ const getISODate = date =>
 
 // chrono-node collects every date in its input before returning the first one,
 // which grows faster than linearly with the length of the input. A long line is
-// read in windows instead, each with a little overlap, and the first date that
-// starts inside a window (before its overlap) is the answer. A window always
-// ends right after a non-word character, so the next one starts where the line
-// itself has a word boundary and chrono sees the same boundary there as in the
-// whole line.
-const CHRONO_WINDOW = 4096
+// read in windows instead, and the first date that starts inside a window is
+// the answer. Each window is parsed together with the whole window before it
+// and a little of the one after, so chrono sees the real text on both sides of
+// the window: what it reads before a date (a word boundary, a slash, a leading
+// "in") and the end of a date that crosses into the next window.
+const CHRONO_WINDOW = 2048
 
 const CHRONO_OVERLAP = 256
 
-const NON_WORD = /\W/g
-
-const windowEnd = (text, start) => {
-  NON_WORD.lastIndex = start + CHRONO_WINDOW
-  const boundary = NON_WORD.exec(text)
-  return boundary ? boundary.index + 1 : text.length
-}
-
 const parseFirstDate = text => {
-  let start = 0
-  while (start < text.length) {
-    const end = windowEnd(text, start)
+  for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
+    const chunkStart = Math.max(0, start - CHRONO_WINDOW)
+    const windowStart = start - chunkStart
     const result = chrono
-      .parse(text.slice(start, end + CHRONO_OVERLAP))
-      .find(({ index }) => index < end - start)
+      .parse(text.slice(chunkStart, start + CHRONO_WINDOW + CHRONO_OVERLAP))
+      .find(
+        ({ index }) =>
+          index >= windowStart && index < windowStart + CHRONO_WINDOW
+      )
     if (result) return result.start.date()
-    start = end
   }
   return null
 }

@@ -573,6 +573,11 @@ test('.date', t => {
   )
   t.is(date('x'.repeat(4064) + 'Jun 20 2018' + ' y'.repeat(300)), undefined)
   t.is(date('x'.repeat(4096) + '-3 days' + ' y'.repeat(300)), undefined)
+  t.is(date('x'.repeat(4096) + '1/06/20/2018' + ' y'.repeat(300)), undefined)
+  t.is(
+    date('x'.repeat(4096) + '/06/20/2018' + ' y'.repeat(300)),
+    '2018-06-20T12:00:00.000Z'
+  )
   t.is(
     date(
       'x'.repeat(4064) +
