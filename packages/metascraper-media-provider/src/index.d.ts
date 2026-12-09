@@ -50,7 +50,7 @@ type Options = {
    */
   playlists?: boolean;
   /**
-   * Ignored: no request reads it.
+   * Ignored: nothing reads it.
    * @deprecated
    */
   gotOpts?: object;
