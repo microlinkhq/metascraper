@@ -22,7 +22,8 @@ $ npm install metascraper-x --save
 
 ##### resolveUrl
 
-Type: `function`
+Type: `function`<br>
+Default: `url => url`
 
 The function implementation that resolves URLs (e.g., `t.co`) into the final URL.
 

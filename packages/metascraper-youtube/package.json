@@ -37,7 +37,9 @@
     "reachable-url": "~2.1.4"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "tsd": "latest"
   },
   "engines": {
     "node": ">= 22"
@@ -46,6 +48,8 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
@@ -54,5 +58,8 @@
       "test/**/*.js",
       "!test/helpers.js"
     ]
+  },
+  "tsd": {
+    "directory": "test/types"
   }
 }

@@ -33,11 +33,24 @@
   "dependencies": {
     "@metascraper/helpers": "workspace:*"
   },
+  "devDependencies": {
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "tsd": "latest"
+  },
   "engines": {
     "node": ">= 22"
   },
   "files": [
     "src"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
+    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+  },
+  "tsd": {
+    "directory": "test/types"
+  }
 }

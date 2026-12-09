@@ -1,9 +1,10 @@
 type Options = {
   /**
-   * https://github.com/sindresorhus/got#options
+   * Options passed to https://github.com/Kikobeats/reachable-url, which
+   * forwards them to got 11: https://github.com/sindresorhus/got/tree/v11.8.6#options
    */
-  gotOpts?: import('got').Options,
+  gotOpts?: object,
 }
 
-declare function rules(Option?): import('metascraper').Rules;
+declare function rules(options?: Options): import('metascraper').Rules;
 export = rules;

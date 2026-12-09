@@ -1,12 +1,12 @@
 type Options = {
   /**
-   * Whether to add the date published and date modified to the result.
-   * @default true
+   * Whether to return `datePublished` alongside `date`.
+   * @default false
    */
   datePublished?: boolean,
   /**
-   * Whether to add the date published and date modified to the result.
-   * @default true
+   * Whether to return `dateModified` alongside `date`.
+   * @default false
    */
   dateModified?: boolean
 }

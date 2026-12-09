@@ -16,7 +16,7 @@ $ npm install metascraper-tiktok --save
 
 ## API
 
-### metascraper-tiktok([options])
+### metascraper-tiktok()
 
 ## License
 

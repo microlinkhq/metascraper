@@ -37,7 +37,9 @@
     "happy-dom": "~20.14.6"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "tsd": "latest"
   },
   "engines": {
     "node": ">= 22"
@@ -46,10 +48,15 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "NODE_PATH=.. TZ=UTC ava"
   },
   "license": "MIT",
   "ava": {
     "timeout": "15s"
+  },
+  "tsd": {
+    "directory": "test/types"
   }
 }
