@@ -27,10 +27,12 @@ const X_DOMAINS = ['twitter.com', 'x.com']
 const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/
 
 const RESERVED_ROUTES = new Set([
+  'about',
   'account',
   'compose',
   'explore',
   'hashtag',
+  'help',
   'home',
   'i',
   'intent',
@@ -43,16 +45,20 @@ const RESERVED_ROUTES = new Set([
   'settings',
   'share',
   'signup',
+  'subscription',
   'tos'
 ])
+
+const LEGAL_PAGES = new Set(['privacy', 'tos'])
 
 const test = memoizeOne(url => isUrlOnDomains(url, X_DOMAINS))
 
 const getProfileUsername = url => {
-  const segment = new URL(url).pathname.split('/')[1]
-  if (!USERNAME_REGEX.test(segment)) return
-  if (RESERVED_ROUTES.has(segment.toLowerCase())) return
-  return segment
+  const [, username, page] = new URL(url).pathname.split('/')
+  if (!USERNAME_REGEX.test(username)) return
+  if (RESERVED_ROUTES.has(username.toLowerCase())) return
+  if (LEGAL_PAGES.has(page?.toLowerCase())) return
+  return username
 }
 
 const getAuthorName = memoizeOne(ogTitle =>

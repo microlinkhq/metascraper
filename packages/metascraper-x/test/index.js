@@ -32,10 +32,12 @@ test('no profile title for routes that are not a profile', async t => {
   const metascraper = require('metascraper')([metascraperX()])
   const html = '<html></html>'
   const reservedRoutes = [
+    'about',
     'account',
     'compose',
     'explore',
     'hashtag',
+    'help',
     'home',
     'i',
     'intent',
@@ -48,6 +50,7 @@ test('no profile title for routes that are not a profile', async t => {
     'settings',
     'share',
     'signup',
+    'subscription',
     'tos'
   ]
   const urls = [
@@ -61,6 +64,9 @@ test('no profile title for routes that are not a profile', async t => {
     'https://x.com/kiko-beats',
     'https://x.com/kiko.beats',
     'https://x.com/Abc_123_xyz_7890',
+    'https://x.com/en/tos',
+    'https://x.com/es/privacy',
+    'https://x.com/EN/TOS',
     ...reservedRoutes.map(route => `https://x.com/${route}`)
   ]
   for (const url of urls) {
