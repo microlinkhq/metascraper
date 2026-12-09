@@ -29,3 +29,4 @@ metascraperMediaProvider({
 
 /* deprecated options still compile */
 metascraperMediaProvider({ gotOpts: {}, cacheDir: '/tmp', getProxy: true })
+expectError(metascraperMediaProvider({ gotOpts: 'fast' }))
