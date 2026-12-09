@@ -297,9 +297,12 @@ const wholeLineDate = line => {
 
 test('date finds the same first date as chrono over the whole line', t => {
   const lines = Array.from({ length: DATE_LINES }, generateLongLine)
-  const mismatch = lines.find(line => date(line) !== wholeLineDate(line))
+  const dates = lines.map(line => date(line))
+  const mismatch = lines.find(
+    (line, index) => dates[index] !== wholeLineDate(line)
+  )
   t.is(mismatch, undefined)
-  const found = lines.filter(line => date(line) !== undefined).length
+  const found = dates.filter(Boolean).length
   t.true(found > 0 && found < DATE_LINES, `${found} lines had a date`)
 })
 

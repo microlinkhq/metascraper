@@ -399,12 +399,14 @@ const windowEnd = (text, start) => {
 }
 
 const parseFirstDate = text => {
-  for (let start = 0, end; start < text.length; start = end) {
-    end = windowEnd(text, start)
+  let start = 0
+  while (start < text.length) {
+    const end = windowEnd(text, start)
     const result = chrono
       .parse(text.slice(start, end + CHRONO_OVERLAP))
       .find(({ index }) => index < end - start)
     if (result) return result.start.date()
+    start = end
   }
   return null
 }
