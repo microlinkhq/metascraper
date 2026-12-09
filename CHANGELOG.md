@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.60.0](https://github.com/microlinkhq/metascraper/compare/v5.59.8...v5.60.0) (2026-12-09)
+
+### Features
+
+* **media-provider:** opt out of HLS playlists as audio and video ([#916](https://github.com/microlinkhq/metascraper/issues/916)) ([b75afdc](https://github.com/microlinkhq/metascraper/commit/b75afdc4786b0693e1c50a6dbbf7da6bb8a0614e))
+
 ## [5.59.8](https://github.com/microlinkhq/metascraper/compare/v5.59.7...v5.59.8) (2026-12-09)
 
 ### Bug Fixes
