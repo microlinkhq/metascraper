@@ -17,6 +17,8 @@ const ALLOWED_EXTENSION_CONTENT_TYPES = [
   ['png', ['image/png']]
 ]
 
+const CONTENT_TYPES_BY_EXTENSION = new Map(ALLOWED_EXTENSION_CONTENT_TYPES)
+
 const SIZE_REGEX_BY_X = /\d+x\d+/
 
 const toLogo = toRule(logo)
@@ -103,11 +105,7 @@ const sizeSelectors = [
 
 const firstReachable = async (domNodeSizes, resolveFaviconUrl, gotOpts) => {
   for (const { url } of domNodeSizes) {
-    const urlExtension = extension(url)
-    const [, contentTypes] =
-      ALLOWED_EXTENSION_CONTENT_TYPES.find(([ext]) => ext === urlExtension) ??
-      []
-
+    const contentTypes = CONTENT_TYPES_BY_EXTENSION.get(extension(url))
     const response = await resolveFaviconUrl(url, contentTypes, gotOpts)
     if (response !== undefined) return response.url
   }
