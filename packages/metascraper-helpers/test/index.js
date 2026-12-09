@@ -572,6 +572,14 @@ test('.date', t => {
     '2018-06-20T12:00:00.000Z'
   )
   t.is(date('x'.repeat(4064) + 'Jun 20 2018' + ' y'.repeat(300)), undefined)
+  t.is(
+    date(
+      'x'.repeat(4064) +
+        'September 20th, 2018 AD through June 21 2019' +
+        ' y'.repeat(300)
+    ),
+    '2019-06-21T12:00:00.000Z'
+  )
   // a date cut by the end of a window is read whole by the next window
   t.is(
     date('x'.repeat(4345) + ' Jun 20 2018' + ' y'.repeat(300)),

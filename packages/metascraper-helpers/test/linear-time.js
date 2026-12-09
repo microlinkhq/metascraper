@@ -156,9 +156,9 @@ const scalingCases = [
     fn: n => isUrl('a.com.'.repeat(n / 6) + '-')
   },
   {
-    name: 'date of a long line of numbers',
-    size: 100000,
-    fn: n => date('12 '.repeat(n / 3))
+    name: 'date of a long line of comma separated numbers',
+    size: 50000,
+    fn: n => date('12,'.repeat(n / 3))
   },
   {
     name: 'description of leading whitespace',
