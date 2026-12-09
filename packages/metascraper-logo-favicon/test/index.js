@@ -75,12 +75,15 @@ test('README `pickFn` falls back to the bigger size', async t => {
     google: false,
     rootFavicon: false
   })
-  const html = createHtml(['<link rel="icon" href="/icon.png">'])
+  const html = createHtml([
+    '<link rel="icon" href="/icon.png">',
+    '<meta name="msapplication-TileImage" content="/tile.png">'
+  ])
   const metadata = await metascraper({ url: 'https://example.com', html })
   t.is(metadata.logo, 'https://example.com/icon.png')
 })
 
-test('a <link rel=icon> gets the same content types as /favicon.png', async t => {
+test('a <link rel=icon> gets the same content types as /favicon.<ext>', async t => {
   const seen = []
   const resolveFaviconUrl = async (url, contentTypes) => {
     seen.push(contentTypes)
@@ -93,10 +96,15 @@ test('a <link rel=icon> gets the same content types as /favicon.png', async t =>
   })
   const html = createHtml([
     '<link rel="icon" href="/icon.png">',
+    '<link rel="icon" href="/icon.ico">',
     '<link rel="icon" href="/icon.svg">'
   ])
   await metascraper({ url: 'https://example.com', html })
-  t.deepEqual(seen, [['image/png'], undefined])
+  t.deepEqual(seen, [
+    ['image/png'],
+    undefined,
+    ['image/vnd.microsoft.icon', 'image/x-icon']
+  ])
 })
 
 test('`pickFn` gets the bigger size by default', async t => {
