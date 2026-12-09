@@ -106,8 +106,8 @@ const lang = input => {
   if (isEmpty(input) || !isString(input)) return
   const key = toLower(condenseWhitespace(input))
   if (key.length === 3) return iso6393[key]
-  const lang = toLower(key.substring(0, 2))
-  return iso6393Values.includes(lang) ? lang : undefined
+  const code = key.substring(0, 2)
+  return iso6393Values.includes(code) ? code : undefined
 }
 
 module.exports = {
