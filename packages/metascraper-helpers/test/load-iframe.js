@@ -81,3 +81,13 @@ test('worker does not keep process alive after resolving', async t => {
 
   t.pass()
 })
+
+test('resolves empty when page scripts never yield', async t => {
+  const $ = cheerio.load(
+    '<iframe src="https://example.com"></iframe><script>while (true) {}</script>'
+  )
+  const startedAt = Date.now()
+  const $iframe = await loadIframe('https://example.com', $, { timeout: 500 })
+  t.is($iframe.html(), '<html><head></head><body></body></html>')
+  t.true(Date.now() - startedAt < 5000)
+})
