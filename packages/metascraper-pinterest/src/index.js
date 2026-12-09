@@ -8,16 +8,50 @@ const {
   $jsonld,
   $meta,
   image,
+  isUrlOnDomains,
   memoizeOne,
-  parseUrl,
   toRule
 } = require('@metascraper/helpers')
 
 const toImage = toRule(image)
 
-const test = memoizeOne(
-  url => parseUrl(url).domainWithoutSuffix === 'pinterest'
-)
+const PINTEREST_DOMAINS = [
+  'pinterest.at',
+  'pinterest.be',
+  'pinterest.ca',
+  'pinterest.ch',
+  'pinterest.cl',
+  'pinterest.co.in',
+  'pinterest.co.kr',
+  'pinterest.co.nz',
+  'pinterest.co.uk',
+  'pinterest.com',
+  'pinterest.com.au',
+  'pinterest.com.ec',
+  'pinterest.com.mx',
+  'pinterest.com.pe',
+  'pinterest.de',
+  'pinterest.dk',
+  'pinterest.es',
+  'pinterest.fr',
+  'pinterest.hu',
+  'pinterest.id',
+  'pinterest.ie',
+  'pinterest.in',
+  'pinterest.it',
+  'pinterest.jp',
+  'pinterest.kr',
+  'pinterest.mx',
+  'pinterest.nl',
+  'pinterest.nz',
+  'pinterest.pe',
+  'pinterest.ph',
+  'pinterest.pt',
+  'pinterest.ru',
+  'pinterest.se'
+]
+
+const test = memoizeOne(url => isUrlOnDomains(url, PINTEREST_DOMAINS))
 
 const DEFAULT_OG = 'default_open_graph'
 
