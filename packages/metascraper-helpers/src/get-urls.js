@@ -59,6 +59,22 @@ const isLetterL = code => (code | LOWERCASE_BIT) === 0x6c
 
 const isLetterW = code => (code | LOWERCASE_BIT) === 0x77
 
+const countLeading = (input, index, max, isMember) => {
+  let count = 0
+  while (count < max && isMember(input.charCodeAt(index + count))) count++
+  return count
+}
+
+const couldStartIpv4 = (input, index) => {
+  const digits = countLeading(input, index, MAX_IPV4_OCTET_DIGITS, isDigit)
+  return digits > 0 && input.charCodeAt(index + digits) === DOT
+}
+
+const couldStartIpv6 = (input, index) => {
+  const digits = countLeading(input, index, MAX_IPV6_GROUP_DIGITS, isHexDigit)
+  return input.charCodeAt(index + digits) === COLON
+}
+
 const isLowercaseAsciiLetter = code => code >= 0x61 && code <= 0x7a
 
 const ignoreCaseCanonical = code => {
@@ -166,42 +182,15 @@ class UrlScanner {
       const end = stickyMatchEnd(LOCALHOST_REGEX, this.input, index)
       if (end !== NO_MATCH) return end
     }
-    if (this.couldStartIpv4(index)) {
+    if (couldStartIpv4(this.input, index)) {
       const end = stickyMatchEnd(IPV4_REGEX, this.input, index)
       if (end !== NO_MATCH) return end
     }
-    if (this.couldStartIpv6(index)) {
+    if (couldStartIpv6(this.input, index)) {
       const end = stickyMatchEnd(IPV6_REGEX, this.input, index)
       if (end !== NO_MATCH) return end
     }
     return this.domainEnd(index)
-  }
-
-  couldStartIpv4 (index) {
-    let digits = 0
-    while (
-      digits <= MAX_IPV4_OCTET_DIGITS &&
-      isDigit(this.code(index + digits))
-    ) {
-      digits++
-    }
-    return (
-      digits > 0 &&
-      digits <= MAX_IPV4_OCTET_DIGITS &&
-      this.code(index + digits) === DOT
-    )
-  }
-
-  couldStartIpv6 (index) {
-    if (this.code(index) === COLON) return true
-    let digits = 0
-    while (
-      digits < MAX_IPV6_GROUP_DIGITS &&
-      isHexDigit(this.code(index + digits))
-    ) {
-      digits++
-    }
-    return digits > 0 && this.code(index + digits) === COLON
   }
 
   domainEnd (index) {
@@ -244,7 +233,7 @@ class UrlScanner {
   nextDomainDot (dot) {
     const labelStart = dot + 1
     if (!isLabelChar(this.code(labelStart))) return NO_MATCH
-    let labelEnd = labelStart + 1
+    let labelEnd = labelStart
     while (isDomainChar(this.code(labelEnd))) labelEnd++
     return this.code(labelEnd) === DOT && isLabelChar(this.code(labelEnd - 1))
       ? labelEnd
@@ -264,4 +253,11 @@ class UrlScanner {
 
 const getUrls = input => new UrlScanner(String(input)).findAll()
 
-module.exports = { getUrls, ignoreCaseCanonical, isHostChar, isLabelChar }
+module.exports = {
+  couldStartIpv4,
+  couldStartIpv6,
+  getUrls,
+  ignoreCaseCanonical,
+  isHostChar,
+  isLabelChar
+}

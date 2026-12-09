@@ -4,6 +4,8 @@ const tlds = require('tlds')
 const test = require('ava').default
 
 const {
+  couldStartIpv4,
+  couldStartIpv6,
   getUrls,
   ignoreCaseCanonical,
   isHostChar,
@@ -20,6 +22,10 @@ const MAX_TOKENS = 14
 const SEED = 906
 
 const MAX_MAP_SIZE = 2 ** 24
+
+const ADDRESS_START_ALPHABET = ['0', '9', 'a', 'F', 'g', '.', ':', 'ſ']
+
+const MAX_ADDRESS_START_LENGTH = 6
 
 const backtrackingUrlRegex = new RegExp(urlPattern({ parens: false }), 'ig')
 
@@ -125,6 +131,40 @@ const matchingCodeUnits = (source, flags = '') =>
       match => match.index
     )
   )
+
+const stringsOver = (alphabet, maxLength) => {
+  const strings = ['']
+  for (let index = 0; strings[index].length < maxLength; index++) {
+    for (const char of alphabet) strings.push(strings[index] + char)
+  }
+  return strings
+}
+
+const ADDRESS_START_INPUTS = stringsOver(
+  ADDRESS_START_ALPHABET,
+  MAX_ADDRESS_START_LENGTH
+)
+
+const mismatchesWithStickyRegex = (guard, regex) => {
+  const mismatches = []
+  for (const input of ADDRESS_START_INPUTS) {
+    for (let index = 0; index < input.length; index++) {
+      regex.lastIndex = index
+      if (guard(input, index) !== regex.test(input)) {
+        mismatches.push([input, index])
+      }
+    }
+  }
+  return mismatches
+}
+
+test('couldStartIpv4 accepts exactly one to three digits and a dot', t => {
+  t.deepEqual(mismatchesWithStickyRegex(couldStartIpv4, /[0-9]{1,3}\./y), [])
+})
+
+test('couldStartIpv6 accepts exactly up to four hex digits and a colon', t => {
+  t.deepEqual(mismatchesWithStickyRegex(couldStartIpv6, /[0-9a-f]{0,4}:/iy), [])
+})
 
 test('isLabelChar accepts exactly the code units of the label class', t => {
   const expected = matchingCodeUnits(LABEL_CHAR, 'i')

@@ -131,6 +131,7 @@ const urlShapedWords = {
   'dotted labels': n => 'a.'.repeat(n / 2),
   'underscored labels': n => 'a_'.repeat(n / 2),
   'a scheme without a host': n => 'a'.repeat(n) + '://',
+  'a scheme before a host without a TLD': n => 'a'.repeat(n) + '://a',
   'a word before an unknown TLD': n => 'a'.repeat(n) + '.zz',
   digits: n => '1'.repeat(n),
   'repeated www prefixes': n => 'www.'.repeat(n / 4),
