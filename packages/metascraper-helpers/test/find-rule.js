@@ -8,6 +8,10 @@ test('args are optional', async t => {
   t.is(await findRule([() => 'value']), 'value')
 })
 
+test('an empty rule list yields undefined', async t => {
+  t.is(await findRule([]), undefined)
+})
+
 test('rules are evaluated until one produces a value', async t => {
   const calls = []
   const rule = (name, value) => () => {

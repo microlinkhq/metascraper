@@ -65,7 +65,6 @@ const toTitle = str =>
     'TypeScript',
     'HTML',
     'WordPress',
-    'JavaScript',
     'Node.js'
   ])
 
@@ -252,7 +251,9 @@ const titleize = (src, opts = {}) => {
   return title
 }
 
-const $filter = ($, matchedEl, fn = $filter.fn) => {
+const textOf = el => condenseWhitespace(el.text())
+
+const $filter = ($, matchedEl, fn = textOf) => {
   let matched
 
   matchedEl.each(function () {
@@ -267,16 +268,13 @@ const $filter = ($, matchedEl, fn = $filter.fn) => {
   return matched
 }
 
-$filter.fn = el => condenseWhitespace(el.text())
+$filter.fn = textOf
 
 const isAuthor = (str, opts = { relative: false }) =>
   !isUrl(str, opts) &&
   !isEmpty(str) &&
   isString(str) &&
   lte(size(str), AUTHOR_MAX_LENGTH)
-
-const getAuthor = (str, { removeBy = true, ...opts } = {}) =>
-  titleize(str, { removeBy, ...opts })
 
 const isExtension = (url, type, ext = extension(url)) =>
   type === EXTENSIONS[ext]
@@ -339,34 +337,32 @@ const extension = (str = '') => {
   return fileExtension(url.toString())
 }
 
-const description = (value, opts) =>
-  isString(value) ? getDescription(value, opts) : undefined
-
-const getDescription = (
-  str,
+const description = (
+  value,
   { truncateLength = Number.MAX_SAFE_INTEGER, ellipsis = '…', ...opts } = {}
 ) => {
-  let truncated = str.slice(0, truncateLength)
-  if (truncated.length < str.length) truncated = truncated.trim() + ellipsis
-  const description = removeLocation(truncated)
-  return titleize(description, opts).replace(/\s?\.\.\.?$/, ellipsis)
+  if (!isString(value)) return
+  let truncated = value.slice(0, truncateLength)
+  if (truncated.length < value.length) truncated = truncated.trim() + ellipsis
+  return titleize(removeLocation(truncated), opts).replace(
+    /\s?\.\.\.?$/,
+    ellipsis
+  )
 }
 
 const publisher = value =>
   isString(value) ? condenseWhitespace(value) : undefined
 
-const author = (value, opts) =>
-  isAuthor(value) ? getAuthor(value, opts) : undefined
+const author = (value, { removeBy = true, ...opts } = {}) =>
+  isAuthor(value) ? titleize(value, { removeBy, ...opts }) : undefined
 
 const url = (value, { url = '' } = {}) => {
   if (!isString(value) || isEmpty(value)) return
   // `isUri` below accepts any scheme, so keep `javascript:` out here too
   if (protocol(value) === 'javascript') return
 
-  try {
-    const absoluteUrl = normalizeUrl(url, value)
-    if (isUrl(absoluteUrl)) return absoluteUrl
-  } catch (_) {}
+  const absoluteUrl = normalizeUrl(url, value)
+  if (isUrl(absoluteUrl)) return absoluteUrl
 
   let sanitizedValue = value
   if (value.startsWith('data:')) {
@@ -459,10 +455,8 @@ const title = (value, { removeSeparator = false, ...opts } = {}) =>
 const isMime = (contentType, type) =>
   type === get(EXTENSIONS, mimeExtension(contentType))
 
-const isSameHtmlDom = (newHtmlDom, oldHtmlDom) => newHtmlDom === oldHtmlDom
-
 memoizeOne.EqualityUrlAndHtmlDom = (newArgs, oldArgs) =>
-  newArgs[0] === oldArgs[0] && isSameHtmlDom(newArgs[1], oldArgs[1])
+  newArgs[0] === oldArgs[0] && newArgs[1] === oldArgs[1]
 
 memoizeOne.EqualityFirstArgument = (newArgs, oldArgs) =>
   newArgs[0] === oldArgs[0]
@@ -496,7 +490,7 @@ const jsonld = memoizeOne(
       })
       .get()
       .filter(Boolean),
-  (newArgs, oldArgs) => isSameHtmlDom(newArgs[0], oldArgs[0])
+  (newArgs, oldArgs) => newArgs[0] === oldArgs[0]
 )
 
 /**
@@ -647,7 +641,7 @@ const findRule = async (rules, args = {}, propName) => {
   let hasValue = false
   const validateArgs = args.validate ? { ...args, propName } : args
 
-  do {
+  while (!hasValue && index < rules.length) {
     const rule = rules[index++]
     const test = rule.test || truthyTest
     if (test(args)) {
@@ -666,7 +660,7 @@ const findRule = async (rules, args = {}, propName) => {
         }`
       )
     }
-  } while (!hasValue && index < rules.length)
+  }
 
   return value
 }
