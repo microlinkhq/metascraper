@@ -26,9 +26,10 @@ type Options = {
   ) => Promise<unknown>;
   /**
    * Whether `audio` and `video` may be a streaming playlist (HLS, DASH, or
-   * any format not fetched over plain `http`/`https`). With `true`, playlists
-   * compete with plain files on bitrate. With `false`, both are picked only
-   * among plain files.
+   * any format not fetched over plain `http`/`https`). With `true`, `audio`
+   * ranks playlists and files together by bitrate and `video` falls back to
+   * the stream manifest when no file matches. With `false`, both are picked
+   * only among plain files.
    * @default true
    */
   playlists?: boolean;
