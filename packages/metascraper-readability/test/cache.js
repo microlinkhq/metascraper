@@ -37,6 +37,16 @@ test.serial('different options for the same page read again', async t => {
   t.is(second.title, 'JsonLd Headline')
 })
 
+test.serial('the same page at another url reads again', async t => {
+  const html = `<html><head><title>Linked</title></head><body><article><p>${'Body text for the article. '.repeat(
+    20
+  )}<a href="/next">next</a></p></article></body></html>`
+  const first = await readability('https://a.example/post', html)
+  const second = await readability('https://b.example/post', html)
+  t.true(first.content.includes('href="https://a.example/next"'))
+  t.true(second.content.includes('href="https://b.example/next"'))
+})
+
 test.serial('interleaved scrapes parse each page once', async t => {
   const parse = Readability.prototype.parse
   let parses = 0
