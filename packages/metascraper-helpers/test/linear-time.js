@@ -152,6 +152,18 @@ const msPerCall = fn => {
   return ms / calls
 }
 
+const SPIN_MS = 2
+
+const spin = ms => {
+  const end = clockMs() + ms
+  while (clockMs() < end);
+}
+
+test('msPerCall averages a sample over its calls', t => {
+  const ms = msPerCall(() => spin(SPIN_MS))
+  t.true(ms < MIN_SAMPLE_MS / 2, `took ${ms.toFixed(1)}ms per call`)
+})
+
 const fastest = fn => {
   let best = Infinity
   for (let run = 0; run < RUNS; run++) best = Math.min(best, msPerCall(fn))
