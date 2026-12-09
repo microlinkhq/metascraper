@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.7](https://github.com/microlinkhq/metascraper/packages/metascraper-title/compare/v5.60.6...v5.60.7) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-title
+
 ## [5.60.4](https://github.com/microlinkhq/metascraper/packages/metascraper-title/compare/v5.60.3...v5.60.4) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-title
