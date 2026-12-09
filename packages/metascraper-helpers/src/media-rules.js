@@ -2,7 +2,7 @@
 
 const { $meta } = require('./dom')
 const { $jsonld, $jsonldValues } = require('./jsonld')
-const { audio, video } = require('./media')
+const { audio, extension, isMediaExtension, video } = require('./media')
 const { toRule } = require('./rule')
 
 const validatorByKind = { audio, video }
@@ -14,8 +14,11 @@ const subtypeAliasesByKind = {
 
 const subtypeOf = domNode => domNode?.attribs.type?.split(';')[0]?.split('/')[1]
 
-const isHlsPlaylist = value =>
-  URL.parse(value)?.pathname.toLowerCase().endsWith('.m3u8')
+const PLAYLIST_EXTENSIONS = new Set(['m3u8', 'mpd', 'f4m'])
+
+const isPlaylist = (value, { type = '' }) =>
+  PLAYLIST_EXTENSIONS.has(extension(value)) ||
+  (!isMediaExtension(value) && type.endsWith('m3u8'))
 
 const mediaRules = (kind, { playlists = true } = {}) => {
   if (!Object.hasOwn(validatorByKind, kind)) {
@@ -29,11 +32,11 @@ const mediaRules = (kind, { playlists = true } = {}) => {
     return Object.hasOwn(typeAliases, subtype) ? typeAliases[subtype] : subtype
   }
 
-  const isSkipped = playlists ? () => false : isHlsPlaylist
+  const isSkipped = playlists ? () => false : isPlaylist
 
   const validateFile = (src, opts) => {
     const result = validate(src, opts)
-    return isSkipped(result) ? undefined : result
+    return isSkipped(result, opts) ? undefined : result
   }
 
   const firstFile = (srcs, opts) => {

@@ -120,6 +120,40 @@ test('a playlist is told by its path, not by its query', async t => {
   t.is(await scrape(html, mediaRules('video', { playlists: false })), file)
 })
 
+for (const [format, manifest] of Object.entries({
+  DASH: 'https://cdn.example.com/a/manifest.mpd',
+  HDS: 'https://cdn.example.com/a/manifest.f4m'
+})) {
+  test(`with playlists: false a ${format} manifest let in by its type answers nothing`, async t => {
+    const html = `<video><source src="${manifest}" type="video/mp4"></video>`
+    t.is(await scrape(html, mediaRules('video')), manifest)
+    t.is(
+      await scrape(html, mediaRules('video', { playlists: false })),
+      undefined
+    )
+  })
+}
+
+test('a playlist is told by an m3u8 type when its path has no media extension', async t => {
+  const stream = 'https://cdn.example.com/hls/master'
+  const html = `<video><source src="${stream}" type="video/m3u8"></video>`
+  t.is(await scrape(html, mediaRules('video')), stream)
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), undefined)
+})
+
+test('a file is told by its media extension whatever its type says', async t => {
+  const html = `<video><source src="${FILE}" type="video/m3u8"></video>`
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), FILE)
+})
+
+test('with playlists: false audio skips playlists too', async t => {
+  const manifest = 'https://cdn.example.com/a/manifest.mpd'
+  const file = 'https://cdn.example.com/a.mp3'
+  const html = `<audio><source src="${manifest}" type="audio/mp3"><source src="${file}"></audio>`
+  t.is(await scrape(html, mediaRules('audio')), manifest)
+  t.is(await scrape(html, mediaRules('audio', { playlists: false })), file)
+})
+
 test('an unknown kind fails when the rules are built', t => {
   t.throws(() => mediaRules('image'), { instanceOf: TypeError })
 })

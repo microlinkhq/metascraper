@@ -33,6 +33,7 @@ const PLAYERS = {
 for (const [player, html] of Object.entries(PLAYERS)) {
   test(`${player} that is an HLS playlist is a video by default`, async t => {
     t.is(await videoOf(html(PLAYLIST)), PLAYLIST)
+    t.is(await videoOf(html(PLAYLIST), { playlists: true }), PLAYLIST)
   })
 
   test(`${player} that is an HLS playlist is not a video with playlists: false`, async t => {
