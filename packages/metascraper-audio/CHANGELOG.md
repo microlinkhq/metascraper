@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.5](https://github.com/microlinkhq/metascraper/compare/v5.60.4...v5.60.5) (2026-12-09)
+
+### Bug Fixes
+
+* **audio:** resolve relative <a href> links against the page url ([#942](https://github.com/microlinkhq/metascraper/issues/942)) ([8082dff](https://github.com/microlinkhq/metascraper/commit/8082dff272a0374d1d03f88449143dede7793da0)), closes [#926](https://github.com/microlinkhq/metascraper/issues/926)
+
 ## [5.60.4](https://github.com/microlinkhq/metascraper/compare/v5.60.3...v5.60.4) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-audio
