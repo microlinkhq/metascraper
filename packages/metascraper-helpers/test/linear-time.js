@@ -5,6 +5,7 @@ const test = require('ava').default
 const {
   audio,
   author,
+  date,
   description,
   extension,
   getUrls,
@@ -100,6 +101,21 @@ const cases = [
     expected: []
   },
   {
+    name: 'date of a long line of dates',
+    fn: () => date('2020-01-01 '.repeat((LONG * 10) / 11)),
+    expected: '2020-01-01T12:00:00.000Z'
+  },
+  {
+    name: 'date after a long line of text',
+    fn: () => date('x '.repeat(LONG * 5) + 'March 3, 2021'),
+    expected: '2021-03-03T12:00:00.000Z'
+  },
+  {
+    name: 'date of a long line without dates',
+    fn: () => date('x '.repeat(LONG * 5)),
+    expected: undefined
+  },
+  {
     name: 'description of leading whitespace',
     fn: () => description(' '.repeat(LONG)),
     expected: ''
@@ -146,6 +162,11 @@ const scalingCases = [
     name: 'isUrl of nested host labels',
     size: 200000,
     fn: n => isUrl('a.com.'.repeat(n / 6) + '-')
+  },
+  {
+    name: 'date of a long line of comma separated numbers',
+    size: 50000,
+    fn: n => date('12,'.repeat(n / 3))
   },
   {
     name: 'description of leading whitespace',

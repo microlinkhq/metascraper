@@ -554,6 +554,49 @@ test('.date', t => {
   t.is(date(1594767608 * 1000000), '2020-07-14T23:00:08.000Z')
   t.is(date(1594767608 * 1000000000), '2020-07-14T23:00:08.000Z')
   t.is(date('11 juil. 2019'), undefined)
+  // lines longer than one chrono window are read in overlapping windows
+  t.is(date('x '.repeat(10000) + 'Jun 20 2018'), '2018-06-20T12:00:00.000Z')
+  t.is(
+    date('x'.repeat(4090) + ' Jun 20 2018 ' + 'y '.repeat(3000)),
+    '2018-06-20T12:00:00.000Z'
+  )
+  t.is(
+    date('Jun 20 2018 ' + 'x '.repeat(10000) + 'Jun 2019'),
+    '2018-06-20T12:00:00.000Z'
+  )
+  t.is(date('x '.repeat(10000)), undefined)
+  // a window that starts mid-word must not see a word boundary there
+  t.is(date('x'.repeat(4096) + 'Jun 20 2018' + ' y'.repeat(300)), undefined)
+  t.is(
+    date('x'.repeat(4095) + ' Jun 20 2018' + ' y'.repeat(300)),
+    '2018-06-20T12:00:00.000Z'
+  )
+  t.is(date('x'.repeat(4064) + 'Jun 20 2018' + ' y'.repeat(300)), undefined)
+  t.is(date('x'.repeat(4096) + '-3 days' + ' y'.repeat(300)), undefined)
+  t.is(date('x'.repeat(4096) + '1/06/20/2018' + ' y'.repeat(300)), undefined)
+  t.is(
+    date('x'.repeat(4096) + '/06/20/2018' + ' y'.repeat(300)),
+    '2018-06-20T12:00:00.000Z'
+  )
+  t.is(
+    date(
+      'x'.repeat(4064) +
+        'September 20th, 2018 AD through June 21 2019' +
+        ' y'.repeat(300)
+    ),
+    '2019-06-21T12:00:00.000Z'
+  )
+  // a date cut by the end of a window is read whole by the next window
+  t.is(
+    date(
+      'x'.repeat(4096) +
+        ' ' +
+        'y'.repeat(249) +
+        ' Jun 20 2018' +
+        ' z'.repeat(300)
+    ),
+    '2018-06-20T12:00:00.000Z'
+  )
   const now = new Date()
   t.is(date(now), now.toISOString())
 })

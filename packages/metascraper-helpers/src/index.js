@@ -379,6 +379,32 @@ const url = (value, { url = '' } = {}) => {
 const getISODate = date =>
   date && !Number.isNaN(date.getTime()) ? date.toISOString() : undefined
 
+// chrono-node collects every date in its input before returning the first one,
+// which grows faster than linearly with the length of the input. A long line is
+// read in windows instead, and the first date that starts inside a window is
+// the answer. Each window is parsed together with the whole window before it
+// and a little of the one after, so chrono sees the real text on both sides of
+// the window: what it reads before a date (a word boundary, a slash, a leading
+// "in") and the end of a date that crosses into the next window.
+const CHRONO_WINDOW = 2048
+
+const CHRONO_OVERLAP = 256
+
+const parseFirstDate = text => {
+  for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
+    const chunkStart = Math.max(0, start - CHRONO_WINDOW)
+    const windowStart = start - chunkStart
+    const result = chrono
+      .parse(text.slice(chunkStart, start + CHRONO_WINDOW + CHRONO_OVERLAP))
+      .find(
+        ({ index }) =>
+          index >= windowStart && index < windowStart + CHRONO_WINDOW
+      )
+    if (result) return result.start.date()
+  }
+  return null
+}
+
 const date = value => {
   if (isDate(value)) return value.toISOString()
   if (!(isString(value) || isNumber(value))) return
@@ -395,7 +421,7 @@ const date = value => {
 
   if (isString(value)) {
     for (const item of value.split('\n').filter(Boolean)) {
-      const parsed = chrono.parseDate(item)
+      const parsed = parseFirstDate(item)
       isoDate = getISODate(parsed)
       if (isoDate) break
     }

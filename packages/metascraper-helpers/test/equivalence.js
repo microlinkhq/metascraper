@@ -10,7 +10,9 @@ const backtrackingUrlRegexForTest = require('url-regex-safe')({
 const backtrackingUrlRegexForMatch = require('url-regex-safe')({ re2: false })
 const regexFileExtension = require('file-extension')
 
-const { fileExtension, getUrls, isUrl } = require('../src')
+const chrono = require('chrono-node')
+
+const { date, fileExtension, getUrls, isUrl } = require('../src')
 
 const GENERATED_INPUTS = 20000
 
@@ -249,4 +251,89 @@ test('fileExtension returns the same as file-extension for non-string input', t 
   for (const input of [undefined, null, 0, 1.5, false, true, NaN, {}, []]) {
     t.is(fileExtension(input), regexFileExtension(input))
   }
+})
+
+const DATE_LINES = 300
+
+const DATE_TOKEN_RATES = [0, 0.001, 0.02]
+
+const DATE_TOKENS = [
+  'Jun 20 2018',
+  '2020-01-01',
+  'March 3, 2021',
+  '12/25/2018',
+  'September 20th, 2018 AD through June 21 2019',
+  'from Jun 1 to Jun 3 2016'
+]
+
+const PLAIN_FILLER_TOKENS = ['x', 'yy', 'the', 'AD', 'to']
+
+const DATE_LIKE_FILLER_TOKENS = [
+  ...PLAIN_FILLER_TOKENS,
+  'Jun',
+  '20',
+  '2019',
+  '12'
+]
+
+const TOKEN_SEPARATORS = [' ', ' ', ' ', '', ',', '-', '/', '(']
+
+const generateLongLine = () => {
+  const length = 4000 + Math.floor(random() * 12000)
+  const dateTokenRate = pick(DATE_TOKEN_RATES)
+  const fillerTokens = pick([PLAIN_FILLER_TOKENS, DATE_LIKE_FILLER_TOKENS])
+  let line = 'x'
+  while (line.length < length) {
+    line += pick(TOKEN_SEPARATORS)
+    line += random() < dateTokenRate ? pick(DATE_TOKENS) : pick(fillerTokens)
+  }
+  return line + ' x'
+}
+
+const wholeLineDate = line => {
+  const parsed = chrono.parseDate(line)
+  return parsed ? parsed.toISOString() : undefined
+}
+
+test('date finds the same first date as chrono over the whole line', t => {
+  const lines = Array.from({ length: DATE_LINES }, generateLongLine)
+  const dates = lines.map(line => date(line))
+  const mismatch = lines.find(
+    (line, index) => dates[index] !== wholeLineDate(line)
+  )
+  t.is(mismatch, undefined)
+  const found = dates.filter(Boolean).length
+  t.true(found > 0 && found < DATE_LINES, `${found} lines had a date`)
+})
+
+const WINDOW = 2048
+
+const OVERLAP = 256
+
+const EDGE_SWEEP = 48
+
+const WINDOW_EDGES = [
+  WINDOW,
+  2 * WINDOW,
+  WINDOW + OVERLAP,
+  2 * WINDOW + OVERLAP
+]
+
+const EDGE_PREFIX_SEPARATORS = ['', ' ', ',', '/', '1/']
+
+const sweep = edge =>
+  Array.from({ length: EDGE_SWEEP * 2 }, (_, step) => edge - EDGE_SWEEP + step)
+
+const edgeLines = () =>
+  WINDOW_EDGES.flatMap(sweep).flatMap(offset =>
+    EDGE_PREFIX_SEPARATORS.flatMap(separator =>
+      DATE_TOKENS.map(
+        token => 'x'.repeat(offset) + separator + token + ' z'.repeat(WINDOW)
+      )
+    )
+  )
+
+test('date finds the same first date as chrono around the window edges', t => {
+  const mismatch = edgeLines().find(line => date(line) !== wholeLineDate(line))
+  t.is(mismatch, undefined)
 })
