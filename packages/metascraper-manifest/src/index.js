@@ -61,19 +61,16 @@ module.exports = opts => {
 
     if (isDataUri(manifestUrl)) {
       try {
-        const result = JSON.parse(dataUriToBuffer(manifestUrl))
-        return result
+        return withAbsoluteIconSrcs(
+          JSON.parse(dataUriToBuffer(manifestUrl)),
+          url
+        )
       } catch (_) {
         return undefined
       }
     }
 
     return fetchManifest(manifestUrl)
-  }
-
-  const iconBaseOf = ($, url) => {
-    const manifestUrl = manifestUrlOf($, url)
-    return isDataUri(manifestUrl) ? url : manifestUrl
   }
 
   const manifest = composeRule(toManifest)
@@ -95,7 +92,7 @@ module.exports = opts => {
         .get('src')
         .value()
 
-      return logo(iconSrc, { url: iconBaseOf(htmlDom, url) })
+      return logo(iconSrc, { url: manifestUrlOf(htmlDom, url) })
     }
   }
 
