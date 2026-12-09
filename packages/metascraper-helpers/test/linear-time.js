@@ -140,9 +140,21 @@ const MAX_GROWTH_RATIO = 8
 
 const RUNS = 5
 
+const MIN_SAMPLE_MS = 20
+
+const msPerCall = fn => {
+  let calls = 0
+  let ms = 0
+  while (ms < MIN_SAMPLE_MS) {
+    ms += elapsed(fn).ms
+    calls++
+  }
+  return ms / calls
+}
+
 const fastest = fn => {
   let best = Infinity
-  for (let run = 0; run < RUNS; run++) best = Math.min(best, elapsed(fn).ms)
+  for (let run = 0; run < RUNS; run++) best = Math.min(best, msPerCall(fn))
   return best
 }
 
