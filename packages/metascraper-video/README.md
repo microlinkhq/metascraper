@@ -32,6 +32,17 @@ Type: `object`
 
 Any option provided here will passed to [@keyvhq/memoize#options](https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions).
 
+##### playlists
+
+Type: `boolean`<br>
+Default: `true`
+
+Whether `video` may be an HLS `.m3u8` playlist. With `false`, every candidate that resolves to one is skipped and the rule reads its next candidate, so `og:video` is read when `og:video:secure_url` is a playlist, a later `<source>` or `<video>` is read when the first is one, and an iframe that only names one gives no video:
+
+```js
+const rules = require('metascraper-video')({ playlists: false })
+```
+
 ## License
 
 **metascraper-video** © [Microlink](https://microlink.io), released under the [MIT](https://github.com/microlinkhq/metascraper/blob/master/LICENSE.md) License.<br>
