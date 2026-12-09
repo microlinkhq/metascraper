@@ -63,6 +63,14 @@ test('video:poster', async t => {
   t.is(metadata.image, 'https://cdn.microlink.io/file-examples/sample.png')
 })
 
+test('video:poster that is not an image', async t => {
+  const html = '<video poster="/clip.mp4"></video>'
+  const url = 'https://example.com'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ html, url })
+  t.is(metadata.image, null)
+})
+
 test('video:src', async t => {
   const html =
     '<video src="https://cdn.microlink.io/file-examples/sample.mp4"></video>'
