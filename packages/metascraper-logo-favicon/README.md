@@ -50,12 +50,12 @@ Any option provided here will passed to [@keyvhq/memoize#options](https://github
 
 Type: `function`
 
-It will be used for picking the value to extract from a set of favicon detected on the markup.
+It picks the logo URL from the favicons detected on the markup. It receives the detected sizes and `{ resolveFaviconUrl, gotOpts, pickBiggerSize }`, and returns the URL, or a promise of it.
 
 ```js
-const pickFn = (sizes, { pickDefault }) => {
-  const appleTouchIcon = sizes.find((item) => item.rel.includes('apple'))
-  return (appleTouchIcon || pickDefault(sizes)).url
+const pickFn = (sizes, { pickBiggerSize, ...opts }) => {
+  const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
+  return appleTouchIcon ? appleTouchIcon.url : pickBiggerSize(sizes, opts)
 }
 
 const metascraper = require('metascraper')([

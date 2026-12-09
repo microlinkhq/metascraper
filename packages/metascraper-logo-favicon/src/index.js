@@ -104,9 +104,9 @@ const sizeSelectors = [
 const firstReachable = async (domNodeSizes, resolveFaviconUrl, gotOpts) => {
   for (const { url } of domNodeSizes) {
     const urlExtension = extension(url)
-    const contentTypes = ALLOWED_EXTENSION_CONTENT_TYPES.find(
-      ([ext]) => ext === urlExtension
-    )
+    const [, contentTypes] =
+      ALLOWED_EXTENSION_CONTENT_TYPES.find(([ext]) => ext === urlExtension) ??
+      []
 
     const response = await resolveFaviconUrl(url, contentTypes, gotOpts)
     if (response !== undefined) return response.url
