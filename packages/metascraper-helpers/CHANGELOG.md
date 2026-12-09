@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.59.6](https://github.com/microlinkhq/metascraper/compare/v5.59.5...v5.59.6) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** find URLs in linear time in getUrls() ([#917](https://github.com/microlinkhq/metascraper/issues/917)) ([7c5c3a0](https://github.com/microlinkhq/metascraper/commit/7c5c3a036bf0c4a5c870b8123a6f3a5ed6b81f1f)), closes [#906](https://github.com/microlinkhq/metascraper/issues/906)
+
 ## [5.59.5](https://github.com/microlinkhq/metascraper/compare/v5.59.4...v5.59.5) (2026-12-09)
 
 ### Bug Fixes
