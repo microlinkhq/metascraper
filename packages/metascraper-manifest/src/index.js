@@ -1,6 +1,11 @@
 'use strict'
 
-const { normalizeUrl, logo, composeRule } = require('@metascraper/helpers')
+const {
+  normalizeUrl,
+  logo,
+  url: toUrl,
+  composeRule
+} = require('@metascraper/helpers')
 const { dataUriToBuffer } = require('data-uri-to-buffer')
 const asyncMemoizeOne = require('async-memoize-one')
 const { chain, toLower } = require('lodash')
@@ -13,14 +18,25 @@ const parseSize = str => {
   return Number.isNaN(parse) ? 0 : parse
 }
 
+const isDataUri = url => url.startsWith('data:')
+
+const withAbsoluteIconSrcs = (manifest, baseUrl) => {
+  if (!Array.isArray(manifest.icons)) return manifest
+  const icons = manifest.icons.map(icon => ({
+    ...icon,
+    src: toUrl(icon?.src, { url: baseUrl })
+  }))
+  return { ...manifest, icons }
+}
+
 const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
   const fetchManifest = async manifestUrl => {
     try {
-      const { body: manifest } = await got(manifestUrl, {
+      const { body: manifest, url } = await got(manifestUrl, {
         ...gotOpts,
         responseType: 'json'
       })
-      return manifest
+      return withAbsoluteIconSrcs(manifest, url)
     } catch (_) {}
   }
 
@@ -34,20 +50,27 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
 module.exports = opts => {
   const fetchManifest = createFetchManifest(opts)
 
+  const manifestUrlOf = ($, url) => {
+    const href = $('link[rel="manifest"]').attr('href')
+    return href && normalizeUrl(url, href)
+  }
+
   const toManifest = ($, url) => {
-    const manifestUrl = $('link[rel="manifest"]').attr('href')
+    const manifestUrl = manifestUrlOf($, url)
     if (!manifestUrl) return
 
-    if (manifestUrl.startsWith('data')) {
+    if (isDataUri(manifestUrl)) {
       try {
-        const result = JSON.parse(dataUriToBuffer(manifestUrl))
-        return result
+        return withAbsoluteIconSrcs(
+          JSON.parse(dataUriToBuffer(manifestUrl)),
+          url
+        )
       } catch (_) {
         return undefined
       }
     }
 
-    return fetchManifest(normalizeUrl(url, manifestUrl))
+    return fetchManifest(manifestUrl)
   }
 
   const manifest = composeRule(toManifest)
@@ -69,7 +92,7 @@ module.exports = opts => {
         .get('src')
         .value()
 
-      return logo(iconSrc, { url })
+      return logo(iconSrc, { url: manifestUrlOf(htmlDom, url) })
     }
   }
 
