@@ -582,7 +582,13 @@ test('.date', t => {
   )
   // a date cut by the end of a window is read whole by the next window
   t.is(
-    date('x'.repeat(4345) + ' Jun 20 2018' + ' y'.repeat(300)),
+    date(
+      'x'.repeat(4096) +
+        ' ' +
+        'y'.repeat(249) +
+        ' Jun 20 2018' +
+        ' z'.repeat(300)
+    ),
     '2018-06-20T12:00:00.000Z'
   )
   const now = new Date()
