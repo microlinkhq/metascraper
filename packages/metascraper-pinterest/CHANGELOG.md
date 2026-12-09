@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.12](https://github.com/microlinkhq/metascraper/compare/v5.60.11...v5.60.12) (2026-12-09)
+
+### Bug Fixes
+
+* **pinterest:** match Pinterest's real hosts, not any pinterest.* domain ([#949](https://github.com/microlinkhq/metascraper/issues/949)) ([80c9e3a](https://github.com/microlinkhq/metascraper/commit/80c9e3afa98b7d6ceefab83fae8968bd7c947544)), closes [#933](https://github.com/microlinkhq/metascraper/issues/933)
+
 ## [5.60.7](https://github.com/microlinkhq/metascraper/compare/v5.60.6...v5.60.7) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-pinterest
