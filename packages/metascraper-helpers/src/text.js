@@ -1,0 +1,117 @@
+'use strict'
+
+const { iso6393To1: iso6393 } = require('iso-639-3/iso6393-to-1.js')
+const condenseWhitespace = require('condense-whitespace').default
+const capitalize = require('microsoft-capitalize')
+const {
+  flow,
+  isEmpty,
+  isString,
+  lte,
+  replace,
+  size,
+  toLower
+} = require('lodash')
+
+const smartquotes = require('./smartquotes')
+const { isUrl } = require('./url')
+
+const REGEX_BY = /^[\s\n]*by[\s\n]+|@[\s\n]*/i
+
+const REGEX_LOCATION = /^[A-Z\s]+\s[-—–]\s/
+
+const REGEX_TITLE_SEPARATOR = /^[^|\-/•—]+/
+
+const AUTHOR_MAX_LENGTH = 128
+
+const iso6393Values = Object.values(iso6393)
+
+const toTitle = str =>
+  capitalize(str, [
+    'CLI',
+    'API',
+    'HTTP',
+    'HTTPS',
+    'JSX',
+    'DNS',
+    'URL',
+    'CI',
+    'CDN',
+    'package.json',
+    'GitHub',
+    'GitLab',
+    'CSS',
+    'JS',
+    'JavaScript',
+    'TypeScript',
+    'HTML',
+    'WordPress',
+    'Node.js'
+  ])
+
+const removeLocation = value => replace(value, REGEX_LOCATION, '')
+
+const removeBy = flow([
+  value => value.replace(REGEX_BY, ''),
+  condenseWhitespace
+])
+
+const removeSeparator = title =>
+  condenseWhitespace((REGEX_TITLE_SEPARATOR.exec(title) || [])[0] || title)
+
+const createTitle = flow([condenseWhitespace, smartquotes])
+
+const titleize = (src, opts = {}) => {
+  let title = createTitle(src)
+  if (opts.removeBy) title = removeBy(title)
+  if (opts.removeSeparator) title = removeSeparator(title)
+  if (opts.capitalize) title = toTitle(title)
+  return title
+}
+
+const isAuthor = (str, opts = { relative: false }) =>
+  !isUrl(str, opts) &&
+  !isEmpty(str) &&
+  isString(str) &&
+  lte(size(str), AUTHOR_MAX_LENGTH)
+
+const author = (value, { removeBy = true, ...opts } = {}) =>
+  isAuthor(value) ? titleize(value, { removeBy, ...opts }) : undefined
+
+const description = (
+  value,
+  { truncateLength = Number.MAX_SAFE_INTEGER, ellipsis = '…', ...opts } = {}
+) => {
+  if (!isString(value)) return
+  let truncated = value.slice(0, truncateLength)
+  if (truncated.length < value.length) truncated = truncated.trim() + ellipsis
+  return titleize(removeLocation(truncated), opts).replace(
+    /\s?\.\.\.?$/,
+    ellipsis
+  )
+}
+
+const publisher = value =>
+  isString(value) ? condenseWhitespace(value) : undefined
+
+const title = (value, { removeSeparator = false, ...opts } = {}) =>
+  isString(value) ? titleize(value, { removeSeparator, ...opts }) : undefined
+
+const lang = input => {
+  if (isEmpty(input) || !isString(input)) return
+  const key = toLower(condenseWhitespace(input))
+  if (input.length === 3) return iso6393[key]
+  const lang = toLower(key.substring(0, 2))
+  return iso6393Values.includes(lang) ? lang : undefined
+}
+
+module.exports = {
+  author,
+  description,
+  isAuthor,
+  iso6393,
+  lang,
+  publisher,
+  title,
+  titleize
+}

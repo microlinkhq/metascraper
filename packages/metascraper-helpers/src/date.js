@@ -1,0 +1,85 @@
+'use strict'
+
+const condenseWhitespace = require('condense-whitespace').default
+const { isDate, isNumber, isString, toString } = require('lodash')
+const chrono = require('chrono-node')
+const isIso = require('isostring')
+
+// chrono-node collects every date in its input before returning the first one,
+// which grows faster than linearly with the length of the input. A long line is
+// read in windows instead, and the first date that starts inside a window is
+// the answer. Each window is parsed together with the whole window before it
+// and a little of the one after, so chrono sees the real text on both sides of
+// the window: what it reads before a date (a word boundary, a slash, a leading
+// "in") and the end of a date that crosses into the next window.
+const CHRONO_WINDOW = 2048
+
+const CHRONO_OVERLAP = 256
+
+const NANOSECONDS_MAGNITUDE = 1e16
+
+const MICROSECONDS_MAGNITUDE = 1e14
+
+const MILLISECONDS_MAGNITUDE = 1e11
+
+const NANOSECONDS_PER_MILLISECOND = 1e6
+
+const MICROSECONDS_PER_MILLISECOND = 1e3
+
+const MILLISECONDS_PER_SECOND = 1e3
+
+const parseFirstDate = text => {
+  for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
+    const chunkStart = Math.max(0, start - CHRONO_WINDOW)
+    const windowStart = start - chunkStart
+    const result = chrono
+      .parse(text.slice(chunkStart, start + CHRONO_WINDOW + CHRONO_OVERLAP))
+      .find(
+        ({ index }) =>
+          index >= windowStart && index < windowStart + CHRONO_WINDOW
+      )
+    if (result) return result.start.date()
+  }
+  return null
+}
+
+const getISODate = date =>
+  date && !Number.isNaN(date.getTime()) ? date.toISOString() : undefined
+
+const timestampToMilliseconds = value => {
+  const magnitude = Math.abs(value)
+  if (magnitude >= NANOSECONDS_MAGNITUDE) {
+    return Math.floor(value / NANOSECONDS_PER_MILLISECOND)
+  }
+  if (magnitude >= MICROSECONDS_MAGNITUDE) {
+    return Math.floor(value / MICROSECONDS_PER_MILLISECOND)
+  }
+  if (!(value >= MILLISECONDS_MAGNITUDE)) {
+    return value * MILLISECONDS_PER_SECOND
+  }
+  return value
+}
+
+const parseFirstDateByLine = value => {
+  for (const line of value.split('\n').filter(Boolean)) {
+    const isoDate = getISODate(parseFirstDate(line))
+    if (isoDate) return isoDate
+  }
+}
+
+const date = value => {
+  if (isDate(value)) return value.toISOString()
+  if (!(isString(value) || isNumber(value))) return
+  if (isString(value)) value = condenseWhitespace(value)
+
+  // convert isodates to restringify, because sometimes they are truncated
+  if (isIso(value)) return new Date(value).toISOString()
+
+  if (/^\d{4}$/.test(value)) return new Date(toString(value)).toISOString()
+
+  return isString(value)
+    ? parseFirstDateByLine(value)
+    : getISODate(new Date(timestampToMilliseconds(value)))
+}
+
+module.exports = { date }
