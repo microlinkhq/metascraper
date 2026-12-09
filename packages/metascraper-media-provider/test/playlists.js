@@ -84,6 +84,12 @@ test('the playlists option reaches the rules and never yt-dlp', async t => {
     undefined
   )
   t.false(seenArgs.some(args => 'playlists' in args))
+  t.is(
+    await rulesFor(hlsOnlyVideo, { playlists: false }).video({
+      url: 'https://vimeo.com/1'
+    }),
+    undefined
+  )
 })
 
 test('audio without playlists skips DASH manifests', t => {
@@ -95,6 +101,17 @@ test('audio without playlists skips HLS formats whose URL has no .m3u8 extension
   const track = withoutPlaylistExtension(hlsOnlyTrack)
   t.truthy(getAudio(track))
   t.is(getAudio(track, { playlists: false }), undefined)
+})
+
+test('audio without playlists skips .m3u8 and .mpd URLs even when served over https', t => {
+  t.is(
+    getAudio(withProtocol(hlsOnlyTrack, 'https'), { playlists: false }),
+    undefined
+  )
+  t.is(
+    getAudio(withProtocol(dashAudioVideo, 'https'), { playlists: false }),
+    undefined
+  )
 })
 
 test('audio without playlists keeps files served over https or with no protocol', t => {
