@@ -21,7 +21,7 @@ const parseSize = str => {
 const isDataUri = url => url.startsWith('data:')
 
 const withAbsoluteIconSrcs = (manifest, baseUrl) => {
-  if (!Array.isArray(manifest?.icons)) return manifest
+  if (!Array.isArray(manifest.icons)) return manifest
   const icons = manifest.icons.map(icon => ({
     ...icon,
     src: toUrl(icon?.src, { url: baseUrl })
