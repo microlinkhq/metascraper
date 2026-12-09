@@ -39,14 +39,14 @@ Appended to a truncated description, and replaces a trailing `...` or `..`.
 Type: `boolean`<br>
 Default: `false`
 
-Remove a leading "By" byline, such as `By Jane Doe`, or, when there is none, the first `@`, so `post by @jane` becomes `post by jane`.
+Remove the first of a leading `By ` prefix or an `@` anywhere: `By Jane Doe` becomes `Jane Doe` and `Follow @microlinkhq today` becomes `Follow microlinkhq today`. Only one is removed, so `By Jane @doe` becomes `Jane @doe`.
 
 ##### removeSeparator
 
 Type: `boolean`<br>
 Default: `false`
 
-Keep only the text before the first separator (`|`, `-`, `/`, `•` or `—`), so `Great article | My Site` becomes `Great article`.
+Keep only the text before the first separator (`|`, `-`, `/`, `•` or `—`), so `Great article | My Site` becomes `Great article`. A description that starts with a separator is kept whole, so `- Great article` stays as it is.
 
 ##### capitalize
 
