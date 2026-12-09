@@ -1,6 +1,6 @@
 'use strict'
 
-const { memoizeOne, composeRule, getHtml } = require('@metascraper/helpers')
+const { composeRule, getHtml } = require('@metascraper/helpers')
 const { Readability } = require('@mozilla/readability')
 const asyncMemoizeOne = require('async-memoize-one')
 const { Window } = require('happy-dom')
@@ -30,6 +30,12 @@ const getDocument = ({ url, html }) => {
   }
 }
 
+const isSameReading = (
+  [url, html, readabilityOpts],
+  [oldUrl, oldHtml, oldReadabilityOpts]
+) =>
+  url === oldUrl && html === oldHtml && readabilityOpts === oldReadabilityOpts
+
 const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
   const { document, teardown } = getDocument({ url, html })
   try {
@@ -39,12 +45,17 @@ const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
   } finally {
     await teardown()
   }
-}, memoizeOne.EqualityUrlAndHtmlDom)
+}, isSameReading)
 
 module.exports = ({ readabilityOpts } = {}) => {
-  const getReadbility = composeRule(($, url) =>
-    readability(url, getHtml($), readabilityOpts)
-  )
+  const readingByHtmlDom = new WeakMap()
+
+  const getReadbility = composeRule(($, url) => {
+    if (!readingByHtmlDom.has($)) {
+      readingByHtmlDom.set($, readability(url, getHtml($), readabilityOpts))
+    }
+    return readingByHtmlDom.get($)
+  })
 
   const rules = {
     author: getReadbility({ from: 'byline', to: 'author' }),
