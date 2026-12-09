@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.11](https://github.com/microlinkhq/metascraper/compare/v5.60.10...v5.60.11) (2026-12-09)
+
+### Bug Fixes
+
+* **readability,defuddle:** read each document once per bundle instance ([#948](https://github.com/microlinkhq/metascraper/issues/948)) ([56bc53b](https://github.com/microlinkhq/metascraper/commit/56bc53bbd5582ef74f92556629d55d08e5512de1)), closes [#932](https://github.com/microlinkhq/metascraper/issues/932)
+
 ## [5.60.10](https://github.com/microlinkhq/metascraper/compare/v5.60.9...v5.60.10) (2026-12-09)
 
 ### Bug Fixes
