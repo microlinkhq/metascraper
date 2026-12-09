@@ -568,6 +568,8 @@ test('.lang', t => {
   t.is(lang(' en'), 'en')
   t.is(lang('en '), 'en')
   t.is(lang(' spa '), 'es')
+  t.is(lang('\ten\n'), 'en')
+  t.is(lang('   '), undefined)
   t.is(lang('ES'), 'es')
   t.is(lang('en-US'), 'en')
   t.is(lang('en_GB'), 'en')
