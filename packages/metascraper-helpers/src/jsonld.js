@@ -123,7 +123,9 @@ const valuesOf = (root, prop) => {
   while (pending.length > 0) {
     const data = pending.pop()
     if (data === null || typeof data !== 'object') continue
-    values.push(...[data[prop]].flat().filter(isString))
+    for (const value of [data[prop]].flat()) {
+      if (isString(value)) values.push(value)
+    }
     const children = Object.entries(data)
     for (let index = children.length - 1; index >= 0; index--) {
       const [key, child] = children[index]

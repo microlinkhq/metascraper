@@ -489,3 +489,17 @@ test('$jsonldValues skips the term definitions of @context', t => {
   `)
   t.deepEqual($jsonldValues('contentUrl')($), ['https://a.com/1.mp4'])
 })
+
+test('$jsonldValues reads an array longer than the argument limit', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const urls = Array.from(
+    { length: 200000 },
+    (_, index) => `https://a.com/${index}.mp4`
+  )
+  const $ = cheerio.load(
+    `<script type="application/ld+json">{"contentUrl":${JSON.stringify(
+      urls
+    )}}</script>`
+  )
+  t.deepEqual($jsonldValues('contentUrl')($), urls)
+})
