@@ -571,6 +571,12 @@ test('.date', t => {
     date('x'.repeat(4095) + ' Jun 20 2018' + ' y'.repeat(300)),
     '2018-06-20T12:00:00.000Z'
   )
+  t.is(date('x'.repeat(4064) + 'Jun 20 2018' + ' y'.repeat(300)), undefined)
+  // a date cut by the end of a window is read whole by the next window
+  t.is(
+    date('x'.repeat(4345) + ' Jun 20 2018' + ' y'.repeat(300)),
+    '2018-06-20T12:00:00.000Z'
+  )
   const now = new Date()
   t.is(date(now), now.toISOString())
 })

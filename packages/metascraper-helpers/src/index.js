@@ -393,20 +393,15 @@ const CHRONO_OVERLAP = 256
 const CHRONO_CONTEXT = 32
 
 const parseFirstDate = text => {
-  if (text.length <= CHRONO_WINDOW + CHRONO_OVERLAP) { return chrono.parseDate(text) }
   for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
     const context = Math.min(start, CHRONO_CONTEXT)
     const chunk = text.slice(
       start - context,
       start + CHRONO_WINDOW + CHRONO_OVERLAP
     )
-    const isLast = start + CHRONO_WINDOW >= text.length
     const result = chrono
       .parse(chunk)
-      .find(
-        ({ index }) =>
-          index >= context && (isLast || index < context + CHRONO_WINDOW)
-      )
+      .find(({ index }) => index >= context && index < context + CHRONO_WINDOW)
     if (result) return result.start.date()
   }
   return null
