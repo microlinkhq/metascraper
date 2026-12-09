@@ -25,8 +25,8 @@ type Options = {
     opts: { timeout: number }
   ) => Promise<unknown>;
   /**
-   * Whether `audio` and `video` may be a streaming playlist (HLS, DASH, or
-   * any format not fetched over plain `http`/`https`). With `true`, `audio`
+   * Whether `audio` and `video` may be a streaming playlist (HLS, DASH, HDS,
+   * or any format not fetched over plain `http`/`https`). With `true`, `audio`
    * ranks playlists and files together by bitrate and `video` falls back to
    * the stream manifest when no file matches. With `false`, both are picked
    * only among plain files.
