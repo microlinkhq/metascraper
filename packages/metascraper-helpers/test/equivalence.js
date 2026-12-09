@@ -328,7 +328,7 @@ const edgeLines = () =>
   WINDOW_EDGES.flatMap(sweep).flatMap(offset =>
     EDGE_PREFIX_SEPARATORS.flatMap(separator =>
       DATE_TOKENS.map(
-        token => 'x'.repeat(offset) + separator + token + ' z'.repeat(300)
+        token => 'x'.repeat(offset) + separator + token + ' z'.repeat(WINDOW)
       )
     )
   )
