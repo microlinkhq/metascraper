@@ -4,12 +4,14 @@ const tlds = require('tlds')
 const test = require('ava').default
 
 const {
+  ADDRESS_REGEXES,
   couldStartIpv4,
   couldStartIpv6,
   getUrls,
   ignoreCaseCanonical,
   isHostChar,
-  isLabelChar
+  isLabelChar,
+  memberRunEnd
 } = require('../src/get-urls')
 const { LABEL_CHAR, urlPattern } = require('../src/url-regex')
 
@@ -164,6 +166,41 @@ test('couldStartIpv4 accepts exactly one to three digits and a dot', t => {
 
 test('couldStartIpv6 accepts exactly up to four hex digits and a colon', t => {
   t.deepEqual(mismatchesWithStickyRegex(couldStartIpv6, /[0-9a-f]{0,4}:/iy), [])
+})
+
+test('memberRunEnd reuses a cached run only from inside it', t => {
+  const input = 'ab.cd'
+  const run = { start: 0, end: 0 }
+  let reads = 0
+  const isMember = code => {
+    reads++
+    return isHostChar(code)
+  }
+  t.is(memberRunEnd(input, run, 3, isMember), 5)
+  t.is(memberRunEnd(input, run, 0, isMember), 2)
+  const readsAfterScanning = reads
+  t.is(memberRunEnd(input, run, 0, isMember), 2)
+  t.is(memberRunEnd(input, run, 1, isMember), 2)
+  t.is(reads, readsAfterScanning)
+})
+
+test('getUrls runs no address regex on text that cannot start an address', t => {
+  const addressRegexesTried = []
+  for (const regex of ADDRESS_REGEXES) {
+    regex.test = input => {
+      addressRegexesTried.push(regex.source)
+      return RegExp.prototype.test.call(regex, input)
+    }
+  }
+  try {
+    t.deepEqual(
+      getUrls('the quick brown fox jumps over 1234 sad cats and a bee'),
+      []
+    )
+  } finally {
+    for (const regex of ADDRESS_REGEXES) delete regex.test
+  }
+  t.deepEqual(addressRegexesTried, [])
 })
 
 test('isLabelChar accepts exactly the code units of the label class', t => {

@@ -75,6 +75,15 @@ const couldStartIpv6 = (input, index) => {
   return input.charCodeAt(index + digits) === COLON
 }
 
+const memberRunEnd = (input, run, index, isMember) => {
+  if (index >= run.start && index < run.end) return run.end
+  let end = index
+  while (isMember(input.charCodeAt(end))) end++
+  run.start = index
+  run.end = end
+  return end
+}
+
 const isLowercaseAsciiLetter = code => code >= 0x61 && code <= 0x7a
 
 const ignoreCaseCanonical = code => {
@@ -118,15 +127,6 @@ class UrlScanner {
     return this.input.charCodeAt(index)
   }
 
-  runEnd (run, index, isMember) {
-    if (index >= run.start && index < run.end) return run.end
-    let end = index
-    while (isMember(this.code(end))) end++
-    run.start = index
-    run.end = end
-    return end
-  }
-
   findAll () {
     const urls = []
     let index = 0
@@ -159,7 +159,7 @@ class UrlScanner {
 
   hostEndAfterScheme (index) {
     if (!isLetter(this.code(index))) return NO_MATCH
-    const colon = this.runEnd(this.letterRun, index, isLetter)
+    const colon = memberRunEnd(this.input, this.letterRun, index, isLetter)
     if (!this.input.startsWith(SCHEME_SEPARATOR, colon)) return NO_MATCH
     if (this.schemeHost.colon !== colon) {
       this.schemeHost.colon = colon
@@ -195,7 +195,7 @@ class UrlScanner {
 
   domainEnd (index) {
     if (!isLabelChar(this.code(index))) return NO_MATCH
-    const hostEnd = this.runEnd(this.hostRun, index, isHostChar)
+    const hostEnd = memberRunEnd(this.input, this.hostRun, index, isHostChar)
     if (this.code(hostEnd) !== DOT || !isLabelChar(this.code(hostEnd - 1))) {
       return NO_MATCH
     }
@@ -254,10 +254,12 @@ class UrlScanner {
 const getUrls = input => new UrlScanner(String(input)).findAll()
 
 module.exports = {
+  ADDRESS_REGEXES: [LOCALHOST_REGEX, IPV4_REGEX, IPV6_REGEX],
   couldStartIpv4,
   couldStartIpv6,
   getUrls,
   ignoreCaseCanonical,
   isHostChar,
-  isLabelChar
+  isLabelChar,
+  memberRunEnd
 }
