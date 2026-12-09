@@ -136,11 +136,19 @@ test('youtube.com', async t => {
 const { createServer } = require('http')
 const { once } = require('events')
 
-const serveManifest = async (t, manifest) => {
+const serve = async (t, routes) => {
+  const requests = []
   const server = createServer((req, res) => {
-    if (req.url === '/static/site.webmanifest') {
+    requests.push(req.url)
+    const route = routes[req.url]
+    if (route?.redirect) {
+      res.statusCode = 301
+      res.setHeader('location', route.redirect)
+      return res.end()
+    }
+    if (route) {
       res.setHeader('content-type', 'application/manifest+json')
-      return res.end(JSON.stringify(manifest))
+      return res.end(JSON.stringify(route))
     }
     res.statusCode = 404
     res.end()
@@ -148,11 +156,15 @@ const serveManifest = async (t, manifest) => {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.teardown(() => server.close())
-  return `http://127.0.0.1:${server.address().port}`
+  return { origin: `http://127.0.0.1:${server.address().port}`, requests }
 }
 
+const iconManifest = { icons: [{ src: 'icon-192.png', sizes: '192x192' }] }
+
 test('a relative icon src resolves against the manifest url', async t => {
-  const origin = await serveManifest(t, { icons: [{ src: 'icon-192.png', sizes: '192x192' }] })
+  const { origin } = await serve(t, {
+    '/static/site.webmanifest': iconManifest
+  })
   const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
   const { logo } = await metascraper({
     url: `${origin}/page/`,
@@ -161,12 +173,120 @@ test('a relative icon src resolves against the manifest url', async t => {
   t.is(logo, `${origin}/static/icon-192.png`)
 })
 
+test('a relative icon src resolves against the redirected manifest url', async t => {
+  const { origin } = await serve(t, {
+    '/site.webmanifest': { redirect: '/static/site.webmanifest' },
+    '/static/site.webmanifest': iconManifest
+  })
+  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const { logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="/site.webmanifest">'])
+  })
+  t.is(logo, `${origin}/static/icon-192.png`)
+})
+
+test('a relative manifest href starting with `data` is fetched', async t => {
+  const { origin } = await serve(t, {
+    '/page/data/site.webmanifest': iconManifest
+  })
+  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const { logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="data/site.webmanifest">'])
+  })
+  t.is(logo, `${origin}/page/data/icon-192.png`)
+})
+
+test('an empty manifest href is not fetched', async t => {
+  const { origin, requests } = await serve(t, {})
+  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const { logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="">'])
+  })
+  t.is(logo, null)
+  t.deepEqual(requests, [])
+})
+
+test('a manifest whose icons are not a list keeps its other fields', async t => {
+  const { origin } = await serve(t, {
+    '/site.webmanifest': { description: 'an app', icons: 'icon.png' }
+  })
+  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const { description, logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="/site.webmanifest">'])
+  })
+  t.is(description, 'an app')
+  t.is(logo, null)
+})
+
+test('a cached manifest with a relative icon src resolves against the manifest url', async t => {
+  const { origin, requests } = await serve(t, {})
+  const manifestUrl = `${origin}/static/site.webmanifest`
+  const cache = new Map([
+    [manifestUrl, JSON.stringify({ value: iconManifest, expires: null })]
+  ])
+  const metascraper = createMetascraper({
+    gotOpts: { retry: 0 },
+    keyvOpts: { store: cache }
+  })
+  const { logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="/static/site.webmanifest">'])
+  })
+  t.is(logo, `${origin}/static/icon-192.png`)
+  t.deepEqual(requests, [])
+})
+
 test('a relative icon src in a data uri manifest resolves against the page url', async t => {
-  const manifest = Buffer.from(JSON.stringify({ icons: [{ src: 'icon.png', sizes: '192x192' }] })).toString('base64')
+  const manifest = Buffer.from(
+    JSON.stringify({ icons: [{ src: 'icon.png', sizes: '192x192' }] })
+  ).toString('base64')
   const metascraper = createMetascraper()
   const { logo } = await metascraper({
     url: 'https://example.com/page/',
-    html: createHtml([`<link rel="manifest" href="data:application/manifest+json;base64,${manifest}">`])
+    html: createHtml([
+      `<link rel="manifest" href="data:application/manifest+json;base64,${manifest}">`
+    ])
+  })
+  t.is(logo, 'https://example.com/page/icon.png')
+})
+
+test('a null icon entry does not drop the manifest', async t => {
+  const { origin } = await serve(t, {
+    '/site.webmanifest': {
+      icons: [null, { src: 'icon-192.png', sizes: '192x192' }]
+    }
+  })
+  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const { logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="/site.webmanifest">'])
+  })
+  t.is(logo, `${origin}/icon-192.png`)
+})
+
+test('a javascript manifest href is ignored', async t => {
+  const metascraper = createMetascraper()
+  const { logo } = await metascraper({
+    url: 'https://example.com/page/',
+    html: createHtml(['<link rel="manifest" href="javascript:void(0)">'])
+  })
+  t.is(logo, null)
+})
+
+test('an uppercase data uri scheme is read as a data uri', async t => {
+  const manifest = Buffer.from(
+    JSON.stringify({ icons: [{ src: 'icon.png', sizes: '192x192' }] })
+  ).toString('base64')
+  const metascraper = createMetascraper()
+  const { logo } = await metascraper({
+    url: 'https://example.com/page/',
+    html: createHtml([
+      `<link rel="manifest" href="DATA:application/manifest+json;base64,${manifest}">`
+    ])
   })
   t.is(logo, 'https://example.com/page/icon.png')
 })
