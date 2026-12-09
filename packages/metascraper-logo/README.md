@@ -24,7 +24,7 @@ $ npm install metascraper-logo --save
 
 Type: `function`
 
-A function to filter results in case it passes a test implemented by the provided function. It is the `url` as the first parameter:
+A function, sync or async, called with each logo candidate as an absolute `url`. Return `true` to keep it, a string to use that URL instead, or a falsy value to skip it and try the next candidate:
 
 ```js
 const metascraper = require('metascraper')([

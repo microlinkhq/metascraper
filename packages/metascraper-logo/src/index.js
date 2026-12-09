@@ -10,11 +10,17 @@ const toLogoUrl = ($, propName) => {
   return width && height && eq(width, height) && get(logo, 'url')
 }
 
+const applyFilter = async (filter, url) => {
+  const verdict = await filter(url)
+  if (verdict === true) return url
+  return verdict || undefined
+}
+
 module.exports = ({ filter } = {}) => {
   const mapper = filter
     ? async (value, opts) => {
-      const result = logoFn(value, opts)
-      return typeof result === 'string' ? await filter(result) : result
+      const url = logoFn(value, opts)
+      return typeof url === 'string' ? applyFilter(filter, url) : url
     }
     : logoFn
 
