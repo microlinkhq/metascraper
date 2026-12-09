@@ -2,7 +2,7 @@
   "name": "metascraper-url",
   "description": "Metascraper rule to extract the url from HTML using Open Graph, JSON-LD, and fallback selectors.",
   "homepage": "https://metascraper.js.org",
-  "version": "5.60.2",
+  "version": "5.60.3",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {

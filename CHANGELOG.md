@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.3](https://github.com/microlinkhq/metascraper/compare/v5.60.2...v5.60.3) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** bound the parseUrl cache ([#940](https://github.com/microlinkhq/metascraper/issues/940)) ([c5fac04](https://github.com/microlinkhq/metascraper/commit/c5fac042ecd40907f14692b2f39ef038dc39be05)), closes [#924](https://github.com/microlinkhq/metascraper/issues/924)
+
 ## [5.60.2](https://github.com/microlinkhq/metascraper/compare/v5.60.1...v5.60.2) (2026-12-09)
 
 ### Bug Fixes
