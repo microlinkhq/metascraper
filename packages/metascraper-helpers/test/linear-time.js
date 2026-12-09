@@ -10,6 +10,7 @@ const {
   getUrls,
   image,
   isUrl,
+  title,
   url,
   video
 } = require('../src')
@@ -21,6 +22,13 @@ const LONG = 100000
 const NESTED_LABELS = 'a.com.'.repeat(17) + '-'
 
 const LONG_WORD = 'a'.repeat(5000)
+
+const QUOTE_HEAVY_INPUTS = {
+  'a closing quote after every word': n => '"a\''.repeat(n / 3),
+  'an opening single quote after every word': n => "a 'b".repeat(n / 4),
+  'unclosed double quotes': n => '-"a'.repeat(n / 3),
+  'unclosed abbreviated years': n => " '12x".repeat(n / 5) + '\u20191'
+}
 
 const opts = { url: 'https://example.com/' }
 
@@ -148,7 +156,15 @@ const scalingCases = [
     name: 'description of leading whitespace followed by text',
     size: 200000,
     fn: n => description(' '.repeat(n) + 'x')
-  }
+  },
+  ...Object.entries(QUOTE_HEAVY_INPUTS).flatMap(([name, generate]) => [
+    { name: `title of ${name}`, size: LONG, fn: n => title(generate(n)) },
+    {
+      name: `description of ${name}`,
+      size: LONG,
+      fn: n => description(generate(n))
+    }
+  ])
 ]
 
 for (const { name, size, fn } of scalingCases) {

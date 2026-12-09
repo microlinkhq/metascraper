@@ -51,7 +51,6 @@
     "mime": "4",
     "normalize-url": "9",
     "re2": "~1.27.0",
-    "smartquotes": "~2.3.2",
     "tlds": "~1.261.0",
     "tldts": "~7.6.1",
     "video-extensions": "2"
@@ -60,6 +59,7 @@
     "ava": "8",
     "cheerio": "latest",
     "file-extension": "~4.0.5",
+    "smartquotes": "~2.3.2",
     "url-regex-safe": "~4.0.0"
   },
   "engines": {
