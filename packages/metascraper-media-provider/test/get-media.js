@@ -76,7 +76,7 @@ test('keep retrying youtube unsupported errors until retry limit', async t => {
   t.deepEqual(retryCounts, [0, 1])
 })
 
-const unsupportedRetryCounts = async targetUrl => {
+const retryCountsFor = async (targetUrl, stderr) => {
   const retryCounts = []
   await getMedia({
     targetUrl,
@@ -88,13 +88,16 @@ const unsupportedRetryCounts = async targetUrl => {
       return { url, flags }
     },
     run: async () => {
-      const error = new Error('unsupported')
-      error.stderr = 'Unsupported URL'
+      const error = new Error(stderr)
+      error.stderr = stderr
       throw error
     }
   })
   return retryCounts
 }
+
+const unsupportedRetryCounts = targetUrl =>
+  retryCountsFor(targetUrl, 'Unsupported URL')
 
 for (const targetUrl of [
   'https://youtu.be/123',
@@ -105,6 +108,18 @@ for (const targetUrl of [
 ]) {
   test(`keep retrying unsupported errors on the youtube host of ${targetUrl}`, async t => {
     t.deepEqual(await unsupportedRetryCounts(targetUrl), [0, 1])
+  })
+}
+
+for (const targetUrl of [
+  'https://www.youtube.com/watch?v=123',
+  'https://youtu.be/123'
+]) {
+  test(`keep retrying transient errors on the youtube host of ${targetUrl}`, async t => {
+    t.deepEqual(
+      await retryCountsFor(targetUrl, 'temporary network error'),
+      [0, 1]
+    )
   })
 }
 

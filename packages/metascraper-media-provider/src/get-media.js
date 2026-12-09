@@ -61,7 +61,7 @@ const getMedia = async ({
     } catch (error) {
       const isYoutube = isUrlOnDomains(targetUrl, YOUTUBE_DOMAINS)
       const isUnsupported = RE_UNSUPPORTED_URL.test(error.stderr)
-      isSupportedURL = isYoutube ? isUnsupported : !isUnsupported
+      isSupportedURL = isYoutube || !isUnsupported
 
       if (shouldRetry()) {
         debug('getInfo:error', { retryCount }, serializeError(error))
