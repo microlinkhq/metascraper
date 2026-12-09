@@ -17,13 +17,8 @@ const PARSE_URL_CACHE_SIZE = 1000
 const parseUrlCache = new Map()
 
 const parseUrl = url => {
-  if (parseUrlCache.has(url)) {
-    const parsed = parseUrlCache.get(url)
-    parseUrlCache.delete(url)
-    parseUrlCache.set(url, parsed)
-    return parsed
-  }
-  const parsed = tldts.parse(url)
+  const parsed = parseUrlCache.get(url) ?? tldts.parse(url)
+  parseUrlCache.delete(url)
   parseUrlCache.set(url, parsed)
   if (parseUrlCache.size > PARSE_URL_CACHE_SIZE) {
     parseUrlCache.delete(parseUrlCache.keys().next().value)
