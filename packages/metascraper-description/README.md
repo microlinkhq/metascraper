@@ -27,6 +27,34 @@ Default: `Number.MAX_SAFE_INTEGER`
 
 Truncate the value extracted to a maximum size.
 
+##### ellipsis
+
+Type: `string`<br>
+Default: `'…'`
+
+Appended to a truncated description, and replaces a trailing `...`.
+
+##### removeBy
+
+Type: `boolean`<br>
+Default: `false`
+
+Remove a leading "By" byline, such as `By Jane Doe`.
+
+##### removeSeparator
+
+Type: `boolean`<br>
+Default: `false`
+
+Keep only the text before the first separator (`|`, `-`, `/`, `•` or `—`), so `Great article | My Site` becomes `Great article`.
+
+##### capitalize
+
+Type: `boolean`<br>
+Default: `false`
+
+Capitalize the description with [microsoft-capitalize](https://github.com/Kikobeats/microsoft-capitalize), for example `hello world` becomes `Hello world`.
+
 ## License
 
 **metascraper-description** © [Microlink](https://microlink.io), released under the [MIT](https://github.com/microlinkhq/metascraper/blob/master/LICENSE.md) License.<br>

@@ -36,10 +36,10 @@ type Options = {
    */
   playlists?: boolean;
   /**
-   * The options to pass to https://github.com/sindresorhus/got#options
-   * @default {}
+   * Ignored: no request reads it.
+   * @deprecated
    */
-  gotOpts: import('got').Options;
+  gotOpts?: import('got').Options;
 } & import('youtube-dl-exec').Flags;
 
 declare function rules(options?: Options): import('metascraper').Rules

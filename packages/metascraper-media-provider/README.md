@@ -30,7 +30,7 @@ It specifies cache based on file system to be used by [youtube-dl](youtube-dl).
 ##### retry
 
 Type: `number`<br>
-Default: `5`
+Default: `2`
 
 The maximum number of retries allowed to perform.
 

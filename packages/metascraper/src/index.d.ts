@@ -55,57 +55,57 @@ declare namespace createMetascraper {
   export interface Metadata {
     /**
      * Get audio property from HTML markup
-     * The package [metascraper-audio](https://example.com/metascraper-audio) needs to be loaded.
+     * The package [metascraper-audio](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-audio) needs to be loaded.
      */
     audio?: string;
     /**
      * Get author property from HTML markup.
-     * The package [metascraper-author](https://example.com/metascraper-author) needs to be loaded.
+     * The package [metascraper-author](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-author) needs to be loaded.
      */
     author?: string;
     /**
      * Get date property from HTML markup.
-     * The package [metascraper-date](https://example.com/metascraper-date) needs to be loaded.
+     * The package [metascraper-date](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-date) needs to be loaded.
      */
     date?: string;
     /**
      * Get description property from HTML markup.
-     * The package [metascraper-description](https://example.com/metascraper-description) needs to be loaded.
+     * The package [metascraper-description](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-description) needs to be loaded.
      */
     description?: string;
     /**
      * Get image property from HTML markup.
-     * The package [metascraper-image](https://example.com/metascraper-image) needs to be loaded.
+     * The package [metascraper-image](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-image) needs to be loaded.
      */
     image?: string;
     /**
      * Get lang property from HTML markup
-     * The package [metascraper-lang](https://example.com/metascraper-lang) needs to be loaded.
+     * The package [metascraper-lang](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-lang) needs to be loaded.
      */
     lang?: string;
     /**
      * Get logo property from HTML markup
-     * The package [metascraper-logo](https://example.com/metascraper-logo) needs to be loaded.
+     * The package [metascraper-logo](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-logo) needs to be loaded.
      */
     logo?: string;
     /**
      * Get publisher property from HTML markup
-     * The package [metascraper-publisher](https://example.com/metascraper-publisher) needs to be loaded.
+     * The package [metascraper-publisher](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-publisher) needs to be loaded.
      */
     publisher?: string;
     /**
      * Get title property from HTML markup.
-     * The package [metascraper-title](https://example.com/metascraper-title) needs to be loaded.
+     * The package [metascraper-title](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-title) needs to be loaded.
      */
     title?: string;
     /**
      * Get url property from HTML markup
-     * The package [metascraper-url](https://example.com/metascraper-url) needs to be loaded.
+     * The package [metascraper-url](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-url) needs to be loaded.
      */
     url?: string;
     /**
      * Get video property from HTML markup
-     * The package [metascraper-video](https://example.com/metascraper-video) needs to be loaded.
+     * The package [metascraper-video](https://github.com/microlinkhq/metascraper/tree/master/packages/metascraper-video) needs to be loaded.
      */
     video?: string;
     [key: string]: string | undefined;

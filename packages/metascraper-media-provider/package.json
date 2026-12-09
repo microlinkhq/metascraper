@@ -41,7 +41,6 @@
   "devDependencies": {
     "@kikobeats/time-span": "latest",
     "ava": "8",
-    "parse-proxy-uri": "latest",
     "pretty-ms": "latest",
     "unique-random-array": "4"
   },

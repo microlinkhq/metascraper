@@ -5,5 +5,5 @@ type Options = {
   gotOpts?: import('got').Options,
 }
 
-declare function rules(Option?): import('metascraper').Rules;
+declare function rules(options?: Options): import('metascraper').Rules;
 export = rules;

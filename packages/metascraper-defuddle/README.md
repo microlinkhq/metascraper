@@ -22,7 +22,7 @@ const metascraper = require('metascraper')([require('metascraper-defuddle')()])
 
 It runs a single [Defuddle](https://github.com/kepano/defuddle) `parseInternal` pass — not the high-level `Defuddle()`, whose `parse()` re-runs on low `wordCount` to recover _content_. This connector extracts metadata, which is read from meta tags/schema regardless of content removals, so those retries add nothing here.
 
-The Defuddle result is memoized by HTML, so the same page is defuddled once even when several rules (or another consumer, such as a markdown renderer) request it; the same URL re-fetched with different HTML still re-extracts.
+The Defuddle result is memoized by HTML, URL, `preprocess` and `defuddleOpts`, so the same page is defuddled once even when several rules (or another consumer, such as a markdown renderer, passing the same values) request it. The same URL re-fetched with different HTML, or with other options, re-extracts.
 
 ### Options
 
