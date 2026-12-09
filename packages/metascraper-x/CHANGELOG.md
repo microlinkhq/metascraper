@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.10](https://github.com/microlinkhq/metascraper/compare/v5.60.9...v5.60.10) (2026-12-09)
+
+### Bug Fixes
+
+* **x:** no profile title for routes that are not a profile ([#947](https://github.com/microlinkhq/metascraper/issues/947)) ([9d66cbf](https://github.com/microlinkhq/metascraper/commit/9d66cbf31c3dfaf560a538265c0044ab772da882)), closes [#931](https://github.com/microlinkhq/metascraper/issues/931)
+
 ## [5.60.7](https://github.com/microlinkhq/metascraper/compare/v5.60.6...v5.60.7) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-x
