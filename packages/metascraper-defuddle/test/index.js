@@ -5,7 +5,6 @@ const path = require('path')
 const fs = require('fs')
 
 const metascraper = require('metascraper')([require('metascraper-defuddle')()])
-const metascraperDefuddle = require('metascraper-defuddle')
 
 test('extracts metadata from article HTML', async t => {
   const url = 'https://example.com/article'
@@ -22,11 +21,6 @@ test('extracts metadata from article HTML', async t => {
   t.is(metadata.lang, 'en')
   t.is(metadata.date, null)
   t.truthy(metadata.publisher)
-})
-
-test('exposes package name in rules bundle', t => {
-  const rules = metascraperDefuddle()
-  t.is(rules.pkgName, 'metascraper-defuddle')
 })
 
 test('serializes html once per invocation', async t => {

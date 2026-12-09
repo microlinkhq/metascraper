@@ -28,7 +28,7 @@ test('true', t => {
 })
 
 test('false', t => {
-  t.false(validator({ url: 'https://youtube.com' }))
-  t.false(validator({ url: 'https://microlink.io' }))
-  t.false(validator({ url: 'https://kikobeats.com' }))
+  t.false(validator('https://youtube.com'))
+  t.false(validator('https://microlink.io'))
+  t.false(validator('https://uol.com.br.evil.com'))
 })

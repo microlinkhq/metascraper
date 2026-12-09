@@ -19,10 +19,7 @@ const meta = name => $ => $(`meta[name="${name}" i]`).attr('content')
 const MARKUP =
   'meta[name^="citation_" i], meta[name^="dc." i], meta[name^="dcterms." i]'
 
-const test = memoizeOne(
-  $ => $(MARKUP).length > 0,
-  memoizeOne.EqualityFirstArgument
-)
+const test = memoizeOne($ => $(MARKUP).length > 0)
 
 module.exports = () => {
   const rules = {
