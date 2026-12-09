@@ -124,9 +124,10 @@ const valuesOf = (root, prop) => {
     const data = pending.pop()
     if (data === null || typeof data !== 'object') continue
     values.push(...[data[prop]].flat().filter(isString))
-    const children = Object.values(data)
+    const children = Object.entries(data)
     for (let index = children.length - 1; index >= 0; index--) {
-      pending.push(children[index])
+      const [key, child] = children[index]
+      if (key !== '@context') pending.push(child)
     }
   }
   return values

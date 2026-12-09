@@ -481,3 +481,11 @@ test('$jsonldValues reads a node nested deeper than the call stack', t => {
     'https://a.com/3.mp4'
   ])
 })
+
+test('$jsonldValues skips the term definitions of @context', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const $ = cheerio.load(`
+    <script type="application/ld+json">{"@context":{"contentUrl":"https://a.com/context.mp4"},"@graph":[{"contentUrl":"https://a.com/1.mp4"}]}</script>
+  `)
+  t.deepEqual($jsonldValues('contentUrl')($), ['https://a.com/1.mp4'])
+})
