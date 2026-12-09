@@ -16,11 +16,13 @@ const {
 const toImage = toRule(image)
 
 const PINTEREST_DOMAINS = [
+  'pin.it',
   'pinterest.at',
   'pinterest.be',
   'pinterest.ca',
   'pinterest.ch',
   'pinterest.cl',
+  'pinterest.co',
   'pinterest.co.in',
   'pinterest.co.kr',
   'pinterest.co.nz',
@@ -48,7 +50,11 @@ const PINTEREST_DOMAINS = [
   'pinterest.ph',
   'pinterest.pt',
   'pinterest.ru',
-  'pinterest.se'
+  'pinterest.se',
+  'pinterest.th',
+  'pinterest.tw',
+  'pinterest.uk',
+  'pinterest.vn'
 ]
 
 const test = memoizeOne(url => isUrlOnDomains(url, PINTEREST_DOMAINS))
