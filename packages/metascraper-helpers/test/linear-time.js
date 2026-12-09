@@ -39,6 +39,20 @@ const elapsed = fn => {
   return { result, ms: now() - start }
 }
 
+const BLOCKED_MS = 200
+
+const MAX_CPU_MS_WHILE_BLOCKED = 50
+
+const blockThread = ms =>
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+
+const testWithThreadCpuTime = process.threadCpuUsage ? test : test.skip
+
+testWithThreadCpuTime('elapsed counts CPU time, not time blocked', t => {
+  const { ms } = elapsed(() => blockThread(BLOCKED_MS))
+  t.true(ms < MAX_CPU_MS_WHILE_BLOCKED, `took ${ms.toFixed(0)}ms`)
+})
+
 const cases = [
   {
     name: 'extension of a long path segment',
