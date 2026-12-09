@@ -31,22 +31,54 @@ test('from a X profile', async t => {
 test('no profile title for routes that are not a profile', async t => {
   const metascraper = require('metascraper')([metascraperX()])
   const html = '<html></html>'
+  const reservedRoutes = [
+    'account',
+    'compose',
+    'explore',
+    'hashtag',
+    'home',
+    'i',
+    'intent',
+    'login',
+    'logout',
+    'messages',
+    'notifications',
+    'privacy',
+    'search',
+    'settings',
+    'share',
+    'signup',
+    'tos'
+  ]
   const urls = [
     'https://x.com/',
-    'https://x.com/home',
     'https://x.com/Home',
     'https://x.com/i/flow/login',
     'https://x.com/search?q=node',
-    'https://x.com/explore',
     'https://x.com/settings/account',
-    'https://x.com/hashtag/node'
+    'https://x.com/account/access',
+    'https://twitter.com/home',
+    'https://x.com/kiko-beats',
+    'https://x.com/kiko.beats',
+    'https://x.com/Abc_123_xyz_7890',
+    ...reservedRoutes.map(route => `https://x.com/${route}`)
   ]
   for (const url of urls) {
     const { title } = await metascraper({ url, html })
     t.is(title, null, url)
   }
-  const { title } = await metascraper({ url: 'https://x.com/kikobeats', html })
-  t.is(title, '@kikobeats on X')
+})
+
+test('profile title for any valid username', async t => {
+  const metascraper = require('metascraper')([metascraperX()])
+  const html = '<html></html>'
+  for (const username of ['kikobeats', 'Abc_123_xyz_789', 'x', '_1']) {
+    const { title } = await metascraper({
+      url: `https://x.com/${username}/status/1`,
+      html
+    })
+    t.is(title, `@${username} on X`, username)
+  }
 })
 
 test('from a X profile from og:image', async t => {

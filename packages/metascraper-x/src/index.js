@@ -27,6 +27,7 @@ const X_DOMAINS = ['twitter.com', 'x.com']
 const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/
 
 const RESERVED_ROUTES = new Set([
+  'account',
   'compose',
   'explore',
   'hashtag',
