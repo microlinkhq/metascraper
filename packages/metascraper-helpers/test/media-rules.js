@@ -74,3 +74,36 @@ test('createIframeBundle shares one iframe fetch across props', async t => {
   t.is(await findRule(bundle.video, args, 'video'), `${url}/v.mp4`)
   t.is(calls, 1)
 })
+
+const recordSelectors = html => {
+  const $ = cheerio.load(html)
+  const selectors = []
+  const spy = (selector, ...rest) => {
+    selectors.push(selector)
+    return $(selector, ...rest)
+  }
+  return { $: spy, selectors }
+}
+
+test('the type meta is only read when its source meta exists', async t => {
+  const page = recordSelectors('<p>no media</p>')
+  await findRule(mediaRules('video'), { htmlDom: page.$, url }, 'video')
+  const typeQueries = page.selectors.filter(selector =>
+    /og:video:type|twitter:player:stream:content_type/.test(selector)
+  )
+  t.deepEqual(typeQueries, [])
+
+  const withSource = recordSelectors('<meta property="og:video" content="/v">')
+  await findRule(mediaRules('video'), { htmlDom: withSource.$, url }, 'video')
+  t.true(
+    withSource.selectors.some(selector => selector.includes('og:video:type'))
+  )
+})
+
+test('a DOM node without a valid source does not hide a later one', async t => {
+  for (const kind of ['audio', 'video']) {
+    const ext = kind === 'audio' ? 'mp3' : 'mp4'
+    const html = `<${kind} src="/a.txt"></${kind}><${kind} src="/b.${ext}"></${kind}>`
+    t.is(await scrape(html, mediaRules(kind)), `${url}/b.${ext}`)
+  }
+})

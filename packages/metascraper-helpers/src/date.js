@@ -54,7 +54,7 @@ const timestampToMilliseconds = value => {
   if (magnitude >= MICROSECONDS_MAGNITUDE) {
     return Math.floor(value / MICROSECONDS_PER_MILLISECOND)
   }
-  if (!(value >= MILLISECONDS_MAGNITUDE)) {
+  if (magnitude < MILLISECONDS_MAGNITUDE) {
     return value * MILLISECONDS_PER_SECOND
   }
   return value

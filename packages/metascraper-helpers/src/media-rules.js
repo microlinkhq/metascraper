@@ -36,15 +36,11 @@ const mediaRules = kind => {
       }
 
   const fromDom = toRule((domNodes, opts) => {
-    const seen = new Set()
     for (const domNode of domNodes) {
-      const src = domNode?.attribs.src
-      const type = typeOf(domNode)
-      const key = `${src}::${type}`
-      if (seen.has(key)) continue
-      seen.add(key)
-
-      const result = validate(src, { type, ...opts })
+      const result = validate(domNode?.attribs.src, {
+        type: typeOf(domNode),
+        ...opts
+      })
       if (result !== undefined) return result
     }
   })

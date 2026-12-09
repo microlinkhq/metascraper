@@ -55,3 +55,10 @@ test('a missing rule nulls only its own property', async t => {
     })
   }
 })
+
+test('a rule-level `test` gates the rule when its bundle has none', async t => {
+  const gated = Object.assign(() => 'gated', { test: () => false })
+  const metascraper = createMetascraper([{ title: [gated, () => 'open'] }])
+
+  t.is((await metascraper({ url })).title, 'open')
+})

@@ -162,6 +162,21 @@ for (const [metaName, metaValue] of [
   })
 }
 
+for (const [metaName, metaValue] of [
+  ['test', () => true],
+  ['pkgName', 'own-rule']
+]) {
+  test(`keep a rule's own ${metaName} when its bundle sets none`, t => {
+    const ownRule = Object.assign(ruleReturning('inline-title-1'), {
+      [metaName]: metaValue
+    })
+
+    const merged = mergeRules([{ title: [ownRule] }], [])
+
+    t.is(findRules(merged, 'title')[0][metaName], metaValue)
+  })
+}
+
 test('does not mutate original rule objects', t => {
   const originalRule1 = { fn: () => 'value1', originalProp: 'unchanged' }
   const originalRule2 = { fn: () => 'value2', originalProp: 'unchanged' }

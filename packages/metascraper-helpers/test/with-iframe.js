@@ -265,3 +265,28 @@ test('a non-http media url behind an iframe yields nothing', async t => {
     t.is(await scrape('<iframe src="/player"></iframe>', rules), undefined)
   }
 })
+
+test('an iframe whose rules end on an empty value does not stop probing', async t => {
+  const probed = []
+  const rules = withIframe(
+    [({ htmlDom: $ }) => $('meta[property="og:video"]').attr('content') ?? ''],
+    async (_url, _$, src) => {
+      probed.push(src)
+      return cheerio.load(
+        src.endsWith('/ok')
+          ? '<meta property="og:video" content="/found.mp4">'
+          : ''
+      )
+    },
+    'video'
+  )
+
+  t.is(
+    await scrape(
+      '<iframe src="/empty"></iframe><iframe src="/ok"></iframe>',
+      rules
+    ),
+    '/found.mp4'
+  )
+  t.deepEqual(probed, [`${url}/empty`, `${url}/ok`])
+})
