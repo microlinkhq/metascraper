@@ -12,8 +12,8 @@ const toLogoUrl = ($, propName) => {
 
 module.exports = ({ filter } = {}) => {
   const mapper = filter
-    ? async value => {
-      const result = logoFn(value)
+    ? async (value, opts) => {
+      const result = logoFn(value, opts)
       return typeof result === 'string' ? await filter(result) : result
     }
     : logoFn
