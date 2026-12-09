@@ -34,8 +34,14 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
 module.exports = opts => {
   const fetchManifest = createFetchManifest(opts)
 
+  const manifestUrlOf = ($, url) => {
+    const href = $('link[rel="manifest"]').attr('href')
+    if (!href) return
+    return href.startsWith('data') ? href : normalizeUrl(url, href)
+  }
+
   const toManifest = ($, url) => {
-    const manifestUrl = $('link[rel="manifest"]').attr('href')
+    const manifestUrl = manifestUrlOf($, url)
     if (!manifestUrl) return
 
     if (manifestUrl.startsWith('data')) {
@@ -47,7 +53,12 @@ module.exports = opts => {
       }
     }
 
-    return fetchManifest(normalizeUrl(url, manifestUrl))
+    return fetchManifest(manifestUrl)
+  }
+
+  const iconBaseOf = ($, url) => {
+    const manifestUrl = manifestUrlOf($, url)
+    return manifestUrl.startsWith('data') ? url : manifestUrl
   }
 
   const manifest = composeRule(toManifest)
@@ -69,7 +80,7 @@ module.exports = opts => {
         .get('src')
         .value()
 
-      return logo(iconSrc, { url })
+      return logo(iconSrc, { url: iconBaseOf(htmlDom, url) })
     }
   }
 

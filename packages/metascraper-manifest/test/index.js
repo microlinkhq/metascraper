@@ -132,3 +132,41 @@ test('youtube.com', async t => {
   const metadata = await metascraper({ url, html })
   t.snapshot(metadata)
 })
+
+const { createServer } = require('http')
+const { once } = require('events')
+
+const serveManifest = async (t, manifest) => {
+  const server = createServer((req, res) => {
+    if (req.url === '/static/site.webmanifest') {
+      res.setHeader('content-type', 'application/manifest+json')
+      return res.end(JSON.stringify(manifest))
+    }
+    res.statusCode = 404
+    res.end()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.teardown(() => server.close())
+  return `http://127.0.0.1:${server.address().port}`
+}
+
+test('a relative icon src resolves against the manifest url', async t => {
+  const origin = await serveManifest(t, { icons: [{ src: 'icon-192.png', sizes: '192x192' }] })
+  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const { logo } = await metascraper({
+    url: `${origin}/page/`,
+    html: createHtml(['<link rel="manifest" href="/static/site.webmanifest">'])
+  })
+  t.is(logo, `${origin}/static/icon-192.png`)
+})
+
+test('a relative icon src in a data uri manifest resolves against the page url', async t => {
+  const manifest = Buffer.from(JSON.stringify({ icons: [{ src: 'icon.png', sizes: '192x192' }] })).toString('base64')
+  const metascraper = createMetascraper()
+  const { logo } = await metascraper({
+    url: 'https://example.com/page/',
+    html: createHtml([`<link rel="manifest" href="data:application/manifest+json;base64,${manifest}">`])
+  })
+  t.is(logo, 'https://example.com/page/icon.png')
+})
