@@ -15,3 +15,7 @@ test('false', t => {
     )
   )
 })
+
+test('false for a lookalike host on another tld', t => {
+  t.false(validator('https://instagram.xyz/p/CPeC-Eenc8l/'))
+})

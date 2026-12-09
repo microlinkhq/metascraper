@@ -6,9 +6,9 @@ const {
   date,
   getHtml,
   image,
+  isUrlOnDomains,
   logo,
   memoizeOne,
-  parseUrl,
   title,
   toRule
 } = require('@metascraper/helpers')
@@ -29,9 +29,9 @@ const firstImageVersion = html => {
   } catch {}
 }
 
-const test = memoizeOne(
-  url => parseUrl(url).domainWithoutSuffix === 'instagram'
-)
+const INSTAGRAM_DOMAINS = ['instagram.com']
+
+const test = memoizeOne(url => isUrlOnDomains(url, INSTAGRAM_DOMAINS))
 
 const getDescription = memoizeOne(
   (_, $) => $meta('og:description')($),
