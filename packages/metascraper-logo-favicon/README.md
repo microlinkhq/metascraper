@@ -50,12 +50,12 @@ Any option provided here will passed to [@keyvhq/memoize#options](https://github
 
 Type: `function`
 
-It will be used for picking the value to extract from a set of favicon detected on the markup.
+It picks the logo URL from the favicons detected on the markup. It receives the detected sizes and `{ resolveFaviconUrl, gotOpts, pickBiggerSize }`, and returns the URL, or a promise of it.
 
 ```js
-const pickFn = (sizes, { pickDefault }) => {
-  const appleTouchIcon = sizes.find((item) => item.rel.includes('apple'))
-  return (appleTouchIcon || pickDefault(sizes)).url
+const pickFn = (sizes, { pickBiggerSize, ...opts }) => {
+  const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
+  return appleTouchIcon ? appleTouchIcon.url : pickBiggerSize(sizes, opts)
 }
 
 const metascraper = require('metascraper')([
@@ -71,7 +71,7 @@ If you don't specific it, the favicon with the bigger size will be picked.
 
 Type: `function`
 
-It will be used to determine if a favicon URL is valid.
+It decides whether a favicon URL is valid. It receives the favicon URL, the content types its extension allows (a frozen array, or `undefined` when the extension has none to check), and `gotOpts`. It returns the response when the URL is a valid favicon, or `undefined`.
 
 ##### rootFavicon
 
