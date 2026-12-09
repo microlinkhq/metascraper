@@ -8,6 +8,9 @@ const { getAudio, getVideo } = require('../src')
 const hlsOnlyTrack = require('./fixtures/provider/soundcloud-flickermood.json')
 const previewTrack = require('./fixtures/provider/soundcloud-wake-me-up.json')
 const hlsOnlyVideo = require('./fixtures/provider/vimeo-m3u8.json')
+const dashAudioVideo = require('./fixtures/provider/vimeo.json')
+const podcast = require('./fixtures/provider/acast.json')
+const fileVideo = require('./fixtures/provider/twitter.json')
 
 const isPlaylist = url => new URL(url).pathname.endsWith('.m3u8')
 
@@ -18,10 +21,30 @@ const withLouderPlaylist = track => ({
   )
 })
 
+const withProtocol = (media, protocol) => ({
+  ...media,
+  formats: media.formats.map(format => ({ ...format, protocol }))
+})
+
+const withoutPlaylistExtension = track => ({
+  ...track,
+  formats: track.formats.map(format => ({
+    ...format,
+    url: format.url.replace('/playlist.m3u8', '/playlist')
+  }))
+})
+
+const rulesFor = (media, opts) =>
+  createRules({ ...opts, run: async () => media })
+
 test('audio is the best playlist by default when the track is only served as HLS', t => {
   const audio = getAudio(hlsOnlyTrack)
   t.true(isPlaylist(audio))
   t.true(audio.includes('/aac_160k/'))
+})
+
+test('audio is the best playlist with playlists explicitly enabled', t => {
+  t.true(isPlaylist(getAudio(hlsOnlyTrack, { playlists: true })))
 })
 
 test('audio is undefined without playlists when the track is only served as HLS', t => {
@@ -52,7 +75,63 @@ test('the playlists option reaches the rules and never yt-dlp', async t => {
     }
   })
 
-  t.is(await rules.audio({ url: 'https://soundcloud.com/forss/flickermood' }), undefined)
-  t.is(await rules.video({ url: 'https://soundcloud.com/forss/flickermood' }), undefined)
+  t.is(
+    await rules.audio({ url: 'https://soundcloud.com/forss/flickermood' }),
+    undefined
+  )
+  t.is(
+    await rules.video({ url: 'https://soundcloud.com/forss/flickermood' }),
+    undefined
+  )
   t.false(seenArgs.some(args => 'playlists' in args))
+})
+
+test('audio without playlists skips DASH manifests', t => {
+  t.true(new URL(getAudio(dashAudioVideo)).pathname.endsWith('.mpd'))
+  t.is(getAudio(dashAudioVideo, { playlists: false }), undefined)
+})
+
+test('audio without playlists skips HLS formats whose URL has no .m3u8 extension', t => {
+  const track = withoutPlaylistExtension(hlsOnlyTrack)
+  t.truthy(getAudio(track))
+  t.is(getAudio(track, { playlists: false }), undefined)
+})
+
+test('audio without playlists keeps files served over https or with no protocol', t => {
+  const expected = getAudio(podcast)
+  t.truthy(expected)
+  t.is(getAudio(podcast, { playlists: false }), expected)
+  t.is(podcast.protocol, 'https')
+  t.is(
+    getAudio({ ...podcast, protocol: undefined }, { playlists: false }),
+    expected
+  )
+})
+
+test('video without playlists skips formats served through a streaming protocol', t => {
+  const expected = getVideo(fileVideo)
+  t.truthy(expected)
+  t.is(getVideo(fileVideo, { playlists: false }), expected)
+  t.is(
+    getVideo(withProtocol(fileVideo, 'https'), { playlists: false }),
+    expected
+  )
+  t.is(
+    getVideo(withProtocol(fileVideo, 'm3u8_native'), { playlists: false }),
+    undefined
+  )
+  t.is(
+    getVideo(withProtocol(fileVideo, 'http_dash_segments'), {
+      playlists: false
+    }),
+    undefined
+  )
+})
+
+test('the rules allow playlists by default and when enabled', async t => {
+  const url = 'https://soundcloud.com/forss/flickermood'
+  for (const opts of [undefined, { playlists: true }]) {
+    t.true(isPlaylist(await rulesFor(hlsOnlyTrack, opts).audio({ url })))
+    t.true(isPlaylist(await rulesFor(hlsOnlyVideo, opts).video({ url })))
+  }
 })

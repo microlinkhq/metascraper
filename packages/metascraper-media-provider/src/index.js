@@ -40,6 +40,13 @@ const isM3u8 = ({ url }) => new URL(url).pathname.endsWith('.m3u8')
 
 const isMpd = ({ url }) => new URL(url).pathname.endsWith('.mpd')
 
+const FILE_PROTOCOLS = new Set(['http', 'https'])
+
+const isFile = format =>
+  FILE_PROTOCOLS.has(format.protocol ?? 'https') &&
+  !isM3u8(format) &&
+  !isMpd(format)
+
 const hasCodec = prop => format => format[prop] !== 'none'
 
 const hasAudioCodec = hasCodec('acodec')
@@ -80,7 +87,7 @@ const compareOrderByAsc = (left, right) => {
 
 const getFormatUrls =
   (basicFilters, { orderBy }) =>
-    (input, extraFilters, { isStream, playlists }) => {
+    (input, extraFilters, { isStream, playlists = true }) => {
       const filters = extraFilters.concat(basicFilters({ isStream, playlists }))
 
       const formats = get(input, 'formats') ||
@@ -115,7 +122,7 @@ const getFormatUrls =
       return !isEmpty(lastUrl) ? lastUrl : undefined
     }
 
-const VIDEO_FILTERS = ({ isStream }) =>
+const VIDEO_FILTERS = ({ isStream, playlists }) =>
   [
     isStream ? undefined : hasVideo,
     isMp4,
@@ -123,6 +130,7 @@ const VIDEO_FILTERS = ({ isStream }) =>
     negate(isDownloadable),
     isStream ? undefined : negate(isM3u8),
     negate(isMpd),
+    playlists ? undefined : isFile,
     isStream ? undefined : hasVideoCodec
   ].filter(Boolean)
 
@@ -131,7 +139,7 @@ const AUDIO_FILTERS = ({ playlists }) =>
     hasAudio,
     isHttps,
     negate(isDownloadable),
-    playlists ? undefined : negate(isM3u8),
+    playlists ? undefined : isFile,
     hasAudioCodec
   ].filter(Boolean)
 
@@ -140,8 +148,8 @@ const getVideoUrls = getFormatUrls(VIDEO_FILTERS, { orderBy: 'tbr' })
 const getAudioUrls = getFormatUrls(AUDIO_FILTERS, { orderBy: 'abr' })
 
 const getVideo = (data, { playlists = true } = {}) =>
-  getVideoUrls(data, [hasAudioCodec], { isStream: false }) ||
-  getVideoUrls(data, [], { isStream: false }) ||
+  getVideoUrls(data, [hasAudioCodec], { isStream: false, playlists }) ||
+  getVideoUrls(data, [], { isStream: false, playlists }) ||
   (playlists ? getVideoUrls(data, [], { isStream: true }) : undefined)
 
 const getAudio = (data, { playlists = true } = {}) =>

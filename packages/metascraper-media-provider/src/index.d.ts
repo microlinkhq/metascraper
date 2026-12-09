@@ -25,9 +25,9 @@ type Options = {
     opts: { timeout: number }
   ) => Promise<unknown>;
   /**
-   * Whether `audio` and `video` may be an HLS playlist (`.m3u8`) when no
-   * file matches. With `false`, `audio` skips playlists and `video` never
-   * falls back to the manifest.
+   * Whether `audio` and `video` may be a streaming playlist (HLS, DASH, or
+   * any format not fetched over plain `http`/`https`) when no file matches.
+   * With `false`, both are picked only among plain files.
    * @default true
    */
   playlists?: boolean;

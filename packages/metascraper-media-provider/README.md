@@ -46,7 +46,7 @@ The maximum time allowed to wait until considering the request as timed out.
 Type: `boolean`<br>
 Default: `true`
 
-Whether `audio` and `video` may be an HLS playlist (`.m3u8`) when the provider lists no file that matches. With `false`, `audio` is picked only among files, and `video` never falls back to the stream manifest, so either is `undefined` when the provider serves the media only as HLS:
+Whether `audio` and `video` may be a streaming playlist (HLS `.m3u8`, DASH `.mpd`, or any other format yt-dlp fetches through a protocol other than `http` or `https`) when the provider lists no file that matches. With `false`, both are picked only among plain files and `video` never falls back to the stream manifest, so either is `undefined` when the provider serves the media only as a stream:
 
 ```js
 const rules = require('metascraper-media-provider')({ playlists: false })
