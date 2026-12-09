@@ -1,5 +1,7 @@
 'use strict'
 
+const { mapValues } = require('lodash')
+
 const { findRule, has } = require('./rule')
 const { normalizeUrl } = require('./url')
 const loadIframe = require('./load-iframe')
@@ -64,8 +66,20 @@ const withIframe = (rules, getIframe, propName) => {
   })
 }
 
+const createIframeBundle =
+  (pkgName, rulesByProp) =>
+    ({ getIframe = defaultGetIframe } = {}) => {
+      const getIframeCached = createGetIframeCached(getIframe)
+      const rules = mapValues(rulesByProp, (propRules, propName) =>
+        withIframe(propRules, getIframeCached, propName)
+      )
+      rules.pkgName = pkgName
+      return rules
+    }
+
 module.exports = {
   createGetIframeCached,
+  createIframeBundle,
   defaultGetIframe,
   loadIframe,
   withIframe

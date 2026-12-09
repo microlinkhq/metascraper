@@ -51,8 +51,10 @@ const { memoizeOne } = require('./memoize')
 const { $jsonld, jsonld } = require('./jsonld')
 const { $filter, $meta, getHtml } = require('./dom')
 const { composeRule, findRule, has, toRule, validator } = require('./rule')
+const { mediaRules } = require('./media-rules')
 const {
   createGetIframeCached,
+  createIframeBundle,
   defaultGetIframe,
   loadIframe,
   withIframe
@@ -68,6 +70,7 @@ module.exports = {
   author,
   composeRule,
   createGetIframeCached,
+  createIframeBundle,
   date,
   defaultGetIframe,
   description,
@@ -99,6 +102,7 @@ module.exports = {
   lang,
   loadIframe,
   logo,
+  mediaRules,
   memoizeOne,
   mimeExtension,
   normalizeUrl,
