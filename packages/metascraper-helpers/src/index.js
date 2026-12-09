@@ -1,6 +1,6 @@
 'use strict'
 
-const { memoizeOne } = require('memoize-one')
+const { memoizeOne: memoizeOneLib } = require('memoize-one')
 const debug = require('debug-logfmt')('metascraper:find-rule')
 const condenseWhitespace = require('condense-whitespace').default
 const mime = require('mime').default
@@ -455,11 +455,15 @@ const title = (value, { removeSeparator = false, ...opts } = {}) =>
 const isMime = (contentType, type) =>
   type === get(EXTENSIONS, mimeExtension(contentType))
 
-memoizeOne.EqualityUrlAndHtmlDom = (newArgs, oldArgs) =>
+const EqualityUrlAndHtmlDom = (newArgs, oldArgs) =>
   newArgs[0] === oldArgs[0] && newArgs[1] === oldArgs[1]
 
-memoizeOne.EqualityFirstArgument = (newArgs, oldArgs) =>
-  newArgs[0] === oldArgs[0]
+const EqualityFirstArgument = (newArgs, oldArgs) => newArgs[0] === oldArgs[0]
+
+const memoizeOne = Object.assign((fn, isEqual) => memoizeOneLib(fn, isEqual), {
+  EqualityUrlAndHtmlDom,
+  EqualityFirstArgument
+})
 
 const parseJSON = text => {
   try {
@@ -490,7 +494,7 @@ const jsonld = memoizeOne(
       })
       .get()
       .filter(Boolean),
-  (newArgs, oldArgs) => newArgs[0] === oldArgs[0]
+  EqualityFirstArgument
 )
 
 /**
