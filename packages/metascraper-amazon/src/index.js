@@ -3,14 +3,14 @@
 const {
   $filter,
   author,
+  image,
   isUrl,
   isUrlOnDomains,
   lang,
   memoizeOne,
   parseUrl,
   title,
-  toRule,
-  url
+  toRule
 } = require('@metascraper/helpers')
 
 const AMAZON_SUFFIXES = [
@@ -79,16 +79,16 @@ const toAuthor = toRule(author)
 const toTitle = toRule(title, { removeSeparator: false })
 const toLang = toRule(lang)
 
-const linkedUrl = (value, opts) => {
-  const absolute = url(value, opts)
+const linkedImage = (value, opts) => {
+  const absolute = image(value, opts)
   return isUrl(absolute) ? absolute : undefined
 }
 
-const toLinkedUrl = toRule(linkedUrl)
+const toLinkedImage = toRule(linkedImage)
 
 const imageRules = () =>
   IMAGE_SELECTORS.flatMap(selector =>
-    IMAGE_ATTRIBUTES.map(name => toLinkedUrl($ => $(selector).attr(name)))
+    IMAGE_ATTRIBUTES.map(name => toLinkedImage($ => $(selector).attr(name)))
   )
 
 module.exports = () => {

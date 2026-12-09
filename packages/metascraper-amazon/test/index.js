@@ -185,6 +185,20 @@ for (const [name, attributes] of [
   })
 }
 
+test('skip a main image that is a video for its src', async t => {
+  const html = `<!DOCTYPE html><html><head></head><body>
+<img id="landingImage" data-old-hires="https://m.media-amazon.com/images/I/clip.mp4" src="https://m.media-amazon.com/images/I/product._AC_SX679_.jpg">
+</body></html>`
+  const metadata = await amazonOnly()({
+    html,
+    url: 'https://www.amazon.com/dp/B0123456789'
+  })
+  t.is(
+    metadata.image,
+    'https://m.media-amazon.com/images/I/product._AC_SX679_.jpg'
+  )
+})
+
 test('read the next main image selector behind a data uri', async t => {
   const html = `<!DOCTYPE html><html><head></head><body>
 <img class="a-dynamic-image" src="https://m.media-amazon.com/images/I/other._AC_SS260_.jpg">
