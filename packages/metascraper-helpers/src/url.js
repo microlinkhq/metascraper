@@ -17,6 +17,14 @@ const parseUrl = memoize(tldts.parse)
 const isUrl = (url, { relative = false } = {}) =>
   relative ? isRelativeUrl(url) : urlRegexForTest.test(url)
 
+const isUrlOnDomains = (url, domains) => {
+  const hostname = tldts.getHostname(url)
+  if (!hostname) return false
+  return domains.some(
+    domain => hostname === domain || hostname.endsWith(`.${domain}`)
+  )
+}
+
 const urlObject = (...args) => {
   try {
     return new URL(...args)
@@ -147,6 +155,7 @@ const url = (value, { url = '' } = {}) => {
 module.exports = {
   absoluteUrl,
   isUrl,
+  isUrlOnDomains,
   normalizeUrl,
   parseUrl,
   protocol,

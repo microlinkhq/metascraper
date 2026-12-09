@@ -6,6 +6,7 @@ const { getUrls } = require('./get-urls')
 const {
   absoluteUrl,
   isUrl,
+  isUrlOnDomains,
   normalizeUrl,
   parseUrl,
   protocol,
@@ -90,6 +91,7 @@ module.exports = {
   isPdfUrl,
   isString,
   isUrl,
+  isUrlOnDomains,
   isVideoExtension,
   isVideoUrl,
   iso6393,
