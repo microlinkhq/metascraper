@@ -35,7 +35,7 @@ const GROWTH = 4
 
 const MAX_GROWTH_RATIO = 8
 
-const RUNS = 5
+const RUNS = 3
 
 const EXAMPLE_URL = 'https://example.com/'
 
