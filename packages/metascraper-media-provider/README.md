@@ -20,13 +20,6 @@ $ npm install metascraper-media-provider --save
 
 #### options
 
-##### cacheDir
-
-Type: `string`
-
-It specifies cache based on file system to be used by [youtube-dl](youtube-dl).
-
-
 ##### retry
 
 Type: `number`<br>

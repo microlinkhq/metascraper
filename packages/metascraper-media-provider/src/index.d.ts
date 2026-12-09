@@ -1,12 +1,17 @@
+type Arguments = {
+  url: string;
+  flags: import('youtube-dl-exec').Flags;
+};
+
 type Options = {
   /**
-   * The directory where the youtube-dl binary will be downloaded.
-   * @default undefined
+   * Ignored: nothing reads it.
+   * @deprecated
    */
   cacheDir?: string;
   /**
-   * Whether to get the proxy from the environment variable.
-   * @default false
+   * Ignored: nothing reads it. Set a proxy from `args` instead.
+   * @deprecated
    */
   getProxy?: boolean;
   /**
@@ -19,10 +24,19 @@ type Options = {
    * @default 2
    */
   retry?: number;
+  /**
+   * Returns the URL and the youtube-dl flags of each attempt.
+   * @default ({ url, flags }) => ({ url, flags })
+   */
+  args?: (input: {
+    url: string;
+    flags: import('youtube-dl-exec').Flags;
+    retryCount: number;
+  }) => Arguments | Promise<Arguments>;
   run?: (
     url: string,
     flags: import('youtube-dl-exec').Flags,
-    opts: { timeout: number }
+    opts: import('child_process').SpawnOptions & { timeout: number }
   ) => Promise<unknown>;
   /**
    * Whether `audio` and `video` may be a streaming playlist (HLS, DASH, HDS,
@@ -39,8 +53,8 @@ type Options = {
    * Ignored: no request reads it.
    * @deprecated
    */
-  gotOpts?: import('got').Options;
-} & import('youtube-dl-exec').Flags;
+  gotOpts?: object;
+} & import('child_process').SpawnOptions;
 
 declare function rules(options?: Options): import('metascraper').Rules
 export = rules;

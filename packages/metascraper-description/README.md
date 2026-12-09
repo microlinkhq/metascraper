@@ -32,14 +32,14 @@ Truncate the value extracted to a maximum size.
 Type: `string`<br>
 Default: `'…'`
 
-Appended to a truncated description, and replaces a trailing `...`.
+Appended to a truncated description, and replaces a trailing `...` or `..`.
 
 ##### removeBy
 
 Type: `boolean`<br>
 Default: `false`
 
-Remove a leading "By" byline, such as `By Jane Doe`.
+Remove a leading "By" byline, such as `By Jane Doe`, or, when there is none, the first `@`, so `post by @jane` becomes `post by jane`.
 
 ##### removeSeparator
 
