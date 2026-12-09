@@ -26,11 +26,17 @@ const MICROSECONDS_PER_MS = 1000
 
 const opts = { url: 'https://example.com/' }
 
+const threadCpuMs = () => {
+  const { user, system } = process.threadCpuUsage()
+  return (user + system) / MICROSECONDS_PER_MS
+}
+
+const now = process.threadCpuUsage ? threadCpuMs : () => performance.now()
+
 const elapsed = fn => {
-  const start = process.threadCpuUsage()
+  const start = now()
   const result = fn()
-  const { user, system } = process.threadCpuUsage(start)
-  return { result, ms: (user + system) / MICROSECONDS_PER_MS }
+  return { result, ms: now() - start }
 }
 
 const cases = [
