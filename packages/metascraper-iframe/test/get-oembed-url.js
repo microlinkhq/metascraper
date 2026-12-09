@@ -52,3 +52,42 @@ test('an unresolvable href yields no oEmbed URL', t => {
   )
   t.is(getOembedUrl('https://example.com', $), undefined)
 })
+
+test('an href that fails to parse yields no oEmbed URL', t => {
+  const $ = cheerio.load(
+    '<link type="application/json+oembed" href="http://[bad">'
+  )
+  t.is(getOembedUrl('https://example.com', $), undefined)
+})
+
+test('prefer `application/json+oembed` over `text/xml+oembed`', t => {
+  const $ = cheerio.load(`
+    <link type="text/xml+oembed" href="https://example.com/xml">
+    <link type="application/json+oembed" href="https://example.com/json">
+  `)
+  t.is(getOembedUrl('https://example.com', $), 'https://example.com/json')
+})
+
+test('an unresolvable `application/json+oembed` falls back to `text/xml+oembed`', t => {
+  const $ = cheerio.load(`
+    <link type="application/json+oembed" href="javascript:void(0)">
+    <link type="text/xml+oembed" href="https://example.com/xml">
+  `)
+  t.is(getOembedUrl('https://example.com', $), 'https://example.com/xml')
+})
+
+test('an empty `application/json+oembed` href falls back to `text/xml+oembed`', t => {
+  const $ = cheerio.load(`
+    <link type="application/json+oembed" href="">
+    <link type="text/xml+oembed" href="https://example.com/xml">
+  `)
+  t.is(getOembedUrl('https://example.com', $), 'https://example.com/xml')
+})
+
+test('an unresolvable link falls back to the next link of the same type', t => {
+  const $ = cheerio.load(`
+    <link type="application/json+oembed" href="javascript:void(0)">
+    <link type="application/json+oembed" href="https://example.com/json">
+  `)
+  t.is(getOembedUrl('https://example.com', $), 'https://example.com/json')
+})

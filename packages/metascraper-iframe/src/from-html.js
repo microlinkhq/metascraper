@@ -5,15 +5,21 @@ const { forEach, get } = require('lodash')
 const pReflect = require('p-reflect')
 const got = require('@kikobeats/got')
 
+const OEMBED_LINK_TYPES = ['application/json+oembed', 'text/xml+oembed']
+
+const resolveOembedHref = (url, $) => {
+  for (const type of OEMBED_LINK_TYPES) {
+    for (const link of $(`link[type="${type}"]`).toArray()) {
+      const href = $(link).attr('href')
+      const resolvedHref = href && normalizeUrl(url, href)
+      if (resolvedHref) return resolvedHref
+    }
+  }
+}
+
 const getOembedUrl = memoizeOne(
   (url, $, iframe) => {
-    const oembedUrl =
-      $('link[type="application/json+oembed"]').attr('href') ||
-      $('link[type="text/xml+oembed"]').attr('href')
-
-    if (!oembedUrl) return
-
-    const resolvedOembedUrl = normalizeUrl(url, oembedUrl)
+    const resolvedOembedUrl = resolveOembedHref(url, $)
     if (!resolvedOembedUrl) return
 
     const oembedUrlObj = new URL(resolvedOembedUrl)
