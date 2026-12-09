@@ -23,8 +23,15 @@ const $filter = ($, matchedEl, fn = textOf) => {
 
 $filter.fn = textOf
 
-const $meta = attr => $ =>
-  $(`meta[name="${attr}" i], meta[property="${attr}" i]`).attr('content')
+const metaSelector = attr =>
+  `meta[name="${attr}" i], meta[property="${attr}" i]`
+
+const $meta = attr => $ => $(metaSelector(attr)).attr('content')
+
+const $metaAll = attr => $ =>
+  $(metaSelector(attr))
+    .map((_, element) => $(element).attr('content'))
+    .get()
 
 const getHtml = htmlDom => {
   if (!htmlCache.has(htmlDom)) {
@@ -33,4 +40,4 @@ const getHtml = htmlDom => {
   return htmlCache.get(htmlDom)
 }
 
-module.exports = { $filter, $meta, getHtml }
+module.exports = { $filter, $meta, $metaAll, getHtml }

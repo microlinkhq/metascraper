@@ -446,3 +446,22 @@ test('$jsonldValues reads every value of a property, nested and decoded, in docu
     'https://a.com/4.mp4'
   ])
 })
+
+test('$jsonldValues reads a nested value after a direct one on the same node', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const $ = cheerio.load(
+    '<script type="application/ld+json">{"contentUrl":"https://a.com/1.m3u8","video":{"contentUrl":"https://a.com/2.mp4"}}</script>'
+  )
+  t.deepEqual($jsonldValues('contentUrl')($), [
+    'https://a.com/1.m3u8',
+    'https://a.com/2.mp4'
+  ])
+})
+
+test('$metaAll reads every matching tag, by name or property, in order', t => {
+  const { $metaAll } = require('../src/dom')
+  const $ = cheerio.load(
+    '<meta property="og:video" content="a"><meta name="OG:VIDEO" content="b"><meta property="og:image" content="c">'
+  )
+  t.deepEqual($metaAll('og:video')($), ['a', 'b'])
+})

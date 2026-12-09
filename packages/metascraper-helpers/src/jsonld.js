@@ -117,12 +117,18 @@ const $jsonld = propName => $ => {
   return isString(value) ? decodeHTML(value) : value
 }
 
-const $jsonldValues = propName => $ => {
-  const props = propName.split('.')
-  return jsonld($)
-    .flatMap(item => searchSchemaResults(item, props, false))
-    .filter(isString)
-    .map(value => decodeHTML(value))
+const valuesOf = (data, prop) => {
+  if (Array.isArray(data)) return data.flatMap(item => valuesOf(item, prop))
+  if (data === null || typeof data !== 'object') return []
+  return [
+    ...[data[prop]].flat().filter(isString),
+    ...Object.keys(data)
+      .filter(key => !key.startsWith('@'))
+      .flatMap(key => valuesOf(data[key], prop))
+  ]
 }
+
+const $jsonldValues = prop => $ =>
+  valuesOf(jsonld($), prop).map(value => decodeHTML(value))
 
 module.exports = { $jsonld, $jsonldValues, jsonld }

@@ -154,6 +154,52 @@ test('with playlists: false audio skips playlists too', async t => {
   t.is(await scrape(html, mediaRules('audio', { playlists: false })), file)
 })
 
+test('with playlists: false every og:video and twitter:player:stream tag is a candidate', async t => {
+  for (const name of ['og:video', 'twitter:player:stream']) {
+    const html = `<meta property="${name}" content="${PLAYLIST}"><meta property="${name}" content="${FILE}">`
+    t.is(await scrape(html, mediaRules('video')), PLAYLIST, name)
+    t.is(
+      await scrape(html, mediaRules('video', { playlists: false })),
+      FILE,
+      name
+    )
+  }
+})
+
+test('by default an empty first og:video:secure_url falls through to og:video:url, not to a second og:video:secure_url', async t => {
+  const html = `<meta property="og:video:secure_url" content=""><meta property="og:video:secure_url" content="${PLAYLIST}"><meta property="og:video:url" content="${FILE}">`
+  t.is(await scrape(html, mediaRules('video')), FILE)
+})
+
+test('with playlists: false a nested JSON-LD contentUrl is read after a direct playlist on the same node', async t => {
+  const html = `<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"${PLAYLIST}","encoding":[{"@type":"MediaObject","contentUrl":"${FILE}"}]}</script>`
+  t.is(await scrape(html, mediaRules('video')), PLAYLIST)
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), FILE)
+})
+
+test('with playlists: false JSON-LD keeps the value $jsonld picks first', async t => {
+  const other = 'https://cdn.example.com/b.mp4'
+  const nested = `<script type="application/ld+json">{"@type":"Article","video":{"contentUrl":"${other}"}}</script>`
+  t.is(
+    await scrape(
+      nested + videoObject(FILE),
+      mediaRules('video', { playlists: false })
+    ),
+    FILE
+  )
+})
+
+test('a manifest name is a playlist only as a dotted suffix', async t => {
+  for (const file of [
+    'https://cdn.example.com/video/mpd',
+    'https://cdn.example.com/video/f4m',
+    'https://cdn.example.com/video/m3u8'
+  ]) {
+    const html = `<video><source src="${file}" type="video/mp4"></video>`
+    t.is(await scrape(html, mediaRules('video', { playlists: false })), file)
+  }
+})
+
 test('an unknown kind fails when the rules are built', t => {
   t.throws(() => mediaRules('image'), { instanceOf: TypeError })
 })
