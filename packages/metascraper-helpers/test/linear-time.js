@@ -22,12 +22,15 @@ const NESTED_LABELS = 'a.com.'.repeat(17) + '-'
 
 const LONG_WORD = 'a'.repeat(LONG)
 
+const MICROSECONDS_PER_MS = 1000
+
 const opts = { url: 'https://example.com/' }
 
 const elapsed = fn => {
-  const start = performance.now()
+  const start = process.cpuUsage()
   const result = fn()
-  return { result, ms: performance.now() - start }
+  const { user, system } = process.cpuUsage(start)
+  return { result, ms: (user + system) / MICROSECONDS_PER_MS }
 }
 
 const cases = [
