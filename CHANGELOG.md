@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.2](https://github.com/microlinkhq/metascraper/compare/v5.60.1...v5.60.2) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** read padded language codes in lang() ([#939](https://github.com/microlinkhq/metascraper/issues/939)) ([a3b0bae](https://github.com/microlinkhq/metascraper/commit/a3b0bae10a6b96d1cc0b270bff65011ffc32bc81)), closes [#923](https://github.com/microlinkhq/metascraper/issues/923)
+
 ## [5.60.1](https://github.com/microlinkhq/metascraper/compare/v5.60.0...v5.60.1) (2026-12-09)
 
 **Note:** Version bump only for package metascraper
