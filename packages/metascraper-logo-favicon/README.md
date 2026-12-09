@@ -71,7 +71,7 @@ If you don't specific it, the favicon with the bigger size will be picked.
 
 Type: `function`
 
-It will be used to determine if a favicon URL is valid.
+It decides whether a favicon URL is valid. It receives the favicon URL, the content types its extension allows (a frozen array, or `undefined` when the extension has none to check), and `gotOpts`. It returns the response when the URL is a valid favicon, or `undefined`.
 
 ##### rootFavicon
 
