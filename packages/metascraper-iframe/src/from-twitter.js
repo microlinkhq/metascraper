@@ -1,12 +1,12 @@
 'use strict'
 
-const { $meta, memoizeOne } = require('@metascraper/helpers')
-const { map } = require('lodash')
+const { $meta, memoizeOne, normalizeUrl } = require('@metascraper/helpers')
+const { escape, map } = require('lodash')
 
-const getPlayerUrl = memoizeOne(
-  (_, $) => $meta('twitter:player')($),
-  memoizeOne.EqualityUrlAndHtmlDom
-)
+const getPlayerUrl = memoizeOne((url, $) => {
+  const playerUrl = $meta('twitter:player')($)
+  return playerUrl && normalizeUrl(url, playerUrl)
+}, memoizeOne.EqualityUrlAndHtmlDom)
 
 const playerWidth = $ => $meta('twitter:player:width')($)
 
@@ -20,7 +20,8 @@ const fromTwitter =
 
       const props = map(
         { width: playerWidth(htmlDom), height: playerHeight(htmlDom), ...iframe },
-        (value, key) => (value === undefined ? value : `${key}="${value}"`)
+        (value, key) =>
+          value === undefined ? value : `${key}="${escape(value)}"`
       )
         .filter(Boolean)
         .join(' ')
