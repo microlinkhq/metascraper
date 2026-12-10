@@ -2,7 +2,7 @@
 
 const test = require('ava').default
 
-const { titleize } = require('..')
+const { titleize } = require('../src/text')
 
 test('remove unnecessary space', t => {
   t.is(titleize('     hello world         '), 'hello world')

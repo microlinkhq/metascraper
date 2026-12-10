@@ -6,7 +6,6 @@ const test = require('ava').default
 
 const {
   $jsonld,
-  absoluteUrl,
   audio,
   author,
   date,
@@ -15,21 +14,18 @@ const {
   getUrls,
   image,
   isAudioExtension,
-  isAudioUrl,
-  isAuthor,
-  isImageExtension,
-  isImageUrl,
   isMime,
-  isPdfExtension,
   isPdfUrl,
   isVideoExtension,
-  isVideoUrl,
   lang,
   normalizeUrl,
   protocol,
   url,
   video
 } = require('../src')
+const { absoluteUrl } = require('../src/url')
+const { isAudioUrl, isImageUrl, isVideoUrl } = require('../src/media')
+const { isAuthor } = require('../src/text')
 
 test('.getUrls', t => {
   t.deepEqual(getUrls(undefined), [])
@@ -451,19 +447,6 @@ test('.isAudioExtension', t => {
   t.true(isAudioExtension('demo.aac'))
   t.true(isAudioExtension('demo.wav'))
   t.true(isAudioExtension('demo.m4a'))
-})
-
-test('.isImageExtension', t => {
-  t.true(isImageExtension('https://microlink.io/demo.png'))
-  t.true(isImageExtension('demo.png'))
-  t.true(isImageExtension('demo.jpg'))
-  t.true(isImageExtension('demo.jpeg'))
-  t.true(isImageExtension('demo.gif'))
-})
-
-test('.isPdfExtension', t => {
-  t.true(isPdfExtension('https://microlink.io/demo.pdf'))
-  t.true(isPdfExtension('demo.pdf'))
 })
 
 test('.description', t => {

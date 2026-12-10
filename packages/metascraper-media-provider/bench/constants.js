@@ -6,13 +6,6 @@ module.exports = {
   killSignal: 'SIGKILL',
   reject: false,
 
-  gotOpts: {
-    timeout,
-    headers: {
-      'user-agent': 'googlebot'
-    }
-  },
-
   timeout,
   retry: 3,
   getUrl: uniqueRandomArray([

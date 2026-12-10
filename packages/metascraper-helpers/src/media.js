@@ -90,13 +90,6 @@ const isVideoExtension = createIsExtension(VIDEO)
 
 const isAudioExtension = createIsExtension(AUDIO)
 
-const isImageExtension = createIsExtension(IMAGE)
-
-const isPdfExtension = createIsExtension(PDF)
-
-const isMediaExtension = url =>
-  isImageExtension(url) || isVideoExtension(url) || isAudioExtension(url)
-
 const isContentType =
   extensions =>
     ({ type = '' } = {}) =>
@@ -146,12 +139,9 @@ module.exports = {
   imageExtensions,
   isAudioExtension,
   isAudioUrl,
-  isImageExtension,
   isImageUrl,
-  isMediaExtension,
   isMediaUrl,
   isMime,
-  isPdfExtension,
   isPdfUrl,
   isVideoExtension,
   isVideoUrl,

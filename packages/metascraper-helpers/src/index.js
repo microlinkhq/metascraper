@@ -1,10 +1,7 @@
 'use strict'
 
-const { isString } = require('lodash')
-
 const { getUrls } = require('./get-urls')
 const {
-  absoluteUrl,
   isUrl,
   isUrlOnDomains,
   normalizeUrl,
@@ -17,20 +14,13 @@ const {
   audio,
   audioExtensions,
   extension,
-  fileExtension,
   image,
   imageExtensions,
   isAudioExtension,
-  isAudioUrl,
-  isImageExtension,
-  isImageUrl,
-  isMediaExtension,
   isMediaUrl,
   isMime,
-  isPdfExtension,
   isPdfUrl,
   isVideoExtension,
-  isVideoUrl,
   logo,
   mimeExtension,
   video,
@@ -39,16 +29,14 @@ const {
 const {
   author,
   description,
-  isAuthor,
   iso6393,
   lang,
   publisher,
-  title,
-  titleize
+  title
 } = require('./text')
 const { date } = require('./date')
 const { memoizeOne } = require('./memoize')
-const { $jsonld, jsonld } = require('./jsonld')
+const { $jsonld } = require('./jsonld')
 const { $filter, $meta, getHtml } = require('./dom')
 const { composeRule, findRule, has, toRule, validator } = require('./rule')
 const { mediaRules } = require('./media-rules')
@@ -64,7 +52,6 @@ module.exports = {
   $filter,
   $jsonld,
   $meta,
-  absoluteUrl,
   audio,
   audioExtensions,
   author,
@@ -75,7 +62,6 @@ module.exports = {
   defaultGetIframe,
   description,
   extension,
-  fileExtension,
   findRule,
   getHtml,
   getUrls,
@@ -83,22 +69,13 @@ module.exports = {
   image,
   imageExtensions,
   isAudioExtension,
-  isAudioUrl,
-  isAuthor,
-  isImageExtension,
-  isImageUrl,
-  isMediaExtension,
   isMediaUrl,
   isMime,
-  isPdfExtension,
   isPdfUrl,
-  isString,
   isUrl,
   isUrlOnDomains,
   isVideoExtension,
-  isVideoUrl,
   iso6393,
-  jsonld,
   lang,
   loadIframe,
   logo,
@@ -111,7 +88,6 @@ module.exports = {
   publisher,
   sanetizeUrl,
   title,
-  titleize,
   toRule,
   url,
   validator,

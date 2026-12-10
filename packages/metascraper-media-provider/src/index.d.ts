@@ -5,16 +5,6 @@ type Arguments = {
 
 type Options = {
   /**
-   * Ignored: nothing reads it.
-   * @deprecated
-   */
-  cacheDir?: string;
-  /**
-   * Ignored: nothing reads it. Set a proxy from `args` instead.
-   * @deprecated
-   */
-  getProxy?: boolean;
-  /**
    * The timeout in milliseconds.
    * @default 30000
    */
@@ -49,11 +39,6 @@ type Options = {
    * @default true
    */
   playlists?: boolean;
-  /**
-   * Ignored: nothing reads it.
-   * @deprecated
-   */
-  gotOpts?: object;
 } & import('child_process').SpawnOptions;
 
 declare function rules(options?: Options): import('metascraper').Rules

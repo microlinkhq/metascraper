@@ -156,6 +156,10 @@ declare namespace createMetascraper {
      */
     pkgName?: string;
     /**
+     * Not allowed on a bundle: pass `validate` to the scrape call instead.
+     */
+    validate?: never;
+    /**
      * allow any other string key to be
      * a rule-function (for ad-hoc metadata),
      * or the special keys above.

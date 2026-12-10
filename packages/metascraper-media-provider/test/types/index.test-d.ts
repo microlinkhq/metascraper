@@ -27,6 +27,7 @@ metascraperMediaProvider({
   }
 })
 
-/* deprecated options still compile */
-metascraperMediaProvider({ gotOpts: {}, cacheDir: '/tmp', getProxy: true })
-expectError(metascraperMediaProvider({ gotOpts: 'fast' }))
+/* removed options are rejected */
+expectError(metascraperMediaProvider({ cacheDir: '/tmp' }))
+expectError(metascraperMediaProvider({ getProxy: true }))
+expectError(metascraperMediaProvider({ gotOpts: {} }))

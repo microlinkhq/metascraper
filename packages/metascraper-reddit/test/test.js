@@ -2,7 +2,7 @@
 
 const test = require('ava').default
 
-const { test: validator, previewUrl } = require('..')
+const { test: validator } = require('..')
 
 test('true for reddit.com', t => {
   t.true(
@@ -24,18 +24,27 @@ test('false', t => {
   )
 })
 
-test('previewUrl for string', t => {
+const scrapeImage = async ogImage => {
+  const metascraper = require('metascraper')([require('..')()])
+  const meta = ogImage ? `<meta property="og:image" content="${ogImage}">` : ''
+  const { image } = await metascraper({
+    url: 'https://www.reddit.com/r/node/comments/abc123/parse_json_safely/',
+    html: `<html><head>${meta}</head></html>`
+  })
+  return image
+}
+
+test('image is served through the microlink image proxy', async t => {
   t.is(
-    previewUrl('https://preview.redd.it/nodejs.png'),
+    await scrapeImage('https://preview.redd.it/nodejs.png'),
     'https://s.microlink.io/?c=1&o1=ro&url=https%3A%2F%2Fpreview.redd.it%2Fnodejs.png'
   )
 })
 
-test('previewUrl for string with query params', t => {
-  const output = previewUrl(
-    'https://preview.redd.it/image.jpg?width=640&format=pjpg'
+test('image keeps the query string of the original image', async t => {
+  const parsed = new URL(
+    await scrapeImage('https://preview.redd.it/image.jpg?width=640&format=pjpg')
   )
-  const parsed = new URL(output)
   t.is(
     parsed.searchParams.get('url'),
     'https://preview.redd.it/image.jpg?width=640&format=pjpg'
@@ -43,6 +52,6 @@ test('previewUrl for string with query params', t => {
   t.is(parsed.searchParams.get('format'), null)
 })
 
-test('previewUrl for non-string', t => {
-  t.is(previewUrl(null), undefined)
+test('image is null without og:image', async t => {
+  t.is(await scrapeImage(), null)
 })
