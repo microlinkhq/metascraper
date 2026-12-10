@@ -160,3 +160,22 @@ test('no validate is byte-identical to accepting every value', async t => {
     await scraper({ url, html })
   )
 })
+
+test('a bundle-level validate throws with the migration path', t => {
+  const bundle = { title: [() => 'title'], validate: () => true }
+  const error = t.throws(() => metascraper([bundle]), { instanceOf: TypeError })
+  t.true(error.message.includes('scrape call'))
+})
+
+test('an inline bundle-level validate throws with the migration path', async t => {
+  const scrape = metascraper([{ title: [() => 'title'] }])
+  const error = await t.throwsAsync(
+    scrape({
+      url: 'https://example.com',
+      html: '<html></html>',
+      rules: [{ description: [() => 'x'], validate: () => true }]
+    }),
+    { instanceOf: TypeError }
+  )
+  t.true(error.message.includes('scrape call'))
+})

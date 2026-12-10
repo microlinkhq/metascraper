@@ -8,11 +8,16 @@ const withBundleMeta = (rule, test, pkgName) =>
     pkgName: pkgName || rule?.pkgName
   })
 
-const bundleEntries = ({ test, pkgName, validate: _validate, ...props }) =>
-  Object.entries(props).map(([propName, rules]) => [
+const BUNDLE_VALIDATE_ERROR =
+  'A rule bundle cannot set `validate`: pass it to the scrape call instead, as metascraper({ url, html, validate })'
+
+const bundleEntries = ({ test, pkgName, ...props }) => {
+  if ('validate' in props) throw new TypeError(BUNDLE_VALIDATE_ERROR)
+  return Object.entries(props).map(([propName, rules]) => [
     propName,
     castArray(rules).map(rule => withBundleMeta(rule, test, pkgName))
   ])
+}
 
 const loadRules = bundles => {
   const rulesByProp = {}

@@ -1,3 +1,4 @@
+import { expectError } from 'tsd'
 import createMetascraper from '../../src'
 
 /* basic */
@@ -53,3 +54,7 @@ await metascraper({
   html: '',
   validate: (value, { propName, url }) => propName !== 'logo' || value !== url
 })
+
+/* bundle-level validate is rejected */
+
+expectError(createMetascraper([{ title: [() => 'title'], validate: () => true }]))
