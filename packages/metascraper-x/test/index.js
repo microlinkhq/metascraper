@@ -4,7 +4,7 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const metascraperX = require('metascraper-x')
+const metascraperX = require('..')
 
 const createMetascraper = (...args) =>
   require('metascraper')([

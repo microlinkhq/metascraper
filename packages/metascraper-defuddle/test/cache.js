@@ -8,7 +8,7 @@ const path = require('path')
 const fs = require('fs')
 const { load } = require('cheerio')
 
-const metascraperDefuddle = require('metascraper-defuddle')
+const metascraperDefuddle = require('..')
 
 test('re-extracts when options differ for the same html', async t => {
   const url = 'https://example.com/article'

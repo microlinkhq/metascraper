@@ -33,7 +33,9 @@
     "@metascraper/helpers": "workspace:*"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-readability": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -42,7 +44,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT"
 }

@@ -4,7 +4,7 @@ const test = require('ava').default
 const path = require('path')
 const fs = require('fs')
 
-const metascraper = require('metascraper')([require('metascraper-defuddle')()])
+const metascraper = require('metascraper')([require('..')()])
 
 test('extracts metadata from article HTML', async t => {
   const url = 'https://example.com/article'

@@ -35,7 +35,13 @@
   },
   "devDependencies": {
     "ava": "8",
-    "cheerio": "latest"
+    "cheerio": "latest",
+    "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -44,7 +50,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT"
 }

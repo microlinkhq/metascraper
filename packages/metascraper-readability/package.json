@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "ava": "8",
+    "cheerio": "~1.2.0",
     "metascraper": "workspace:*",
     "tsd": "latest"
   },
@@ -50,7 +51,7 @@
   "scripts": {
     "lint": "tsd",
     "pretest": "npm run lint",
-    "test": "NODE_PATH=.. TZ=UTC ava"
+    "test": "TZ=UTC ava"
   },
   "license": "MIT",
   "ava": {

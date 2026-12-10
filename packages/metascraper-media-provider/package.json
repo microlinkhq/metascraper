@@ -43,6 +43,15 @@
     "@types/node": "latest",
     "ava": "8",
     "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-logo": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*",
     "pretty-ms": "latest",
     "tsd": "latest",
     "unique-random-array": "4"
@@ -56,7 +65,7 @@
   "scripts": {
     "lint": "tsd",
     "pretest": "npm run lint",
-    "test": "NODE_PATH=.. TZ=UTC DEBUG='metascraper-media-provider*,-metascraper-media-provider:provider*' ava --timeout 30s"
+    "test": "TZ=UTC DEBUG='metascraper-media-provider*,-metascraper-media-provider:provider*' ava --timeout 30s"
   },
   "license": "MIT",
   "ava": {

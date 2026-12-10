@@ -34,7 +34,9 @@
     "@metascraper/helpers": "workspace:*"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "cheerio": "~1.2.0",
+    "metascraper": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -43,7 +45,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT"
 }

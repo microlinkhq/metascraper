@@ -5,7 +5,7 @@ const { resolve } = require('path')
 const test = require('ava').default
 
 const metascraper = require('metascraper')([
-  require('metascraper-soundcloud')(),
+  require('..')(),
   require('metascraper-author')(),
   require('metascraper-date')(),
   require('metascraper-description')(),
