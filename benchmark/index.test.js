@@ -24,10 +24,29 @@ const ARTICLE = `<!doctype html>
     <meta property="og:image" content="https://example.com/cover.png" />
     <meta property="og:url" content="https://example.com/article" />
     <meta property="og:site_name" content="Example" />
+    <meta property="article:published_time" content="2016-01-02T00:00:00.000Z" />
     <meta name="author" content="Jane Doe" />
   </head>
   <body><article><h1>Benchmark article</h1><p>Body text.</p></article></body>
 </html>`
+
+const TWITTER_ARTICLE = `<!doctype html>
+<html>
+  <head>
+    <meta name="twitter:creator" content="@jane" />
+    <meta name="twitter:site" content="@example" />
+    <meta name="twitter:title" content="Twitter article" />
+    <meta name="twitter:description" content="A card to scrape" />
+    <meta name="twitter:image" content="https://example.com/card.png" />
+  </head>
+  <body></body>
+</html>`
+
+const MEASURED_FIELDS = [
+  ...readFileSync(path.resolve(__dirname, 'README.md'), 'utf8').matchAll(
+    /^###### `(\w+)`$/gm
+  )
+].map(([, field]) => field)
 
 const NEVER_RESPONDS_MS = 60000
 
@@ -103,13 +122,17 @@ test('getPages skips the pages it cannot reach', async t => {
   assert.deepEqual(logs(), [`Skipping ${unresolvable}: ENOTFOUND`])
 })
 
-test('getPages skips the pages that do not answer in time', async t => {
-  const logs = captureLogs(t)
-  assert.deepEqual(await getPages([`${origin}/hang`], 100), [])
-  assert.deepEqual(logs(), [
-    `Skipping ${origin}/hang: The operation was aborted due to timeout`
-  ])
-})
+test(
+  'getPages skips the pages that do not answer in time',
+  { timeout: 5000 },
+  async t => {
+    const logs = captureLogs(t)
+    assert.deepEqual(await getPages([`${origin}/hang`], 100), [])
+    assert.deepEqual(logs(), [
+      `Skipping ${origin}/hang: The operation was aborted due to timeout`
+    ])
+  }
+)
 
 test('withTimeout resolves with the value when it settles in time', async () => {
   assert.equal(await withTimeout(Promise.resolve('value'), 1000), 'value')
@@ -179,14 +202,55 @@ test('getScrapersResults reports how many pages each scraper failed', async t =>
 })
 
 for (const SCRAPER of SCRAPERS) {
-  test(`${SCRAPER.name} reads the title and image of an article`, async () => {
+  test(`${SCRAPER.name} reads an article and reports every measured field`, async () => {
     const url = `${origin}/article`
     const [result] = await getScraperResults(SCRAPER, [url], [ARTICLE])
     assert.equal(result.error, undefined)
     assert.equal(result.title, 'Benchmark article')
     assert.equal(result.image, 'https://example.com/cover.png')
+    const unreported = MEASURED_FIELDS.filter(field => !(field in result))
+    assert.deepEqual(unreported, [])
   })
 }
+
+test('metascraper reads every measured field of an article', async () => {
+  const metascraper = SCRAPERS.find(SCRAPER => SCRAPER.name === 'metascraper')
+  const [result] = await getScraperResults(
+    metascraper,
+    ['https://example.com/article'],
+    [ARTICLE]
+  )
+  const missing = MEASURED_FIELDS.filter(field => !result[field])
+  assert.deepEqual(missing, [])
+})
+
+test('open-graph-scraper reads every field of the Open Graph tags', async () => {
+  const ogs = SCRAPERS.find(SCRAPER => SCRAPER.name === 'open-graph-scraper')
+  const [result] = await getScraperResults(ogs, [origin], [ARTICLE])
+  assert.deepEqual(result, {
+    author: null,
+    date: '2016-01-02T00:00:00.000Z',
+    description: 'An article to scrape',
+    image: 'https://example.com/cover.png',
+    publisher: 'Example',
+    title: 'Benchmark article',
+    url: 'https://example.com/article'
+  })
+})
+
+test('open-graph-scraper falls back to the Twitter card tags', async () => {
+  const ogs = SCRAPERS.find(SCRAPER => SCRAPER.name === 'open-graph-scraper')
+  const [result] = await getScraperResults(ogs, [origin], [TWITTER_ARTICLE])
+  assert.deepEqual(result, {
+    author: '@jane',
+    date: null,
+    description: 'A card to scrape',
+    image: 'https://example.com/card.png',
+    publisher: '@example',
+    title: 'Twitter article',
+    url: null
+  })
+})
 
 test('package.json depends on exactly the modules the scrapers load', () => {
   const source = readFileSync(path.resolve(__dirname, 'scrapers.js'), 'utf8')

@@ -59,6 +59,7 @@ module.exports = [
         require('metascraper-description')(),
         require('metascraper-image')(),
         require('metascraper-logo')(),
+        require('metascraper-publisher')(),
         require('metascraper-title')(),
         require('metascraper-url')()
       ])({ html, url })
@@ -110,41 +111,20 @@ module.exports = [
     name: 'open-graph-scraper',
 
     scrape (Module, url, html) {
-      return Module({ html }).then(({ result }) => ({
-        success: result.success,
-        data: {
-          ...result,
-          ogImage: result.ogImage?.[0],
-          twitterImage: result.twitterImage?.[0]
-        }
-      }))
+      return Module({ html }).then(({ result }) => result)
     },
 
     normalize (results) {
       return {
-        author: (results.success && results.data.twitterCreator) || null,
-        date: (results.success && results.data.ogPublishedTime) || null,
+        author: results.twitterCreator || null,
+        date: results.articlePublishedTime || null,
         description:
-          (results.success && results.data.ogDescription) ||
-          (results.success && results.data.twitterDescription) ||
-          null,
+          results.ogDescription || results.twitterDescription || null,
         image:
-          (results.success &&
-            results.data.ogImage &&
-            results.data.ogImage.url) ||
-          (results.success &&
-            results.data.twitterImage &&
-            results.data.twitterImage.url) ||
-          null,
-        publisher:
-          (results.success && results.data.ogSiteName) ||
-          (results.success && results.data.twitterSite) ||
-          null,
-        title:
-          (results.success && results.data.ogTitle) ||
-          (results.success && results.data.twitterTitle) ||
-          null,
-        url: (results.success && results.data.ogUrl) || null
+          results.ogImage?.[0]?.url || results.twitterImage?.[0]?.url || null,
+        publisher: results.ogSiteName || results.twitterSite || null,
+        title: results.ogTitle || results.twitterTitle || null,
+        url: results.ogUrl || null
       }
     }
   },
