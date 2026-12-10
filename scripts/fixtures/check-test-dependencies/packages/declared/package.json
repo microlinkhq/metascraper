@@ -1,0 +1,10 @@
+{
+  "name": "declared",
+  "dependencies": {
+    "@scope/dependency": "1.0.0"
+  },
+  "devDependencies": {
+    "dev-dependency": "1.0.0",
+    "fixture-plugin": "1.0.0"
+  }
+}

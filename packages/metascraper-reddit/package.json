@@ -2,7 +2,7 @@
   "name": "metascraper-reddit",
   "description": "Metascraper rules tailored for Reddit pages — richer metadata than generic HTML parsers.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-reddit",
-  "version": "6.0.1",
+  "version": "6.0.4",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -34,7 +34,16 @@
     "@metascraper/helpers": "workspace:*"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -43,7 +52,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT"
 }

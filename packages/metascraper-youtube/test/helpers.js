@@ -1,6 +1,6 @@
 'use strict'
 
-const metascraperYoutube = require('metascraper-youtube')
+const metascraperYoutube = require('..')
 
 const metascraper = require('metascraper')([
   metascraperYoutube(),

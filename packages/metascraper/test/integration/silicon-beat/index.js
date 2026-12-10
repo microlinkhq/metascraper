@@ -4,25 +4,17 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const metascraper = require('../../..')([
-  require('metascraper-author')(),
-  require('metascraper-date')(),
-  require('metascraper-description')(),
-  require('metascraper-audio')(),
-  require('metascraper-video')(),
-  require('metascraper-image')(),
-  require('metascraper-lang')(),
-  require('metascraper-logo')(),
-  require('metascraper-publisher')(),
-  require('metascraper-title')(),
-  require('metascraper-url')(),
-  require('metascraper-readability')()
-])
+const { createMetascraper, withoutPlugins } = require('../helpers/bundle')
+const { getCase } = require('../helpers/cases')
 
-const url = 'http://www.siliconbeat.com/2016/04/19/time-come-woman'
+const metascraper = createMetascraper(
+  withoutPlugins('metascraper-logo-favicon', 'metascraper-manifest')
+)
+
+const { url, input } = getCase('silicon-beat')
 
 test('silicon-beat', async t => {
-  const html = await readFile(resolve(__dirname, 'input.html'))
+  const html = await readFile(resolve(__dirname, '..', input))
   const { logo, ...metadata } = await metascraper({ html, url })
   t.is(logo, null)
   t.snapshot(metadata)

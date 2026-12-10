@@ -2,7 +2,7 @@
   "name": "metascraper-youtube",
   "description": "Metascraper rules tailored for YouTube pages — richer metadata than generic HTML parsers.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-youtube",
-  "version": "6.0.1",
+  "version": "6.0.4",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -39,6 +39,16 @@
   "devDependencies": {
     "ava": "8",
     "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-logo": "workspace:*",
+    "metascraper-logo-favicon": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*",
     "tsd": "latest"
   },
   "engines": {
@@ -50,7 +60,7 @@
   "scripts": {
     "lint": "tsd",
     "pretest": "npm run lint",
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
   "ava": {

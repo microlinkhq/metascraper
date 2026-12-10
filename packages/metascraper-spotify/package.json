@@ -2,7 +2,7 @@
   "name": "metascraper-spotify",
   "description": "Metascraper rules tailored for Spotify pages — richer metadata than generic HTML parsers.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-spotify",
-  "version": "6.0.1",
+  "version": "6.0.4",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -40,7 +40,16 @@
   "devDependencies": {
     "ava": "8",
     "kind-of": "latest",
-    "lodash": "latest"
+    "lodash": "latest",
+    "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -49,7 +58,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
   "ava": {

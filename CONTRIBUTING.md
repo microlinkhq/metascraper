@@ -103,6 +103,8 @@ This is useful for verifying rule precedence and detecting slow rules.
 
 Since the order of the rules is important, testing it is also an important thing in order to be sure more popular rules are executed first over less popular rules.
 
+Declare every package your tests load in the `devDependencies` of the package that owns the tests: `metascraper` and any sibling plugin as `"workspace:*"`. Load the package under test by relative path (`require('..')`), not by its own name. `pnpm lint` fails when a test loads a package its `package.json` does not declare. It reads `require('x')`, `import 'x'`, `import('x')`, `from 'x'`, and any string naming a workspace package. It does not count `require.resolve('x', { paths })`, which loads `x` from another package's location to share that package's instance.
+
 ### Writing Unitary Test
 
 Just write some HTML markup and as many tests as you need in order to determine the rules are sorted correctly:
@@ -112,7 +114,7 @@ Just write some HTML markup and as many tests as you need in order to determine 
 const should = require('should')
 const metascraper = require('metascraper')([
   // loading our rules!
-  require('metascraper-logo')()
+  require('../..')()
 ])
 
 describe('metascraper-logo', () => {
@@ -163,7 +165,7 @@ const fs = require('fs')
 
 const metascraper = require('metascraper')([
   // loading our rules!
-  require('metascraper-logo')()
+  require('../..')()
 ])
 
 describe('metascraper-logo', () => {
@@ -174,3 +176,12 @@ describe('metascraper-logo', () => {
   })
 })
 ```
+
+## Website
+
+[metascraper.js.org](https://metascraper.js.org) is served by GitHub Pages straight from the root of `master`: `index.html`, `CNAME`, `.nojekyll` and the `static/` folder. `index.html` is a [docsify](https://docsify.js.org) shell that renders `README.md` in the browser, along with the Markdown files it links to (this one and `benchmark/README.md`), so a change to any of them changes the website as soon as it lands on `master`.
+
+Pages publishes the files as they are, with no build step (`.nojekyll` turns Jekyll off). That is why the website toolchain lives in the root `package.json` (`browser-sync`, `concurrently`, `cssnano`, `cssnano-preset-advanced`, `gulp`, `gulp-concat`, `gulp-postcss`, `gulp-uglify`, `postcss` and `postcss-focus`), and why its output, `static/main.min.js` and `static/style.min.css`, is committed.
+
+- `pnpm dev` rebuilds `src/css` and `src/js` on change and serves the site locally.
+- `pnpm build` writes the minified files to `static/`. Commit them with the source change, or the live site keeps the old ones. The toolchain versions float and no lockfile is committed, so a build can also rewrite output whose source you did not touch: read the `static/` diff before you commit it.

@@ -2,7 +2,7 @@
   "name": "metascraper-author",
   "description": "Metascraper rule to extract the author from HTML using Open Graph, JSON-LD, and fallback selectors.",
   "homepage": "https://metascraper.js.org",
-  "version": "6.0.1",
+  "version": "6.0.4",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -33,7 +33,9 @@
     "@metascraper/helpers": "workspace:*"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-readability": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -42,7 +44,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT"
 }

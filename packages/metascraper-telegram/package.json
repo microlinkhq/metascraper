@@ -2,7 +2,7 @@
   "name": "metascraper-telegram",
   "description": "Metascraper rules tailored for Telegram pages — richer metadata than generic HTML parsers.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-telegram",
-  "version": "6.0.1",
+  "version": "6.0.4",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -38,7 +38,18 @@
     "p-reflect": "~3.1.0"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-logo": "workspace:*",
+    "metascraper-logo-favicon": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -47,7 +58,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s --serial --no-worker-threads"
+    "test": "TZ=UTC ava --timeout 15s --serial --no-worker-threads"
   },
   "license": "MIT"
 }

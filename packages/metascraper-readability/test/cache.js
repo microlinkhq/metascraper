@@ -4,10 +4,9 @@ const test = require('ava').default
 const { Readability } = require('@mozilla/readability')
 const { load } = require('cheerio')
 
-const createMetascraper = opts =>
-  require('metascraper')([require('metascraper-readability')(opts)])
+const createMetascraper = opts => require('metascraper')([require('..')(opts)])
 
-const { readability } = require('metascraper-readability')
+const { readability } = require('..')
 
 const toHtml = index => `<html><head><title>Page ${index}</title></head>
 <body><article><p>${`Paragraph ${index} of example text for reading. `.repeat(
@@ -62,7 +61,7 @@ const countParses = t => {
 
 test.serial('interleaved scrapes parse each page once', async t => {
   const counter = countParses(t)
-  const rules = require('metascraper-readability')()
+  const rules = require('..')()
   const pages = [0, 1, 2, 3].map(index => ({
     url: `https://example.com/${index}`,
     htmlDom: load(toHtml(index))
@@ -82,7 +81,7 @@ test.serial('interleaved scrapes parse each page once', async t => {
 
 test.serial('the same document at another url parses again', async t => {
   const counter = countParses(t)
-  const rules = require('metascraper-readability')()
+  const rules = require('..')()
   const htmlDom = load(toHtml('shared'))
   for (const url of [
     'https://one.example/post',

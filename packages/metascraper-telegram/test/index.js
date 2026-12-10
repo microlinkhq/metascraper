@@ -33,7 +33,7 @@ const getIframe = async (url, $) => {
 
 const createMetascraper = (opts = {}) =>
   require('metascraper')([
-    require('metascraper-telegram')({ getIframe, ...opts }),
+    require('..')({ getIframe, ...opts }),
     require('metascraper-author')(),
     require('metascraper-date')(),
     require('metascraper-description')(),
@@ -47,7 +47,7 @@ const createMetascraper = (opts = {}) =>
   ])
 
 const createTelegramMetascraper = (...args) =>
-  require('metascraper')([require('metascraper-telegram')(...args)])
+  require('metascraper')([require('..')(...args)])
 
 test('avoid non allowed URLs', async t => {
   const html = await readFile(resolve(__dirname, 'fixtures/channel.html'))

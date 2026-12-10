@@ -4,27 +4,15 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const metascraper = require('../../..')([
-  require('metascraper-author')(),
-  require('metascraper-date')(),
-  require('metascraper-description')(),
-  require('metascraper-audio')(),
-  require('metascraper-video')(),
-  require('metascraper-image')(),
-  require('metascraper-lang')(),
-  require('metascraper-logo')(),
-  require('metascraper-logo-favicon')(),
-  require('metascraper-manifest')(),
-  require('metascraper-publisher')(),
-  require('metascraper-title')(),
-  require('metascraper-url')(),
-  require('metascraper-readability')()
-])
+const { createMetascraper } = require('../helpers/bundle')
+const { getCase } = require('../helpers/cases')
 
-const url = 'https://fortune.com/2015/10/05/hackerrank-recruiting-tool/'
+const metascraper = createMetascraper()
+
+const { url, input } = getCase('fortune')
 
 test('fortune', async t => {
-  const html = await readFile(resolve(__dirname, 'input.html'))
+  const html = await readFile(resolve(__dirname, '..', input))
   const metadata = await metascraper({ html, url })
   t.is(metadata.audio, null)
   t.is(metadata.author, 'Kia Kokalitcheva')
