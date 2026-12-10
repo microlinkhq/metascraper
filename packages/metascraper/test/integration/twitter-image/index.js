@@ -4,26 +4,10 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const { createMetascraper } = require('../helpers/bundle')
+const { createMetascraper, DEFAULT_PLUGINS } = require('../helpers/bundle')
 const { getCase } = require('../helpers/cases')
 
-const metascraper = createMetascraper([
-  'metascraper-x',
-  'metascraper-author',
-  'metascraper-date',
-  'metascraper-description',
-  'metascraper-audio',
-  'metascraper-video',
-  'metascraper-image',
-  'metascraper-lang',
-  'metascraper-logo',
-  'metascraper-logo-favicon',
-  'metascraper-manifest',
-  'metascraper-publisher',
-  'metascraper-title',
-  'metascraper-url',
-  'metascraper-readability'
-])
+const metascraper = createMetascraper(['metascraper-x', ...DEFAULT_PLUGINS])
 
 const { url, input } = getCase('x.com (tweet with image)')
 
