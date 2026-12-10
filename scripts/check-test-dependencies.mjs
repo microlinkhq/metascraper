@@ -1,14 +1,13 @@
 import { readdir, readFile } from 'fs/promises'
 import { existsSync } from 'fs'
 import { isBuiltin } from 'module'
-import { dirname, join, relative } from 'path'
-import { fileURLToPath } from 'url'
+import { join, relative } from 'path'
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = process.cwd()
 const PACKAGES_PATH = join(ROOT, 'packages')
 const TEST_FILE = /\.(js|ts)$/
-const BARE_SPECIFIER =
-  /(?:(require\.resolve)\(|require\(|\bfrom\s+)'([^'./][^']*)'(,?)/g
+const BARE_SPECIFIER = /(?:\brequire\(|\bfrom\s+)'([^'./][^']*)'/g
+const STRING_LITERAL = /'([^'\n]+)'/g
 
 const toPackageName = specifier => {
   const segments = specifier.split('/')
@@ -17,6 +16,9 @@ const toPackageName = specifier => {
     : segments[0]
 }
 
+const readPackage = async dir =>
+  JSON.parse(await readFile(join(dir, 'package.json')))
+
 const listTestFiles = async dir => {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true })
   return entries
@@ -24,40 +26,55 @@ const listTestFiles = async dir => {
     .map(entry => join(entry.parentPath, entry.name))
 }
 
-const importedPackages = source =>
+const requiredPackages = source =>
   [...source.matchAll(BARE_SPECIFIER)]
-    .filter(([, resolve, , withOptions]) => !(resolve && withOptions))
-    .map(([, , specifier]) => specifier)
+    .map(([, specifier]) => specifier)
     .filter(specifier => !isBuiltin(specifier))
     .map(toPackageName)
 
-const undeclaredTestImports = async packageDir => {
-  const pkg = JSON.parse(await readFile(join(packageDir, 'package.json')))
+const namedWorkspacePackages = (source, workspaceNames, ownName) =>
+  [...source.matchAll(STRING_LITERAL)]
+    .map(([, literal]) => literal)
+    .filter(literal => workspaceNames.has(literal) && literal !== ownName)
+
+const undeclaredTestImports = async (packageDir, workspaceNames) => {
   const testDir = join(packageDir, 'test')
   if (!existsSync(testDir)) return []
+  const pkg = await readPackage(packageDir)
   const declared = new Set(
     Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
   )
   const files = await listTestFiles(testDir)
-  const imports = await Promise.all(
-    files.map(async file => ({
-      file: relative(ROOT, file),
-      names: importedPackages(await readFile(file, 'utf8'))
-    }))
+  const problems = await Promise.all(
+    files.map(async file => {
+      const source = await readFile(file, 'utf8')
+      const names = new Set([
+        ...requiredPackages(source),
+        ...namedWorkspacePackages(source, workspaceNames, pkg.name)
+      ])
+      return [...names]
+        .filter(name => !declared.has(name))
+        .map(name => ({
+          file: relative(ROOT, file),
+          name,
+          self: name === pkg.name
+        }))
+    })
   )
-  return imports.flatMap(({ file, names }) =>
-    names
-      .filter(name => !declared.has(name))
-      .map(name => ({ file, name, self: name === pkg.name }))
-  )
+  return problems.flat()
 }
 
 const packageDirs = (await readdir(PACKAGES_PATH)).map(name =>
   join(PACKAGES_PATH, name)
 )
+const workspaceNames = new Set(
+  (await Promise.all(packageDirs.map(readPackage))).map(({ name }) => name)
+)
 
 const problems = (
-  await Promise.all(packageDirs.map(undeclaredTestImports))
+  await Promise.all(
+    packageDirs.map(dir => undeclaredTestImports(dir, workspaceNames))
+  )
 ).flat()
 
 for (const { file, name, self } of problems) {
