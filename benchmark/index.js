@@ -41,16 +41,19 @@ function run () {
 }
 
 /**
- * Get the metadata results.
+ * Get the metadata results, failing when no url could be fetched so the
+ * previous results are kept.
  *
+ * @param {Array} urls
  * @return {Promise} results
  */
 
-function getResults () {
-  return getPages(URLS).then(pages => {
-    const urls = pages.map(page => page.url)
+function getResults (urls = URLS) {
+  return getPages(urls).then(pages => {
+    if (pages.length === 0) throw new Error('No page could be fetched')
+    const fetchedUrls = pages.map(page => page.url)
     const htmls = pages.map(page => page.html)
-    return getScrapersResults(SCRAPERS, urls, htmls)
+    return getScrapersResults(SCRAPERS, fetchedUrls, htmls)
   })
 }
 
@@ -142,6 +145,7 @@ if (require.main === module) run()
 
 module.exports = {
   getPages,
+  getResults,
   getScraperResults,
   getScrapersResults,
   withTimeout

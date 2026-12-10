@@ -8,6 +8,7 @@ const path = require('node:path')
 
 const {
   getPages,
+  getResults,
   getScraperResults,
   getScrapersResults,
   withTimeout
@@ -145,6 +146,14 @@ test(
   }
 )
 
+test('getResults fails when no page could be fetched', async t => {
+  const unreachable = await closedPortUrl()
+  captureLogs(t)
+  await assert.rejects(getResults([unreachable]), {
+    message: 'No page could be fetched'
+  })
+})
+
 test('withTimeout resolves with the value when it settles in time', async () => {
   assert.equal(await withTimeout(Promise.resolve('value'), 1000), 'value')
 })
@@ -261,6 +270,12 @@ test('open-graph-scraper falls back to the Twitter card tags', async () => {
     title: 'Twitter article',
     url: null
   })
+})
+
+test('open-graph-scraper records the error of a page it rejects', async () => {
+  const ogs = SCRAPERS.find(SCRAPER => SCRAPER.name === 'open-graph-scraper')
+  const [result] = await getScraperResults(ogs, [origin], [''])
+  assert.deepEqual(result, { url: origin, error: 'Invalid URL' })
 })
 
 test('package.json depends on exactly the modules the scrapers load', () => {
