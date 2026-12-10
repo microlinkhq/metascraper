@@ -8,7 +8,7 @@ const test = require('ava').default
 
 const { fixtures, allUrls } = require('./helpers')
 
-const metascraperSpotify = require('metascraper-spotify')
+const metascraperSpotify = require('..')
 
 const createMetascraper = (...args) =>
   require('metascraper')([

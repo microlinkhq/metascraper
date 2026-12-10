@@ -35,7 +35,9 @@
     "bimi-url": "~1.0.5"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-logo": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -44,7 +46,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
   "ava": {

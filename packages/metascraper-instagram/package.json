@@ -34,7 +34,18 @@
     "@metascraper/helpers": "workspace:*"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-logo": "workspace:*",
+    "metascraper-logo-favicon": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -43,7 +54,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT"
 }

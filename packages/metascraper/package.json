@@ -34,6 +34,21 @@
   },
   "devDependencies": {
     "ava": "8",
+    "metascraper-audio": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-logo": "workspace:*",
+    "metascraper-logo-favicon": "workspace:*",
+    "metascraper-manifest": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-readability": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*",
+    "metascraper-video": "workspace:*",
+    "metascraper-x": "workspace:*",
     "tsd": "latest"
   },
   "engines": {
@@ -45,7 +60,7 @@
   "scripts": {
     "lint": "tsd",
     "pretest": "npm run lint",
-    "test": "NODE_PATH=.. TZ=UTC ava"
+    "test": "TZ=UTC ava"
   },
   "license": "MIT",
   "ava": {

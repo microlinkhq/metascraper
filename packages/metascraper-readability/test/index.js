@@ -5,9 +5,7 @@ const path = require('path')
 const fs = require('fs')
 const { load } = require('cheerio')
 
-const metascraper = require('metascraper')([
-  require('metascraper-readability')()
-])
+const metascraper = require('metascraper')([require('..')()])
 
 test('learnnode.com', async t => {
   const url = 'https://learnnode.com'

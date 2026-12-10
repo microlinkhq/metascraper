@@ -40,7 +40,8 @@
   "devDependencies": {
     "ava": "8",
     "cacheable-lookup": "6",
-    "cheerio": "latest"
+    "cheerio": "latest",
+    "metascraper": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -49,7 +50,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
   "ava": {

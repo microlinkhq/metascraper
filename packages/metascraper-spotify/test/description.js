@@ -10,7 +10,7 @@ const {
   trackUrl
 } = require('./helpers')
 
-const metascraperSpotify = require('metascraper-spotify')
+const metascraperSpotify = require('..')
 
 const createMetascraper = (...args) =>
   require('metascraper')([

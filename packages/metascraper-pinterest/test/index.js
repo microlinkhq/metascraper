@@ -2,7 +2,7 @@
 
 const test = require('ava').default
 
-const metascraperPinterest = require('metascraper-pinterest')
+const metascraperPinterest = require('..')
 
 const createMetascraper = (...args) =>
   require('metascraper')([

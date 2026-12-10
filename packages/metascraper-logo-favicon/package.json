@@ -39,7 +39,8 @@
   "devDependencies": {
     "@kikobeats/got": "11",
     "async-listen": "latest",
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*"
   },
   "engines": {
     "node": ">= 22"
@@ -48,7 +49,7 @@
     "src"
   ],
   "scripts": {
-    "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
+    "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
   "ava": {
