@@ -114,7 +114,7 @@ Just write some HTML markup and as many tests as you need in order to determine 
 const should = require('should')
 const metascraper = require('metascraper')([
   // loading our rules!
-  require('metascraper-logo')()
+  require('../..')()
 ])
 
 describe('metascraper-logo', () => {
@@ -165,7 +165,7 @@ const fs = require('fs')
 
 const metascraper = require('metascraper')([
   // loading our rules!
-  require('metascraper-logo')()
+  require('../..')()
 ])
 
 describe('metascraper-logo', () => {
