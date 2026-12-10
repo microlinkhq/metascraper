@@ -41,14 +41,12 @@ const isValidValue = async (value, args) => {
 }
 
 const findRule = async (rules, args = {}, propName) => {
-  let index = 0
   let value
   let hasValue = false
   const validateArgs = args.validate ? { ...args, propName } : args
 
-  while (!hasValue && index < rules.length) {
-    const ruleIndex = index++
-    const rule = rules[ruleIndex]
+  for (let index = 0; !hasValue && index < rules.length; index++) {
+    const rule = rules[index]
     try {
       const test = rule.test || truthyTest
       if (!test(args)) continue
@@ -62,7 +60,7 @@ const findRule = async (rules, args = {}, propName) => {
         hasValue = false
       }
       duration(
-        `${rule.pkgName}:${propName}:${ruleIndex}:${hasValue}${
+        `${rule.pkgName}:${propName}:${index}:${hasValue}${
           isRejected ? ':rejected' : ''
         }`
       )
@@ -70,7 +68,7 @@ const findRule = async (rules, args = {}, propName) => {
       debug('rule:error', {
         pkgName: rule?.pkgName,
         propName,
-        index: ruleIndex,
+        index,
         errorName: error?.name,
         errorMessage: error?.message
       })
