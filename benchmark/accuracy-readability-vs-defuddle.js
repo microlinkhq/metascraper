@@ -72,16 +72,13 @@ const getMetascraper = bundleName =>
   ])
 
 const discoverCases = () =>
-  Object.entries(CASES)
-    .map(([testName, { url, input }]) => ({
-      suite: input.split('/')[0],
-      testName,
-      inputPath: input,
-      url,
-      htmlPath: path.resolve(INTEGRATION_DIR, input)
-    }))
-    .filter(testCase => fs.existsSync(testCase.htmlPath))
-    .sort((a, b) => a.suite.localeCompare(b.suite))
+  Object.entries(CASES).map(([testName, { url, input }]) => ({
+    suite: input.split('/')[0],
+    testName,
+    inputPath: input,
+    url,
+    htmlPath: path.resolve(INTEGRATION_DIR, input)
+  }))
 
 const getFieldDiff = ({ readability, defuddle }) => {
   const fields = {}

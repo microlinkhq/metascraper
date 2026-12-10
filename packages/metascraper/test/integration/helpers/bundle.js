@@ -19,8 +19,13 @@ const DEFAULT_PLUGINS = [
   'metascraper-readability'
 ]
 
-const withoutPlugins = (...omitted) =>
-  DEFAULT_PLUGINS.filter(name => !omitted.includes(name))
+const withoutPlugins = (...omitted) => {
+  const unknown = omitted.filter(name => !DEFAULT_PLUGINS.includes(name))
+  if (unknown.length > 0) {
+    throw new Error(`Not a default plugin: ${unknown.join(', ')}`)
+  }
+  return DEFAULT_PLUGINS.filter(name => !omitted.includes(name))
+}
 
 const loadPlugins = (names = DEFAULT_PLUGINS) =>
   names.map(name => require(name)())

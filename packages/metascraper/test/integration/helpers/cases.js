@@ -368,9 +368,10 @@ const CASES = {
 }
 
 const getCase = name => {
-  const testCase = CASES[name]
-  if (!testCase) throw new Error(`Unknown integration case: ${name}`)
-  return testCase
+  if (!Object.hasOwn(CASES, name)) {
+    throw new Error(`Unknown integration case: ${name}`)
+  }
+  return CASES[name]
 }
 
 module.exports = { CASES, getCase }
