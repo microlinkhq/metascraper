@@ -50,6 +50,198 @@ test('subtype aliases ignore inherited keys', async t => {
   t.is(await scrape(html, mediaRules('audio')), undefined)
 })
 
+const PLAYLIST = 'https://cdn.example.com/a/playlist.m3u8'
+const FILE = 'https://cdn.example.com/a.mp4'
+
+const videoObject = src =>
+  `<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"${src}"}</script>`
+
+test('by default each rule answers its first candidate, playlist or not', async t => {
+  const rules = mediaRules('video')
+  t.is(
+    await scrape(
+      `<meta property="og:video:secure_url" content="${PLAYLIST}"><meta property="og:video" content="${FILE}">`,
+      rules
+    ),
+    PLAYLIST
+  )
+  t.is(await scrape(videoObject(PLAYLIST) + videoObject(FILE), rules), PLAYLIST)
+  t.is(
+    await scrape(
+      `<video><source src="${PLAYLIST}"><source src="${FILE}"></video>`,
+      rules
+    ),
+    PLAYLIST
+  )
+})
+
+test('by default a candidate that is not a video ends its rule', async t => {
+  const html = `<meta property="og:video:secure_url" content="https://cdn.example.com/page.html"><meta property="og:video" content="${FILE}">`
+  t.is(await scrape(html, mediaRules('video')), undefined)
+})
+
+test('by default JSON-LD keeps the value $jsonld picks over a nested one before it', async t => {
+  const nested = `<script type="application/ld+json">{"@type":"Article","video":{"contentUrl":"${PLAYLIST}"}}</script>`
+  const html = nested + videoObject(FILE)
+  t.is(await scrape(html, mediaRules('video')), FILE)
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), FILE)
+})
+
+test('with playlists: false each rule answers its first file that is not a playlist', async t => {
+  const rules = mediaRules('video', { playlists: false })
+  for (const html of [
+    `<meta property="og:video:secure_url" content="${PLAYLIST}"><meta property="og:video" content="${FILE}">`,
+    `<meta property="og:video:secure_url" content="https://cdn.example.com/page.html"><meta property="og:video" content="${FILE}">`,
+    videoObject(PLAYLIST) + videoObject(FILE),
+    `<video><source src="${PLAYLIST}"><source src="${FILE}"></video>`,
+    `<video src="${PLAYLIST}"></video><video src="${FILE}"></video>`
+  ]) {
+    t.is(await scrape(html, rules), FILE, html)
+  }
+})
+
+test('with playlists: false a rule with only playlists answers nothing', async t => {
+  const rules = mediaRules('video', { playlists: false })
+  for (const html of [
+    `<meta property="og:video" content="${PLAYLIST}">`,
+    `<meta name="twitter:player:stream" content="${PLAYLIST}">`,
+    videoObject(PLAYLIST),
+    `<video src="${PLAYLIST}"></video>`,
+    `<video><source src="${PLAYLIST}"></video>`,
+    `<meta property="og:video" content="${PLAYLIST.toUpperCase()}?token=1">`
+  ]) {
+    t.is(await scrape(html, rules), undefined, html)
+  }
+})
+
+test('a playlist is told by its path, not by its query', async t => {
+  const file = `${FILE}?next=b.m3u8`
+  const html = `<meta property="og:video" content="${file}">`
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), file)
+})
+
+for (const [format, manifest] of Object.entries({
+  DASH: 'https://cdn.example.com/a/manifest.mpd',
+  HDS: 'https://cdn.example.com/a/manifest.f4m'
+})) {
+  test(`with playlists: false a ${format} manifest let in by its type answers nothing`, async t => {
+    const html = `<video><source src="${manifest}" type="video/mp4"></video>`
+    t.is(await scrape(html, mediaRules('video')), manifest)
+    t.is(
+      await scrape(html, mediaRules('video', { playlists: false })),
+      undefined
+    )
+  })
+}
+
+test('a playlist is told by an m3u8 type when its path has no media extension', async t => {
+  const stream = 'https://cdn.example.com/hls/master'
+  const html = `<video><source src="${stream}" type="video/m3u8"></video>`
+  t.is(await scrape(html, mediaRules('video')), stream)
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), undefined)
+})
+
+test('a file is told by its media extension whatever its type says', async t => {
+  const html = `<video><source src="${FILE}" type="video/m3u8"></video>`
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), FILE)
+})
+
+test('with playlists: false audio skips playlists too', async t => {
+  const manifest = 'https://cdn.example.com/a/manifest.mpd'
+  const file = 'https://cdn.example.com/a.mp3'
+  const html = `<audio><source src="${manifest}" type="audio/mp3"><source src="${file}"></audio>`
+  t.is(await scrape(html, mediaRules('audio')), manifest)
+  t.is(await scrape(html, mediaRules('audio', { playlists: false })), file)
+})
+
+test('with playlists: false every og:video and twitter:player:stream tag is a candidate', async t => {
+  for (const name of ['og:video', 'twitter:player:stream']) {
+    const html = `<meta property="${name}" content="${PLAYLIST}"><meta property="${name}" content="${FILE}">`
+    t.is(await scrape(html, mediaRules('video')), PLAYLIST, name)
+    t.is(
+      await scrape(html, mediaRules('video', { playlists: false })),
+      FILE,
+      name
+    )
+  }
+})
+
+test('by default an empty first og:video:secure_url falls through to og:video:url, not to a second og:video:secure_url', async t => {
+  const html = `<meta property="og:video:secure_url" content=""><meta property="og:video:secure_url" content="${PLAYLIST}"><meta property="og:video:url" content="${FILE}">`
+  t.is(await scrape(html, mediaRules('video')), FILE)
+})
+
+test('with playlists: false a nested JSON-LD contentUrl is read after a direct playlist on the same node', async t => {
+  const html = `<script type="application/ld+json">{"@type":"VideoObject","contentUrl":"${PLAYLIST}","encoding":[{"@type":"MediaObject","contentUrl":"${FILE}"}]}</script>`
+  t.is(await scrape(html, mediaRules('video')), PLAYLIST)
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), FILE)
+})
+
+test('with playlists: false JSON-LD keeps the value $jsonld picks first', async t => {
+  const other = 'https://cdn.example.com/b.mp4'
+  const nested = `<script type="application/ld+json">{"@type":"Article","video":{"contentUrl":"${other}"}}</script>`
+  t.is(
+    await scrape(
+      nested + videoObject(FILE),
+      mediaRules('video', { playlists: false })
+    ),
+    FILE
+  )
+})
+
+test('a file is told by any media extension whatever its type says', async t => {
+  for (const [kind, file, type] of [
+    ['video', 'https://cdn.example.com/a.jpg', 'video/m3u8'],
+    ['video', 'https://cdn.example.com/a.mp3', 'video/m3u8'],
+    ['audio', 'https://cdn.example.com/a.mp3', 'audio/m3u8']
+  ]) {
+    const html = `<${kind}><source src="${file}" type="${type}"></${kind}>`
+    t.is(await scrape(html, mediaRules(kind, { playlists: false })), file, file)
+  }
+})
+
+test('a media name is a file only as a dotted suffix', async t => {
+  const stream = 'https://cdn.example.com/hls/mp4'
+  const html = `<video><source src="${stream}" type="video/m3u8"></video>`
+  t.is(await scrape(html, mediaRules('video', { playlists: false })), undefined)
+})
+
+test('a manifest name is a playlist only as a dotted suffix', async t => {
+  for (const file of [
+    'https://cdn.example.com/video/mpd',
+    'https://cdn.example.com/video/f4m',
+    'https://cdn.example.com/video/m3u8',
+    'https://cdn.example.com/a.mpd.mp4',
+    'https://cdn.example.com/a.m3u8/index.mp4'
+  ]) {
+    const html = `<video><source src="${file}" type="video/mp4"></video>`
+    t.is(await scrape(html, mediaRules('video', { playlists: false })), file)
+  }
+})
+
+test('only playlists: false walks every JSON-LD value, and only past the first', async t => {
+  const jsonldModule = require('../src/jsonld')
+  const { $jsonldValues } = jsonldModule
+  let walks = 0
+  jsonldModule.$jsonldValues = prop => $ => {
+    ++walks
+    return $jsonldValues(prop)($)
+  }
+  delete require.cache[require.resolve('../src/media-rules')]
+  const spied = require('../src/media-rules').mediaRules
+  jsonldModule.$jsonldValues = $jsonldValues
+
+  const walksOf = async (html, opts) => {
+    walks = 0
+    await scrape(html, [spied('video', opts)[2]])
+    return walks
+  }
+
+  t.is(await walksOf(videoObject(PLAYLIST)), 0)
+  t.is(await walksOf(videoObject(FILE), { playlists: false }), 0)
+  t.is(await walksOf(videoObject(PLAYLIST), { playlists: false }), 1)
+})
+
 test('an unknown kind fails when the rules are built', t => {
   t.throws(() => mediaRules('image'), { instanceOf: TypeError })
 })

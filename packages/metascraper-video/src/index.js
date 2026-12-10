@@ -7,7 +7,8 @@ const {
   toRule
 } = require('@metascraper/helpers')
 
-module.exports = createIframeBundle('metascraper-video', {
-  image: [toRule(image)($ => $('video').attr('poster'))],
-  video: mediaRules('video')
-})
+module.exports = ({ playlists = true, ...opts } = {}) =>
+  createIframeBundle('metascraper-video', {
+    image: [toRule(image)($ => $('video').attr('poster'))],
+    video: mediaRules('video', { playlists })
+  })(opts)

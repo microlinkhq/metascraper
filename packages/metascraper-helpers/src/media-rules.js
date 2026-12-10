@@ -1,8 +1,14 @@
 'use strict'
 
-const { $meta } = require('./dom')
-const { $jsonld } = require('./jsonld')
-const { audio, video } = require('./media')
+const { $meta, $metaAll } = require('./dom')
+const { $jsonld, $jsonldValues } = require('./jsonld')
+const {
+  audio,
+  audioExtensions,
+  imageExtensions,
+  video,
+  videoExtensions
+} = require('./media')
 const { toRule } = require('./rule')
 
 const validatorByKind = { audio, video }
@@ -14,7 +20,24 @@ const subtypeAliasesByKind = {
 
 const subtypeOf = domNode => domNode?.attribs.type?.split(';')[0]?.split('/')[1]
 
-const mediaRules = kind => {
+const PLAYLIST_EXTENSIONS = new Set(['m3u8', 'mpd', 'f4m'])
+
+const MEDIA_EXTENSIONS = new Set(
+  Object.keys({ ...imageExtensions, ...audioExtensions, ...videoExtensions })
+)
+
+const pathExtension = value =>
+  URL.parse(value)?.pathname.split('.').pop().toLowerCase()
+
+const isPlaylist = (value, { type = '' }) => {
+  const extension = pathExtension(value)
+  return (
+    PLAYLIST_EXTENSIONS.has(extension) ||
+    (!MEDIA_EXTENSIONS.has(extension) && type.endsWith('m3u8'))
+  )
+}
+
+const mediaRules = (kind, { playlists = true } = {}) => {
   if (!Object.hasOwn(validatorByKind, kind)) {
     throw new TypeError(`mediaRules kind must be audio or video, got ${kind}`)
   }
@@ -26,18 +49,41 @@ const mediaRules = kind => {
     return Object.hasOwn(typeAliases, subtype) ? typeAliases[subtype] : subtype
   }
 
+  const isSkipped = playlists ? () => false : isPlaylist
+
+  const metaValues = playlists ? name => $ => [$meta(name)($)] : $metaAll
+
+  const validateFile = (src, opts) => {
+    const result = validate(src, opts)
+    return isSkipped(result, opts) ? undefined : result
+  }
+
+  const firstFile = (srcs, opts) => {
+    for (const src of srcs) {
+      const result = validateFile(src, opts)
+      if (result !== undefined || playlists) return result
+    }
+  }
+
   const fromMeta =
-    (getSrc, typeProperty) =>
+    (getSrcs, typeProperty) =>
       ({ url, htmlDom: $ }) => {
-        const src = getSrc($)
-        return src
-          ? validate(src, { url, type: $meta(typeProperty)($) })
+        const srcs = getSrcs($).filter(Boolean)
+        return srcs.length > 0
+          ? firstFile(srcs, { url, type: $meta(typeProperty)($) })
           : undefined
       }
 
+  function * jsonldSrcs ($) {
+    yield $jsonld('contentUrl')($)
+    yield * $jsonldValues('contentUrl')($)
+  }
+
+  const fromJsonld = ({ url, htmlDom: $ }) => firstFile(jsonldSrcs($), { url })
+
   const fromDom = toRule((domNodes, opts) => {
     for (const domNode of domNodes) {
-      const result = validate(domNode?.attribs.src, {
+      const result = validateFile(domNode?.attribs.src, {
         type: typeOf(domNode),
         ...opts
       })
@@ -47,17 +93,18 @@ const mediaRules = kind => {
 
   return [
     fromMeta(
-      $ =>
-        $meta(`og:${kind}:secure_url`)($) ||
-        $meta(`og:${kind}:url`)($) ||
-        $meta(`og:${kind}`)($),
+      $ => [
+        ...metaValues(`og:${kind}:secure_url`)($),
+        ...metaValues(`og:${kind}:url`)($),
+        ...metaValues(`og:${kind}`)($)
+      ],
       `og:${kind}:type`
     ),
     fromMeta(
-      $meta('twitter:player:stream'),
+      metaValues('twitter:player:stream'),
       'twitter:player:stream:content_type'
     ),
-    toRule(validate)($jsonld('contentUrl')),
+    fromJsonld,
     fromDom($ => $(kind).get()),
     fromDom($ => $(`${kind} > source`).get())
   ]

@@ -27,6 +27,17 @@ Default: loads the iframe in a worker with [jsdom](https://github.com/jsdom/jsdo
 
 It will be called as `getIframe(url, $, { src })` to load the document behind an iframe or `twitter:player` URL present into the HTML, where `src` is that absolute URL. It returns a cheerio instance, or a `Promise` of one. Each `src` is loaded once per page by this plugin instance and shared by the `image` and `video` rules; when the load fails, the other rule tries it again. Another plugin, such as metascraper-audio, loads it again.
 
+##### playlists
+
+Type: `boolean`<br>
+Default: `true`
+
+Whether `video` may be a streaming playlist: an HLS `.m3u8`, DASH `.mpd` or HDS `.f4m` manifest, or a URL with no media extension whose type ends in `m3u8`. With `true`, the Open Graph and JSON-LD rules read only their first candidate, and the `<video>` and `<source>` rules answer the first element that is a video. With `false`, each rule reads its candidates in order and answers the first video file that is not a playlist: every `og:video:secure_url`, `og:video:url`, `og:video` and `twitter:player:stream` tag, every JSON-LD `contentUrl`, direct or nested, and each `<video>` and `<source>`. An iframe that only names a playlist gives no video:
+
+```js
+const rules = require('metascraper-video')({ playlists: false })
+```
+
 ## License
 
 **metascraper-video** © [Microlink](https://microlink.io), released under the [MIT](https://github.com/microlinkhq/metascraper/blob/master/LICENSE.md) License.<br>

@@ -431,3 +431,75 @@ test('$jsonld returns full object for direct get() when object has .name and non
   t.is(typeof result, 'object')
   t.is(result.name, 'Acme Corp')
 })
+
+test('$jsonldValues reads every value of a property, nested and decoded, in document order', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const $ = cheerio.load(`
+    <script type="application/ld+json">{"@type":"VideoObject","contentUrl":"https://a.com/1.m3u8"}</script>
+    <script type="application/ld+json">{"@type":"Article","video":{"@type":"VideoObject","contentUrl":"https://a.com/2.mp4?x=1&amp;y=2"}}</script>
+    <script type="application/ld+json">{"@graph":[{"@type":"VideoObject","contentUrl":["https://a.com/3.mp4","https://a.com/4.mp4"]},{"@type":"VideoObject","contentUrl":7}]}</script>
+  `)
+  t.deepEqual($jsonldValues('contentUrl')($), [
+    'https://a.com/1.m3u8',
+    'https://a.com/2.mp4?x=1&y=2',
+    'https://a.com/3.mp4',
+    'https://a.com/4.mp4'
+  ])
+})
+
+test('$jsonldValues reads a nested value after a direct one on the same node', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const $ = cheerio.load(
+    '<script type="application/ld+json">{"contentUrl":"https://a.com/1.m3u8","video":{"contentUrl":"https://a.com/2.mp4"}}</script>'
+  )
+  t.deepEqual($jsonldValues('contentUrl')($), [
+    'https://a.com/1.m3u8',
+    'https://a.com/2.mp4'
+  ])
+})
+
+test('$metaAll reads every matching tag, by name or property, in order', t => {
+  const { $metaAll } = require('../src/dom')
+  const $ = cheerio.load(
+    '<meta property="og:video" content="a"><meta name="OG:VIDEO" content="b"><meta property="og:image" content="c">'
+  )
+  t.deepEqual($metaAll('og:video')($), ['a', 'b'])
+})
+
+test('$jsonldValues reads a node nested deeper than the call stack', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const depth = 100000
+  const deep =
+    '{"a":'.repeat(depth) +
+    '{"contentUrl":"https://a.com/3.mp4"}' +
+    '}'.repeat(depth)
+  const json = `{"contentUrl":"https://a.com/1.m3u8","video":{"contentUrl":"https://a.com/2.mp4"},"deep":${deep}}`
+  const $ = cheerio.load(`<script type="application/ld+json">${json}</script>`)
+  t.deepEqual($jsonldValues('contentUrl')($), [
+    'https://a.com/1.m3u8',
+    'https://a.com/2.mp4',
+    'https://a.com/3.mp4'
+  ])
+})
+
+test('$jsonldValues skips the term definitions of @context', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const $ = cheerio.load(`
+    <script type="application/ld+json">{"@context":{"contentUrl":"https://a.com/context.mp4"},"@graph":[{"contentUrl":"https://a.com/1.mp4"}]}</script>
+  `)
+  t.deepEqual($jsonldValues('contentUrl')($), ['https://a.com/1.mp4'])
+})
+
+test('$jsonldValues reads an array longer than the argument limit', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const urls = Array.from(
+    { length: 500000 },
+    (_, index) => `https://a.com/${index}.mp4`
+  )
+  const $ = cheerio.load(
+    `<script type="application/ld+json">{"contentUrl":${JSON.stringify(
+      urls
+    )}}</script>`
+  )
+  t.deepEqual($jsonldValues('contentUrl')($), urls)
+})

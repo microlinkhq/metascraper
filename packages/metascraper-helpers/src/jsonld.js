@@ -117,4 +117,25 @@ const $jsonld = propName => $ => {
   return isString(value) ? decodeHTML(value) : value
 }
 
-module.exports = { $jsonld, jsonld }
+const valuesOf = (root, prop) => {
+  const values = []
+  const pending = [root]
+  while (pending.length > 0) {
+    const data = pending.pop()
+    if (data === null || typeof data !== 'object') continue
+    for (const value of [data[prop]].flat()) {
+      if (isString(value)) values.push(value)
+    }
+    const children = Object.entries(data)
+    for (let index = children.length - 1; index >= 0; index--) {
+      const [key, child] = children[index]
+      if (key !== '@context') pending.push(child)
+    }
+  }
+  return values
+}
+
+const $jsonldValues = prop => $ =>
+  valuesOf(jsonld($), prop).map(value => decodeHTML(value))
+
+module.exports = { $jsonld, $jsonldValues, jsonld }
