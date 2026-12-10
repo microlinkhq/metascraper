@@ -207,6 +207,7 @@
     "node": ">= 22"
   },
   "scripts": {
+    "bench:accuracy": "NODE_PATH=packages node benchmark/accuracy-readability-vs-defuddle.js",
     "build": "gulp build",
     "clean": "pnpm --recursive --parallel exec -- rm -rf node_modules",
     "contributors": "npm run contributors:add && npm run contributors:commit",

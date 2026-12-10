@@ -4,28 +4,18 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const metascraper = require('../../..')([
-  require('metascraper-author')(),
-  require('metascraper-date')(),
-  require('metascraper-description')(),
-  require('metascraper-audio')(),
-  require('metascraper-video')(),
-  require('metascraper-image')(),
-  require('metascraper-lang')(),
-  require('metascraper-logo')(),
-  require('metascraper-logo-favicon')(),
-  require('metascraper-publisher')(),
-  require('metascraper-title')(),
-  require('metascraper-url')(),
-  require('metascraper-readability')(),
-  require('metascraper-audio')()
+const { createMetascraper, withoutPlugins } = require('../helpers/bundle')
+const { getCase } = require('../helpers/cases')
+
+const metascraper = createMetascraper([
+  ...withoutPlugins('metascraper-manifest'),
+  'metascraper-audio'
 ])
 
-const url =
-  'https://www.indiehackers.com/podcast/032-peter-and-calvin-of-segment'
+const { url, input } = getCase('indiehackers')
 
 test('indiehackers', async t => {
-  const html = await readFile(resolve(__dirname, 'input.html'))
+  const html = await readFile(resolve(__dirname, '..', input))
   const { logo, ...metadata } = await metascraper({ html, url })
   t.true(logo === null || typeof logo === 'string')
   t.snapshot(metadata)

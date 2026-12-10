@@ -4,6 +4,13 @@ const fs = require('fs')
 const path = require('path')
 
 const metascraper = require('../packages/metascraper/src')
+const {
+  CASES
+} = require('../packages/metascraper/test/integration/helpers/cases')
+const {
+  loadPlugins,
+  withoutPlugins
+} = require('../packages/metascraper/test/integration/helpers/bundle')
 
 const INTEGRATION_DIR = path.resolve(
   __dirname,
@@ -60,96 +67,18 @@ const formatValue = value => {
 
 const getMetascraper = bundleName =>
   metascraper([
-    require('metascraper-author')(),
-    require('metascraper-date')(),
-    require('metascraper-description')(),
-    require('metascraper-audio')(),
-    require('metascraper-video')(),
-    require('metascraper-image')(),
-    require('metascraper-lang')(),
-    require('metascraper-logo')(),
-    require('metascraper-logo-favicon')(),
-    require('metascraper-manifest')(),
-    require('metascraper-publisher')(),
-    require('metascraper-title')(),
-    require('metascraper-url')(),
+    ...loadPlugins(withoutPlugins('metascraper-readability')),
     require(bundleName)()
   ])
 
-const extractTopLevelUrl = source => {
-  const match = source.match(/const\s+url\s*=\s*(['"])(.*?)\1/)
-  return match ? match[2] : null
-}
-
-const extractCases = (source, integrationName) => {
-  const cases = []
-  const topLevelUrl = extractTopLevelUrl(source)
-
-  const urls = []
-  const urlRegex = /const\s+url\s*=\s*(['"])(.*?)\1/g
-  let urlMatch
-  while ((urlMatch = urlRegex.exec(source)) !== null) {
-    urls.push({ index: urlMatch.index, value: urlMatch[2] })
-  }
-
-  const tests = []
-  const testRegex = /test\((['"])(.*?)\1\s*,/g
-  let testMatch
-  while ((testMatch = testRegex.exec(source)) !== null) {
-    tests.push({ index: testMatch.index, value: testMatch[2] })
-  }
-
-  const readFileRegex = /readFile\(resolve\(__dirname,\s*(['"])(.*?)\1\)\)/g
-  let fileMatch
-  while ((fileMatch = readFileRegex.exec(source)) !== null) {
-    const inputPath = fileMatch[2]
-    const readIndex = fileMatch.index
-
-    const nearestUrl = [...urls]
-      .reverse()
-      .find(candidate => candidate.index < readIndex)
-    const nearestTest = [...tests]
-      .reverse()
-      .find(candidate => candidate.index < readIndex)
-
-    const url = nearestUrl ? nearestUrl.value : topLevelUrl
-    if (!url) continue
-
-    cases.push({
-      suite: integrationName,
-      testName: nearestTest ? nearestTest.value : integrationName,
-      inputPath,
-      url
-    })
-  }
-
-  return cases
-}
-
-const discoverCases = () => {
-  const dirs = fs
-    .readdirSync(INTEGRATION_DIR, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name)
-    .sort()
-
-  const cases = []
-
-  dirs.forEach(dir => {
-    const indexPath = path.resolve(INTEGRATION_DIR, dir, 'index.js')
-    if (!fs.existsSync(indexPath)) return
-
-    const source = fs.readFileSync(indexPath, 'utf8')
-    const extracted = extractCases(source, dir)
-    extracted.forEach(testCase => {
-      const htmlPath = path.resolve(INTEGRATION_DIR, dir, testCase.inputPath)
-      if (!fs.existsSync(htmlPath)) return
-      cases.push({ ...testCase, htmlPath })
-    })
-  })
-
-  return cases
-}
+const discoverCases = () =>
+  Object.entries(CASES).map(([testName, { url, input }]) => ({
+    suite: input.split('/')[0],
+    testName,
+    inputPath: input,
+    url,
+    htmlPath: path.resolve(INTEGRATION_DIR, input)
+  }))
 
 const getFieldDiff = ({ readability, defuddle }) => {
   const fields = {}
