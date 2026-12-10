@@ -3,7 +3,8 @@
 const cheerio = require('cheerio')
 const test = require('ava').default
 
-const { $jsonld, jsonld } = require('..')
+const { $jsonld } = require('..')
+const { jsonld } = require('../src/jsonld')
 
 test('empty object if JSON-LD is not preset into the html', t => {
   const $ = cheerio.load('')

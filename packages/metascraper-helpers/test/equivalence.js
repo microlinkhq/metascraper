@@ -12,7 +12,8 @@ const regexFileExtension = require('file-extension')
 
 const chrono = require('chrono-node')
 
-const { date, fileExtension, getUrls, isUrl } = require('../src')
+const { date, getUrls, isUrl } = require('../src')
+const { fileExtension } = require('../src/media')
 
 const GENERATED_INPUTS = 20000
 
