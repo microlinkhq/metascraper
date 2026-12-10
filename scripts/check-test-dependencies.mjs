@@ -61,10 +61,13 @@ const undeclaredTestImports = async ({ dir, pkg }, workspaceNames) => {
 }
 
 const workspacePackages = await Promise.all(
-  (await readdir(PACKAGES_PATH)).map(async name => {
-    const dir = join(PACKAGES_PATH, name)
-    return { dir, pkg: JSON.parse(await readFile(join(dir, 'package.json'))) }
-  })
+  (await readdir(PACKAGES_PATH))
+    .map(name => join(PACKAGES_PATH, name))
+    .filter(dir => existsSync(join(dir, 'package.json')))
+    .map(async dir => ({
+      dir,
+      pkg: JSON.parse(await readFile(join(dir, 'package.json')))
+    }))
 )
 const workspaceNames = new Set(workspacePackages.map(({ pkg }) => pkg.name))
 
