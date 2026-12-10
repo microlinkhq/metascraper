@@ -174,3 +174,12 @@ describe('metascraper-logo', () => {
   })
 })
 ```
+
+## Website
+
+[metascraper.js.org](https://metascraper.js.org) is served by GitHub Pages straight from the root of `master`: `index.html`, `CNAME` and the `static/` folder.
+
+Pages publishes the files as they are, with no build step. That is why the website toolchain (gulp, postcss and browser-sync) lives in the root `package.json`, and why its output, `static/main.min.js` and `static/style.min.css`, is committed.
+
+- `pnpm dev` rebuilds `src/css` and `src/js` on change and serves the site locally.
+- `pnpm build` writes the minified files to `static/`. Commit them with the source change, or the live site keeps the old ones.
