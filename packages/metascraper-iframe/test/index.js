@@ -110,3 +110,44 @@ test('an unresolvable oEmbed href falls back to twitter player', async t => {
     '<iframe src="https://player.example.com/embed/1" frameborder="0" scrolling="no" ></iframe>'
   )
 })
+
+test('a relative twitter player resolves against the page url', async t => {
+  const html = '<meta name="twitter:player" content="player/1">'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ url: 'https://example.com/a/b', html })
+  t.is(
+    metadata.iframe,
+    '<iframe src="https://example.com/a/player/1" frameborder="0" scrolling="no" ></iframe>'
+  )
+})
+
+test('a twitter player that is not a web url is not embedded', async t => {
+  const html = '<meta name="twitter:player" content="javascript:alert(1)">'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ url: 'https://example.com', html })
+  t.is(metadata.iframe, null)
+})
+
+test('a quote in a twitter player cannot close the src attribute', async t => {
+  const html =
+    '<meta name="twitter:player" content=\'https://player.example.com/e/1" onload="alert(1)\'>'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ url: 'https://example.com', html })
+  t.is(
+    metadata.iframe,
+    '<iframe src="https://player.example.com/e/1%22%20onload=%22alert(1)" frameborder="0" scrolling="no" ></iframe>'
+  )
+})
+
+test('a quote in a twitter player dimension cannot add an attribute', async t => {
+  const html = `
+    <meta name="twitter:player" content="https://player.example.com/e/1">
+    <meta name="twitter:player:width" content='500" onload="alert(1)'>
+  `
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ url: 'https://example.com', html })
+  t.is(
+    metadata.iframe,
+    '<iframe src="https://player.example.com/e/1" frameborder="0" scrolling="no" width="500&quot; onload=&quot;alert(1)"></iframe>'
+  )
+})
