@@ -1,13 +1,21 @@
 'use strict'
 
-const mkdirp = require('mkdirp')
-const rimraf = require('rimraf')
-const got = require('got')
 const fs = require('fs')
 const path = require('path')
 
 const SCRAPERS = require('./scrapers')
 const URLS = require('./urls')
+
+const FETCH_TIMEOUT_MS = 15000
+const SCRAPE_TIMEOUT_MS = 30000
+
+const withTimeout = (promise, ms) =>
+  Promise.race([
+    promise,
+    new Promise((resolve, reject) =>
+      setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms)
+    )
+  ])
 
 /**
  * Run.
@@ -19,16 +27,17 @@ getResults()
   .then(results => {
     console.log('Removing the old results...')
     const dir = path.resolve(__dirname, 'results')
-    rimraf.sync(dir)
+    fs.rmSync(dir, { recursive: true, force: true })
 
     results.forEach(result => {
       const file = path.resolve(dir, `${result.name}.json`)
       const string = JSON.stringify(result.results, null, 2)
-      mkdirp.sync(dir)
+      fs.mkdirSync(dir, { recursive: true })
       fs.writeFileSync(file, string)
     })
 
     console.log('Success! The results have been compiled for each scraper.')
+    process.exit()
   })
   .catch(err => {
     console.log('An error occurred:')
@@ -45,8 +54,10 @@ getResults()
  */
 
 function getResults () {
-  return getHtmls(URLS).then(htmls => {
-    return getScrapersResults(SCRAPERS, URLS, htmls).then(results => results)
+  return getPages(URLS).then(pages => {
+    const urls = pages.map(page => page.url)
+    const htmls = pages.map(page => page.html)
+    return getScrapersResults(SCRAPERS, urls, htmls)
   })
 }
 
@@ -63,6 +74,11 @@ function getScrapersResults (SCRAPERS, urls, htmls) {
   return Promise.all(
     SCRAPERS.map(SCRAPER => {
       return getScraperResults(SCRAPER, urls, htmls).then(results => {
+        console.log(
+          `${SCRAPER.name}: ${results.filter(r => r.error).length} of ${
+            results.length
+          } pages failed`
+        )
         return {
           name: SCRAPER.name,
           results
@@ -87,20 +103,32 @@ function getScraperResults (SCRAPER, urls, htmls) {
       const html = htmls[i]
       const name = SCRAPER.name
       const Module = require(name)
-      return SCRAPER.scrape(Module, url, html).then(metadata => {
-        return SCRAPER.normalize(metadata)
-      })
+      return withTimeout(SCRAPER.scrape(Module, url, html), SCRAPE_TIMEOUT_MS)
+        .then(metadata => SCRAPER.normalize(metadata))
+        .catch(error => ({ url, error: error.message }))
     })
   )
 }
 
 /**
- * Get html from a list of `urls`.
+ * Get the html of every reachable url in `urls`, skipping the ones that fail.
  *
  * @param {Array} urls
- * @return {Promise} htmls
+ * @return {Promise} pages
  */
 
-function getHtmls (urls) {
-  return Promise.all(urls.map(url => got(url).then(res => res.body)))
+function getPages (urls) {
+  return Promise.all(
+    urls.map(url =>
+      fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+        .then(res => res.text())
+        .then(
+          html => ({ url, html }),
+          error => {
+            console.log(`Skipping ${url}: ${error.cause?.code ?? error.name}`)
+            return null
+          }
+        )
+    )
+  ).then(pages => pages.filter(Boolean))
 }

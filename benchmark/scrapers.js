@@ -53,7 +53,15 @@ module.exports = [
     name: 'metascraper',
 
     scrape (Module, url, html) {
-      return Module({ html, url })
+      return Module([
+        require('metascraper-author')(),
+        require('metascraper-date')(),
+        require('metascraper-description')(),
+        require('metascraper-image')(),
+        require('metascraper-logo')(),
+        require('metascraper-title')(),
+        require('metascraper-url')()
+      ])({ html, url })
     },
 
     normalize (results) {
@@ -102,12 +110,14 @@ module.exports = [
     name: 'open-graph-scraper',
 
     scrape (Module, url, html) {
-      return new Promise((resolve, reject) => {
-        Module({ url }, (err, metadata) => {
-          if (err) return reject(err)
-          resolve(metadata)
-        })
-      })
+      return Module({ html }).then(({ result }) => ({
+        success: result.success,
+        data: {
+          ...result,
+          ogImage: result.ogImage?.[0],
+          twitterImage: result.twitterImage?.[0]
+        }
+      }))
     },
 
     normalize (results) {

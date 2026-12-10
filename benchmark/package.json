@@ -18,5 +18,8 @@
     "metascraper-logo": "latest",
     "metascraper-title": "latest",
     "metascraper-url": "latest"
+  },
+  "scripts": {
+    "start": "node index.js"
   }
 }

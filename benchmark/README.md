@@ -11,7 +11,9 @@ To give you an idea of how accurate **Metascraper** is, here is a comparison of 
 
 A big part of the reason for **Metascraper**'s higher accuracy is that it relies on a series of fallbacks for each piece of metadata, instead of just looking for the most commonly-used, spec-compliant pieces of metadata, like Open Graph. However, **Metascraper** is specifically targetted at parsing article information, which is why it's able to be more highly-tuned than the other libraries for that purpose.
 
-_Note: this comparison was run against [32 sites](/support/comparison/urls.js) and last updated on June 1, 2016. If you're interested, you can check out the [full results for each library](/support/comparison/results)._
+_Note: this comparison was run against [32 sites](urls.js) and last updated on June 1, 2016. If you're interested, you can check out the [full results for each library](results)._
+
+To run it again, install its dependencies and start it from this folder: `npm install && npm start`. `urls.js` keeps 7 of the original URLs active and the rest commented out. It fetches them live and skips any it cannot reach, so pages that changed since 2016 give different results, and no script in this folder turns `results/` into the accuracy tables above.
 
 And here is the accuracy of each individual piece of metadata:
 
