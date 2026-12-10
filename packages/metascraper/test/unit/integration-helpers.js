@@ -1,7 +1,7 @@
 'use strict'
 
 const { readdirSync } = require('fs')
-const { join, relative } = require('path')
+const { join } = require('path')
 const test = require('ava').default
 
 const { CASES, getCase } = require('../integration/helpers/cases')
@@ -12,11 +12,13 @@ const {
 
 const INTEGRATION_DIR = join(__dirname, '../integration')
 
-const listFixtures = dir =>
+const listFixtures = (dir, prefix = '') =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) return listFixtures(path)
-    return entry.name.endsWith('.html') ? [relative(INTEGRATION_DIR, path)] : []
+    const name = `${prefix}${entry.name}`
+    if (entry.isDirectory()) {
+      return listFixtures(join(dir, entry.name), `${name}/`)
+    }
+    return entry.name.endsWith('.html') ? [name] : []
   })
 
 test('every integration fixture is a case, and every case a fixture', t => {
