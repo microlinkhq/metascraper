@@ -101,10 +101,9 @@ function getScraperResults (
 ) {
   return Promise.all(
     urls.map((url, i) => {
-      const html = htmls[i]
-      const name = SCRAPER.name
-      const Module = require(name)
-      return withTimeout(SCRAPER.scrape(Module, url, html), timeoutMs)
+      const scrape = async () =>
+        SCRAPER.scrape(require(SCRAPER.name), url, htmls[i])
+      return withTimeout(scrape(), timeoutMs)
         .then(metadata => SCRAPER.normalize(metadata))
         .catch(error => ({ url, error: error.message }))
     })

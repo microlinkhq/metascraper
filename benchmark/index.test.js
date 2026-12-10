@@ -194,6 +194,18 @@ test('getScraperResults records a failed scrape and keeps the others', async () 
   ])
 })
 
+test('getScraperResults records a scrape that throws synchronously', async () => {
+  const SCRAPER = {
+    name: 'node:path',
+    scrape: () => {
+      throw new Error('sync boom')
+    },
+    normalize: results => results
+  }
+  const results = await getScraperResults(SCRAPER, ['https://a.test'], ['html'])
+  assert.deepEqual(results, [{ url: 'https://a.test', error: 'sync boom' }])
+})
+
 test('getScraperResults records a scrape that never settles', async () => {
   const SCRAPER = {
     name: 'node:path',
