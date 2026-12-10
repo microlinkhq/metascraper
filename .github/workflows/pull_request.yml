@@ -1,28 +1,22 @@
 name: pull_request
 
 on:
-  push:
-    branches:
-      - master
   pull_request:
     branches:
       - master
 
-env:
-  pnpm_config_dangerously_allow_all_builds: true
-
 jobs:
   matrix:
-    if: github.ref != 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
       - id: matrix
-        run: echo "matrix=$(node .github/workflows/get-matrix.mjs)" >> $GITHUB_OUTPUT
+        run: echo "matrix=$(node .github/workflows/get-matrix.mjs)" >> "$GITHUB_OUTPUT"
       - run: echo ${{ steps.matrix.outputs.matrix }}
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+
   test:
     name: Test ${{ matrix.package.name }}
     needs: matrix
@@ -33,29 +27,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v6
-        with:
-          version: latest
-      - name: Install
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm install
       - name: Test
-        run: pnpm --filter "${{ matrix.package.filter }}" exec c8 pnpm test
-      - name: Coverage
-        run: pnpm --filter "${{ matrix.package.filter }}" exec c8 report --reporter=lcov --report-dir=coverage
-      - name: Upload
-        continue-on-error: true
-        uses: coverallsapp/github-action@main
+        uses: ./.github/actions/test-package
         with:
-          flag-name: ${{ matrix.package.name }}
-          parallel: true
-          file: $(pnpm --filter "${{ matrix.package.filter }}" exec pwd)/coverage/lcov.info
+          name: ${{ matrix.package.name }}
+          filter: ${{ matrix.package.filter }}
 
   finish:
     needs: test
