@@ -12,11 +12,11 @@ const REGEX_TITLE = /^.*?[-|]\s+(.*)$/
 
 const toPublisher = toRule(publisher)
 
-const getFromTitle = (text, regex = REGEX_TITLE) => {
-  const matches = regex.exec(text)
+const getFromTitle = text => {
+  const matches = REGEX_TITLE.exec(text)
   if (!matches) return false
   let result = matches[1]
-  while (regex.test(result)) result = regex.exec(result)[1]
+  while (REGEX_TITLE.test(result)) result = REGEX_TITLE.exec(result)[1]
   return result
 }
 
@@ -47,5 +47,3 @@ module.exports = () => {
 
   return rules
 }
-
-module.exports.getFromTitle = getFromTitle
