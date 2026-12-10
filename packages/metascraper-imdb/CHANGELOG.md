@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.5](https://github.com/microlinkhq/metascraper/compare/v6.0.4...v6.0.5) (2026-12-10)
+
+**Note:** Version bump only for package metascraper-imdb
+
 ## [6.0.4](https://github.com/microlinkhq/metascraper/compare/v6.0.3...v6.0.4) (2026-12-10)
 
 **Note:** Version bump only for package metascraper-imdb

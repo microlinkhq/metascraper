@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.5](https://github.com/microlinkhq/metascraper/compare/v6.0.4...v6.0.5) (2026-12-10)
+
+### Bug Fixes
+
+* **benchmark:** run the library comparison again and drop the finished readability benchmark ([#966](https://github.com/microlinkhq/metascraper/issues/966)) ([47a39fe](https://github.com/microlinkhq/metascraper/commit/47a39fe8a02093ac5d4540fa4a5e19915bf6e787)), closes [#959](https://github.com/microlinkhq/metascraper/issues/959), references [#959](https://github.com/microlinkhq/metascraper/issues/959)
+
 ## [6.0.4](https://github.com/microlinkhq/metascraper/compare/v6.0.3...v6.0.4) (2026-12-10)
 
 **Note:** Version bump only for package metascraper
