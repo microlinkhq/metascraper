@@ -1,0 +1,158 @@
+'use strict'
+
+const { test, before, after } = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const http = require('node:http')
+const path = require('node:path')
+
+const { getPages, getScraperResults, withTimeout } = require('./index')
+const SCRAPERS = require('./scrapers')
+const { dependencies } = require('./package.json')
+
+const ARTICLE = `<!doctype html>
+<html>
+  <head>
+    <title>Benchmark article</title>
+    <meta property="og:title" content="Benchmark article" />
+    <meta property="og:description" content="An article to scrape" />
+    <meta property="og:image" content="https://example.com/cover.png" />
+    <meta property="og:url" content="https://example.com/article" />
+    <meta property="og:site_name" content="Example" />
+    <meta name="author" content="Jane Doe" />
+  </head>
+  <body><article><h1>Benchmark article</h1><p>Body text.</p></article></body>
+</html>`
+
+const NEVER_RESPONDS_MS = 60000
+
+let server
+let origin
+
+before(async () => {
+  server = http.createServer((req, res) => {
+    if (req.url === '/article') {
+      res.writeHead(200, { 'content-type': 'text/html' })
+      return res.end(ARTICLE)
+    }
+    if (req.url === '/unauthorized') {
+      res.writeHead(401, { 'content-type': 'text/html' })
+      return res.end('<title>401 Unauthorized</title>')
+    }
+    if (req.url === '/forbidden') {
+      res.writeHead(403, { 'content-type': 'text/html' })
+      return res.end('<title>Are you a robot?</title>')
+    }
+    if (req.url === '/server-error') {
+      res.writeHead(500)
+      return res.end()
+    }
+    setTimeout(() => res.end(), NEVER_RESPONDS_MS).unref()
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  origin = `http://127.0.0.1:${server.address().port}`
+})
+
+after(() => server.closeAllConnections() || server.close())
+
+test('getPages keeps the pages that answer with a 2xx status', async () => {
+  const pages = await getPages([`${origin}/article`])
+  assert.deepEqual(pages, [{ url: `${origin}/article`, html: ARTICLE }])
+})
+
+test('getPages skips the pages that answer with an error status', async () => {
+  const urls = ['/unauthorized', '/forbidden', '/server-error'].map(
+    pathname => `${origin}${pathname}`
+  )
+  assert.deepEqual(await getPages(urls), [])
+})
+
+test('getPages skips the pages it cannot reach', async () => {
+  const unreachable = 'http://127.0.0.1:1/article'
+  const pages = await getPages([unreachable, `${origin}/article`])
+  assert.deepEqual(
+    pages.map(page => page.url),
+    [`${origin}/article`]
+  )
+})
+
+test('getPages skips the pages that do not answer in time', async () => {
+  assert.deepEqual(await getPages([`${origin}/hang`], 100), [])
+})
+
+test('withTimeout resolves with the value when it settles in time', async () => {
+  assert.equal(await withTimeout(Promise.resolve('value'), 1000), 'value')
+})
+
+test('withTimeout rejects when the promise does not settle in time', async () => {
+  await assert.rejects(withTimeout(new Promise(() => {}), 10), {
+    message: 'timed out after 10ms'
+  })
+})
+
+test('withTimeout clears its timer once the promise settles', async () => {
+  const countTimers = () =>
+    process.getActiveResourcesInfo().filter(type => type === 'Timeout').length
+  const timersBefore = countTimers()
+  await withTimeout(Promise.resolve('value'), NEVER_RESPONDS_MS)
+  assert.equal(countTimers(), timersBefore)
+})
+
+test('getScraperResults records a failed scrape and keeps the others', async () => {
+  const SCRAPER = {
+    name: 'node:path',
+    scrape: (Module, url, html) =>
+      html === 'fail'
+        ? Promise.reject(new Error('boom'))
+        : Promise.resolve({ title: html }),
+    normalize: results => results
+  }
+  const results = await getScraperResults(
+    SCRAPER,
+    ['https://a.test', 'https://b.test'],
+    ['ok', 'fail']
+  )
+  assert.deepEqual(results, [
+    { title: 'ok' },
+    { url: 'https://b.test', error: 'boom' }
+  ])
+})
+
+test('getScraperResults records a scrape that never settles', async () => {
+  const SCRAPER = {
+    name: 'node:path',
+    scrape: () => new Promise(() => {}),
+    normalize: results => results
+  }
+  const results = await getScraperResults(
+    SCRAPER,
+    ['https://a.test'],
+    ['html'],
+    10
+  )
+  assert.deepEqual(results, [
+    { url: 'https://a.test', error: 'timed out after 10ms' }
+  ])
+})
+
+for (const SCRAPER of SCRAPERS) {
+  test(`${SCRAPER.name} reads the title and image of an article`, async () => {
+    const url = `${origin}/article`
+    const [result] = await getScraperResults(SCRAPER, [url], [ARTICLE])
+    assert.equal(result.error, undefined)
+    assert.equal(result.title, 'Benchmark article')
+    assert.equal(result.image, 'https://example.com/cover.png')
+  })
+}
+
+test('package.json depends on exactly the modules the scrapers load', () => {
+  const source = readFileSync(path.resolve(__dirname, 'scrapers.js'), 'utf8')
+  const required = [...source.matchAll(/require\('([^']+)'\)/g)].map(
+    ([, name]) => name
+  )
+  const loaded = new Set([
+    ...SCRAPERS.map(SCRAPER => SCRAPER.name),
+    ...required
+  ])
+  assert.deepEqual([...loaded].sort(), Object.keys(dependencies).sort())
+})

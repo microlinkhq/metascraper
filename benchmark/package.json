@@ -20,6 +20,7 @@
     "metascraper-url": "latest"
   },
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test"
   }
 }
