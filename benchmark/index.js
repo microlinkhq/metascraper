@@ -67,10 +67,9 @@ function getScrapersResults (SCRAPERS, urls, htmls) {
   return Promise.all(
     SCRAPERS.map(SCRAPER => {
       return getScraperResults(SCRAPER, urls, htmls).then(results => {
+        const failed = results.filter(result => result.error).length
         console.log(
-          `${SCRAPER.name}: ${results.filter(r => r.error).length} of ${
-            results.length
-          } pages failed`
+          `${SCRAPER.name}: ${failed} of ${results.length} pages failed`
         )
         return {
           name: SCRAPER.name,

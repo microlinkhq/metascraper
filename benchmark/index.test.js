@@ -86,7 +86,10 @@ before(async () => {
   origin = `http://127.0.0.1:${server.address().port}`
 })
 
-after(() => server.closeAllConnections() || server.close())
+after(() => {
+  server.closeAllConnections()
+  server.close()
+})
 
 test('getPages keeps the pages that answer with a 2xx status', async () => {
   const pages = await getPages([`${origin}/article`])
