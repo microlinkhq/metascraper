@@ -45,4 +45,3 @@ module.exports = () => {
 }
 
 module.exports.test = test
-module.exports.previewUrl = previewUrl
