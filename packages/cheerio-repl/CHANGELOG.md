@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.3](https://github.com/microlinkhq/metascraper/compare/v6.0.2...v6.0.3) (2026-12-10)
+
+### Bug Fixes
+
+* **cheerio-repl:** print the real bin name and declare runtime deps ([#964](https://github.com/microlinkhq/metascraper/issues/964)) ([8381663](https://github.com/microlinkhq/metascraper/commit/838166391efa63d3c95188935a86e4a1b43ed63f)), closes [#961](https://github.com/microlinkhq/metascraper/issues/961)
+
 ## [6.0.1](https://github.com/microlinkhq/metascraper/compare/v6.0.0...v6.0.1) (2026-12-10)
 
 **Note:** Version bump only for package @metascraper/cheerio-repl
