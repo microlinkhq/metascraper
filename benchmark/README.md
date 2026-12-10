@@ -11,7 +11,7 @@ To give you an idea of how accurate **Metascraper** is, here is a comparison of 
 
 A big part of the reason for **Metascraper**'s higher accuracy is that it relies on a series of fallbacks for each piece of metadata, instead of just looking for the most commonly-used, spec-compliant pieces of metadata, like Open Graph. However, **Metascraper** is specifically targetted at parsing article information, which is why it's able to be more highly-tuned than the other libraries for that purpose.
 
-_Note: this comparison was run against [32 sites](https://github.com/microlinkhq/metascraper/blob/master/benchmark/urls.js) and last updated on June 1, 2016. If you're interested, you can check out the [full results for each library](https://github.com/microlinkhq/metascraper/tree/master/benchmark/results)._
+_Note: this comparison was run against 32 sites and last updated on June 1, 2016. The [URL list](https://github.com/microlinkhq/metascraper/blob/master/benchmark/urls.js) and the [results for each library](https://github.com/microlinkhq/metascraper/tree/master/benchmark/results) kept in this folder cover only the 7 sites still enabled in `urls.js`._
 
 And here is the accuracy of each individual piece of metadata:
 
