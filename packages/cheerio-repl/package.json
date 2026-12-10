@@ -1,6 +1,6 @@
 {
   "name": "@metascraper/cheerio-repl",
-  "version": "",
+  "version": "6.0.0",
   "bin": {
     "cheerio": "bin/index.mjs"
   },
