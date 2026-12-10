@@ -111,15 +111,23 @@ test('getPages skips the pages that answer with an error status', async t => {
   ])
 })
 
+const closedPortUrl = async () => {
+  const closed = http.createServer()
+  await new Promise(resolve => closed.listen(0, '127.0.0.1', resolve))
+  const { port } = closed.address()
+  await new Promise(resolve => closed.close(resolve))
+  return `http://127.0.0.1:${port}/article`
+}
+
 test('getPages skips the pages it cannot reach', async t => {
+  const unreachable = await closedPortUrl()
   const logs = captureLogs(t)
-  const unresolvable = 'http://benchmark.invalid/article'
-  const pages = await getPages([unresolvable, `${origin}/article`])
+  const pages = await getPages([unreachable, `${origin}/article`])
   assert.deepEqual(
     pages.map(page => page.url),
     [`${origin}/article`]
   )
-  assert.deepEqual(logs(), [`Skipping ${unresolvable}: ENOTFOUND`])
+  assert.deepEqual(logs(), [`Skipping ${unreachable}: ECONNREFUSED`])
 })
 
 test(
