@@ -403,7 +403,7 @@ If you're interested in the breakdown by individual pieces of metadata, check ou
 
 ## Website
 
-[metascraper.js.org](https://metascraper.js.org) is this README, served by GitHub Pages from the root of `master`. That is why the website toolchain lives in the root `package.json` and its minified output in `static/` is committed. See [Website](/CONTRIBUTING.md#website) in CONTRIBUTING for how to work on it.
+[metascraper.js.org](https://metascraper.js.org) renders this README, served by GitHub Pages from the root of `master`. That is why the website toolchain lives in the root `package.json` and its minified output in `static/` is committed. See [Website](/CONTRIBUTING.md#website) in CONTRIBUTING for how to work on it.
 
 ## License
 
