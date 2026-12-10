@@ -399,7 +399,7 @@ A big part of the reason for **metascraper**'s higher accuracy is that it relies
 
 **metascraper**'s default settings are targetted specifically at parsing online articles, which is why it's able to be more highly-tuned than the other libraries for that purpose.
 
-If you're interested in the breakdown by individual pieces of metadata, check out the [full comparison summary](/bench), or dive into the [raw result data for each library](/bench/results).
+If you're interested in the breakdown by individual pieces of metadata, check out the [full comparison summary](/benchmark/README.md), or dive into the [raw result data for each library](https://github.com/microlinkhq/metascraper/tree/master/benchmark/results).
 
 ## License
 

@@ -177,7 +177,7 @@ describe('metascraper-logo', () => {
 
 ## Website
 
-[metascraper.js.org](https://metascraper.js.org) is served by GitHub Pages straight from the root of `master`: `index.html`, `CNAME`, `.nojekyll` and the `static/` folder. `index.html` is a [docsify](https://docsify.js.org) shell that renders `README.md` in the browser, so a change to `README.md` changes the website as soon as it lands on `master`.
+[metascraper.js.org](https://metascraper.js.org) is served by GitHub Pages straight from the root of `master`: `index.html`, `CNAME`, `.nojekyll` and the `static/` folder. `index.html` is a [docsify](https://docsify.js.org) shell that renders `README.md` in the browser, along with the Markdown files it links to (this one and `benchmark/README.md`), so a change to any of them changes the website as soon as it lands on `master`.
 
 Pages publishes the files as they are, with no build step (`.nojekyll` turns Jekyll off). That is why the website toolchain lives in the root `package.json` (`browser-sync`, `concurrently`, `cssnano`, `cssnano-preset-advanced`, `gulp`, `gulp-concat`, `gulp-postcss`, `gulp-uglify`, `postcss` and `postcss-focus`), and why its output, `static/main.min.js` and `static/style.min.css`, is committed.
 
