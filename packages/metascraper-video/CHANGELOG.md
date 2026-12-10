@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.61.0](https://github.com/microlinkhq/metascraper/compare/v5.60.13...v5.61.0) (2026-12-10)
+
+### Features
+
+* **video:** opt out of HLS playlists as video ([#938](https://github.com/microlinkhq/metascraper/issues/938)) ([ad951e7](https://github.com/microlinkhq/metascraper/commit/ad951e72404c0d2a5d07b15e77a62ef09635d4b7))
+
 ## [5.60.13](https://github.com/microlinkhq/metascraper/compare/v5.60.12...v5.60.13) (2026-12-10)
 
 **Note:** Version bump only for package metascraper-video
