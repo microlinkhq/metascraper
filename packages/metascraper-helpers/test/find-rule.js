@@ -121,7 +121,8 @@ test('a throwing rule is logged with its bundle, property and position', async t
   const script = `
     const { findRule } = require('.')
     const throwing = Object.assign(() => { throw new TypeError('boom') }, { pkgName: 'metascraper-broken' })
-    findRule([() => undefined, throwing, () => 'fallback'], {}, 'title')
+    const fallback = Object.assign(() => 'fallback', { pkgName: 'metascraper-fallback' })
+    findRule([() => undefined, throwing, fallback], {}, 'title')
   `
   const { stderr } = await execFileAsync(process.execPath, ['-e', script], {
     cwd: path.resolve(__dirname, '..'),
@@ -139,6 +140,16 @@ test('a throwing rule is logged with its bundle, property and position', async t
   t.true(errorLog.includes('index=1'))
   t.true(errorLog.includes('errorName=TypeError'))
   t.true(errorLog.includes('errorMessage=boom'))
+  t.true(stderr.includes('metascraper-fallback:title:2:true'))
+})
+
+test('a rule rejecting without a reason is skipped', async t => {
+  const noReason = undefined
+  const rejecting = async () => {
+    throw noReason
+  }
+
+  t.is(await findRule([rejecting, () => 'fallback']), 'fallback')
 })
 
 test('a rule entry that is not a function is skipped', async t => {

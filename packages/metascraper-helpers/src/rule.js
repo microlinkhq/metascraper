@@ -67,7 +67,6 @@ const findRule = async (rules, args = {}, propName) => {
         }`
       )
     } catch (error) {
-      value = undefined
       debug('rule:error', {
         pkgName: rule?.pkgName,
         propName,
