@@ -10,7 +10,7 @@ const toDate = toRule(date)
 const [, , filepath] = process.argv
 
 if (!filepath) {
-  console.log('Usage: cheerio <filepath>')
+  console.error('Usage: cheerio <filepath>')
   process.exit(1)
 }
 
