@@ -10,7 +10,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  pnpm_config_dangerously_allow_all_builds: true
   SKIP_INSTALL_SIMPLE_GIT_HOOKS: true
 
 jobs:
@@ -44,19 +43,6 @@ jobs:
         run: |
           git push origin ${{ github.head_ref }}
 
-  matrix:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.GH_TOKEN }}
-      - uses: actions/setup-node@v7
-      - id: matrix
-        run: echo "matrix=$(node .github/workflows/get-matrix.mjs)" >> $GITHUB_OUTPUT
-      - run: echo ${{ steps.matrix.outputs.matrix }}
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -80,54 +66,12 @@ jobs:
         run: pnpm lint
 
   test:
-    name: Test ${{ matrix.package.name }}
     if: |
       !startsWith(github.event.head_commit.message, 'chore(release):') &&
       !startsWith(github.event.head_commit.message, 'docs:') &&
       !startsWith(github.event.head_commit.message, 'ci:')
-    needs: [contributors, matrix]
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix: ${{fromJson(needs.matrix.outputs.matrix)}}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.GH_TOKEN }}
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v6
-        with:
-          version: latest
-      - name: Install
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm install
-      - name: Test
-        run: pnpm --filter "${{ matrix.package.filter }}" exec c8 pnpm test
-      - name: Coverage
-        run: pnpm --filter "${{ matrix.package.filter }}" exec c8 report --reporter=lcov --report-dir=coverage
-      - name: Upload
-        continue-on-error: true
-        uses: coverallsapp/github-action@main
-        with:
-          flag-name: ${{ matrix.package.name }}
-          parallel: true
-          file: $(pnpm --filter "${{ matrix.package.filter }}" exec pwd)/coverage/lcov.info
-
-  finish:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Coveralls Finished
-        continue-on-error: true
-        uses: coverallsapp/github-action@main
-        with:
-          parallel-finished: true
+    needs: contributors
+    uses: ./.github/workflows/test.yml
 
   release:
     needs: [test, lint]
