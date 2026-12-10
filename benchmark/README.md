@@ -13,6 +13,8 @@ A big part of the reason for **Metascraper**'s higher accuracy is that it relies
 
 _Note: this comparison was run against 32 sites and last updated on June 1, 2016. The [URL list](https://github.com/microlinkhq/metascraper/blob/master/benchmark/urls.js) and the [results for each library](https://github.com/microlinkhq/metascraper/tree/master/benchmark/results) kept in this folder cover only the 7 sites still enabled in `urls.js`._
 
+To run it again, install its dependencies and start it from this folder: `npm install && npm start`, and check the scrapers with `npm test`. It fetches the enabled URLs live and skips any it cannot reach or that answers with an error status, so pages that changed since 2016 give different results, and no script in this folder turns `results/` into the accuracy tables above.
+
 And here is the accuracy of each individual piece of metadata:
 
 ###### `author`

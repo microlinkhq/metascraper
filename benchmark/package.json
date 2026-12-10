@@ -16,7 +16,12 @@
     "metascraper-description": "latest",
     "metascraper-image": "latest",
     "metascraper-logo": "latest",
+    "metascraper-publisher": "latest",
     "metascraper-title": "latest",
     "metascraper-url": "latest"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
   }
 }
