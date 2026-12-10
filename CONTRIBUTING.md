@@ -103,7 +103,7 @@ This is useful for verifying rule precedence and detecting slow rules.
 
 Since the order of the rules is important, testing it is also an important thing in order to be sure more popular rules are executed first over less popular rules.
 
-Declare every package your tests load in the `devDependencies` of the package that owns the tests: `metascraper` and any sibling plugin as `"workspace:*"`. Load the package under test by relative path (`require('..')`), not by its own name. `pnpm lint` fails when a test loads a package its `package.json` does not declare.
+Declare every package your tests load in the `devDependencies` of the package that owns the tests: `metascraper` and any sibling plugin as `"workspace:*"`. Load the package under test by relative path (`require('..')`), not by its own name. `pnpm lint` fails when a test loads a package its `package.json` does not declare. It reads `require('x')`, `import 'x'`, `import('x')`, `from 'x'`, and any string naming a workspace package. It does not count `require.resolve('x', { paths })`, which loads `x` from another package's location to share that package's instance.
 
 ### Writing Unitary Test
 

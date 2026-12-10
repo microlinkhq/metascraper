@@ -9,3 +9,4 @@ require(require.resolve('resolved-elsewhere', { paths: [] }))
 ;['fixture-plugin'].map(name => require(name))
 
 module.exports = { name: 'declared' }
+import('dev-dependency')

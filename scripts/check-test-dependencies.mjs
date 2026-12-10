@@ -6,7 +6,8 @@ import { join, relative } from 'path'
 const ROOT = process.cwd()
 const PACKAGES_PATH = join(ROOT, 'packages')
 const TEST_FILE = /\.(js|ts)$/
-const BARE_SPECIFIER = /(?:\brequire\(|\bfrom\s+)'([^'./][^']*)'/g
+const BARE_SPECIFIER =
+  /(?:\brequire\(|\bimport\(|\bimport\s+|\bfrom\s+)'([^'./][^']*)'/g
 const STRING_LITERAL = /'([\w@./-]+)'/g
 
 const toPackageName = specifier => {
