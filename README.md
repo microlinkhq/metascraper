@@ -401,6 +401,10 @@ A big part of the reason for **metascraper**'s higher accuracy is that it relies
 
 If you're interested in the breakdown by individual pieces of metadata, check out the [full comparison summary](/benchmark/README.md), or dive into the [raw result data for each library](https://github.com/microlinkhq/metascraper/tree/master/benchmark/results).
 
+## Website
+
+[metascraper.js.org](https://metascraper.js.org) is this README, served by GitHub Pages from the root of `master`. That is why the website toolchain lives in the root `package.json` and its minified output in `static/` is committed. See [Website](/CONTRIBUTING.md#website) in CONTRIBUTING for how to work on it.
+
 ## License
 
 **metascraper** © [Microlink](https://microlink.io), released under the [MIT](https://github.com/microlinkhq/metascraper/blob/master/LICENSE.md) License.<br>
