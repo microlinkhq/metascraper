@@ -16,9 +16,6 @@ const toPackageName = specifier => {
     : segments[0]
 }
 
-const readPackage = async dir =>
-  JSON.parse(await readFile(join(dir, 'package.json')))
-
 const listTestFiles = async dir => {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true })
   return entries
@@ -37,10 +34,9 @@ const namedWorkspacePackages = (source, workspaceNames, ownName) =>
     .map(([, literal]) => literal)
     .filter(literal => workspaceNames.has(literal) && literal !== ownName)
 
-const undeclaredTestImports = async (packageDir, workspaceNames) => {
-  const testDir = join(packageDir, 'test')
+const undeclaredTestImports = async ({ dir, pkg }, workspaceNames) => {
+  const testDir = join(dir, 'test')
   if (!existsSync(testDir)) return []
-  const pkg = await readPackage(packageDir)
   const declared = new Set(
     Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
   )
@@ -64,16 +60,19 @@ const undeclaredTestImports = async (packageDir, workspaceNames) => {
   return problems.flat()
 }
 
-const packageDirs = (await readdir(PACKAGES_PATH)).map(name =>
-  join(PACKAGES_PATH, name)
+const workspacePackages = await Promise.all(
+  (await readdir(PACKAGES_PATH)).map(async name => {
+    const dir = join(PACKAGES_PATH, name)
+    return { dir, pkg: JSON.parse(await readFile(join(dir, 'package.json'))) }
+  })
 )
-const workspaceNames = new Set(
-  (await Promise.all(packageDirs.map(readPackage))).map(({ name }) => name)
-)
+const workspaceNames = new Set(workspacePackages.map(({ pkg }) => pkg.name))
 
 const problems = (
   await Promise.all(
-    packageDirs.map(dir => undeclaredTestImports(dir, workspaceNames))
+    workspacePackages.map(workspacePackage =>
+      undeclaredTestImports(workspacePackage, workspaceNames)
+    )
   )
 ).flat()
 
