@@ -146,6 +146,16 @@ test(
   }
 )
 
+test('getResults scrapes the pages it could fetch', async t => {
+  const unreachable = await closedPortUrl()
+  captureLogs(t)
+  const results = await getResults([unreachable, `${origin}/article`])
+  assert.deepEqual(
+    results.map(({ name, results }) => [name, results.length]),
+    SCRAPERS.map(({ name }) => [name, 1])
+  )
+})
+
 test('getResults fails when no page could be fetched', async t => {
   const unreachable = await closedPortUrl()
   captureLogs(t)
