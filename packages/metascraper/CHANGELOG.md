@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.1](https://github.com/microlinkhq/metascraper/compare/v6.0.0...v6.0.1) (2026-12-10)
+
+### Bug Fixes
+
+* **helpers:** skip a throwing rule and try the next one ([#954](https://github.com/microlinkhq/metascraper/issues/954)) ([88572e7](https://github.com/microlinkhq/metascraper/commit/88572e7762750b4976a9c8e03317bf32a7c9b846)), closes [#922](https://github.com/microlinkhq/metascraper/issues/922)
+
 # [6.0.0](https://github.com/microlinkhq/metascraper/compare/v5.61.1...v6.0.0) (2026-12-10)
 
 * refactor!: drop public surface nothing imports (#955) ([5ee1138](https://github.com/microlinkhq/metascraper/commit/5ee113814a8c8d44bc081fb426457b00ac50c385)), references [#955](https://github.com/microlinkhq/metascraper/issues/955) [#935](https://github.com/microlinkhq/metascraper/issues/935) [#867](https://github.com/microlinkhq/metascraper/issues/867)

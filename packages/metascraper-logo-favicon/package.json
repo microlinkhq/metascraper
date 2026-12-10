@@ -2,7 +2,7 @@
   "name": "metascraper-logo-favicon",
   "description": "Metascraper logo fallback that picks favicons and apple-touch icons from HTML.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-logo-favicon",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
