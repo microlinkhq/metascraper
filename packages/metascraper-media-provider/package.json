@@ -2,7 +2,7 @@
   "name": "metascraper-media-provider",
   "description": "Metascraper media provider that resolves video URLs via youtube-dl compatible extractors.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-media-provider",
-  "version": "5.60.0",
+  "version": "5.60.13",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -40,9 +40,11 @@
   },
   "devDependencies": {
     "@kikobeats/time-span": "latest",
+    "@types/node": "latest",
     "ava": "8",
-    "parse-proxy-uri": "latest",
+    "metascraper": "workspace:*",
     "pretty-ms": "latest",
+    "tsd": "latest",
     "unique-random-array": "4"
   },
   "engines": {
@@ -52,6 +54,8 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "NODE_PATH=.. TZ=UTC DEBUG='metascraper-media-provider*,-metascraper-media-provider:provider*' ava --timeout 30s"
   },
   "license": "MIT",
@@ -61,5 +65,8 @@
       "!test/helpers.js",
       "!test/fixtures/generate.js"
     ]
+  },
+  "tsd": {
+    "directory": "test/types"
   }
 }

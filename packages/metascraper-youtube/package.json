@@ -2,7 +2,7 @@
   "name": "metascraper-youtube",
   "description": "Metascraper rules tailored for YouTube pages — richer metadata than generic HTML parsers.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-youtube",
-  "version": "5.59.7",
+  "version": "5.60.13",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -37,7 +37,9 @@
     "reachable-url": "~2.1.4"
   },
   "devDependencies": {
-    "ava": "8"
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "tsd": "latest"
   },
   "engines": {
     "node": ">= 22"
@@ -46,6 +48,8 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "NODE_PATH=.. TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
@@ -54,5 +58,8 @@
       "test/**/*.js",
       "!test/helpers.js"
     ]
+  },
+  "tsd": {
+    "directory": "test/types"
   }
 }

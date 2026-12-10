@@ -26,10 +26,10 @@ Type: `object`
 
 Any option provided here will passed to [Readability#options](https://github.com/mozilla/readability#new-readabilitydocument-options).
 
-```json
-{
-  "responseType": "json"
-}
+```js
+require('metascraper-readability')({
+  readabilityOpts: { disableJSONLD: true }
+})
 ```
 
 ## License

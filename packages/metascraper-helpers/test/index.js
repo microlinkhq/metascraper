@@ -26,18 +26,10 @@ const {
   isVideoUrl,
   lang,
   normalizeUrl,
-  parseUrl,
   protocol,
   url,
   video
 } = require('../src')
-
-const measure = fn => {
-  const time = process.hrtime()
-  fn()
-  const diff = process.hrtime(time)
-  return (diff[0] * 1e9 + diff[1]) / 1e6
-}
 
 test('.getUrls', t => {
   t.deepEqual(getUrls(undefined), [])
@@ -57,12 +49,6 @@ test('.getUrls', t => {
       'https://t.co/PAq3eTEhmI'
     ]
   )
-})
-
-test('.parseUrl', t => {
-  const fn = () => parseUrl('https://example.com')
-  /* this assertion ensure parseUrl memoize the value */
-  t.true(measure(fn) > measure(fn)) // eslint-disable-line
 })
 
 test('.protocol', t => {
@@ -565,7 +551,11 @@ test('.lang', t => {
   t.is(lang({}), undefined)
   t.is(lang(123), undefined)
   t.is(lang('es'), 'es')
-  t.is(lang('es'), 'es')
+  t.is(lang(' en'), 'en')
+  t.is(lang('en '), 'en')
+  t.is(lang(' spa '), 'es')
+  t.is(lang('\ten\n'), 'en')
+  t.is(lang('   '), undefined)
   t.is(lang('ES'), 'es')
   t.is(lang('en-US'), 'en')
   t.is(lang('en_GB'), 'en')

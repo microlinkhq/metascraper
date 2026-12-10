@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.7](https://github.com/microlinkhq/metascraper/compare/v5.60.6...v5.60.7) (2026-12-09)
+
+### Bug Fixes
+
+* **video,audio:** accept a sync getIframe ([#944](https://github.com/microlinkhq/metascraper/issues/944)) ([42360ae](https://github.com/microlinkhq/metascraper/commit/42360ae4c92bcdace4301189ea070b80e8b8f113)), closes [#928](https://github.com/microlinkhq/metascraper/issues/928)
+
+## [5.60.4](https://github.com/microlinkhq/metascraper/compare/v5.60.3...v5.60.4) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** give loadIframe a deadline the worker cannot block ([#941](https://github.com/microlinkhq/metascraper/issues/941)) ([07d5684](https://github.com/microlinkhq/metascraper/commit/07d5684152c8c71e24f63587839610cd3c0a788a)), closes [#925](https://github.com/microlinkhq/metascraper/issues/925)
+
+## [5.60.3](https://github.com/microlinkhq/metascraper/compare/v5.60.2...v5.60.3) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** bound the parseUrl cache ([#940](https://github.com/microlinkhq/metascraper/issues/940)) ([c5fac04](https://github.com/microlinkhq/metascraper/commit/c5fac042ecd40907f14692b2f39ef038dc39be05)), closes [#924](https://github.com/microlinkhq/metascraper/issues/924)
+
+## [5.60.2](https://github.com/microlinkhq/metascraper/compare/v5.60.1...v5.60.2) (2026-12-09)
+
+### Bug Fixes
+
+* **helpers:** read padded language codes in lang() ([#939](https://github.com/microlinkhq/metascraper/issues/939)) ([a3b0bae](https://github.com/microlinkhq/metascraper/commit/a3b0bae10a6b96d1cc0b270bff65011ffc32bc81)), closes [#923](https://github.com/microlinkhq/metascraper/issues/923)
+
+## [5.60.1](https://github.com/microlinkhq/metascraper/compare/v5.60.0...v5.60.1) (2026-12-09)
+
+**Note:** Version bump only for package @metascraper/helpers
+
 ## [5.59.7](https://github.com/microlinkhq/metascraper/compare/v5.59.6...v5.59.7) (2026-12-09)
 
 ### Bug Fixes

@@ -3,6 +3,38 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.13](https://github.com/microlinkhq/metascraper/compare/v5.60.12...v5.60.13) (2026-12-10)
+
+**Note:** Version bump only for package metascraper-audio
+
+## [5.60.7](https://github.com/microlinkhq/metascraper/compare/v5.60.6...v5.60.7) (2026-12-09)
+
+### Bug Fixes
+
+* **video,audio:** accept a sync getIframe ([#944](https://github.com/microlinkhq/metascraper/issues/944)) ([42360ae](https://github.com/microlinkhq/metascraper/commit/42360ae4c92bcdace4301189ea070b80e8b8f113)), closes [#928](https://github.com/microlinkhq/metascraper/issues/928)
+
+## [5.60.5](https://github.com/microlinkhq/metascraper/compare/v5.60.4...v5.60.5) (2026-12-09)
+
+### Bug Fixes
+
+* **audio:** resolve relative <a href> links against the page url ([#942](https://github.com/microlinkhq/metascraper/issues/942)) ([8082dff](https://github.com/microlinkhq/metascraper/commit/8082dff272a0374d1d03f88449143dede7793da0)), closes [#926](https://github.com/microlinkhq/metascraper/issues/926)
+
+## [5.60.4](https://github.com/microlinkhq/metascraper/compare/v5.60.3...v5.60.4) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-audio
+
+## [5.60.3](https://github.com/microlinkhq/metascraper/compare/v5.60.2...v5.60.3) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-audio
+
+## [5.60.2](https://github.com/microlinkhq/metascraper/compare/v5.60.1...v5.60.2) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-audio
+
+## [5.60.1](https://github.com/microlinkhq/metascraper/compare/v5.60.0...v5.60.1) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-audio
+
 ## [5.59.7](https://github.com/microlinkhq/metascraper/compare/v5.59.6...v5.59.7) (2026-12-09)
 
 **Note:** Version bump only for package metascraper-audio

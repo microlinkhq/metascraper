@@ -1,4 +1,15 @@
-type DOMNOdeAtributes = Record<string, any>
+type FaviconSize = Record<string, any> & {
+  url: string,
+  size: { width: number, height: number, square: boolean, priority: number }
+}
+
+type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: import('got').Options) => Promise<import('got').Response<string> | undefined>
+
+type PickFnOptions = {
+  resolveFaviconUrl: ResolveFaviconUrl,
+  gotOpts?: import('got').Options,
+  pickBiggerSize: (sizes: FaviconSize[], options?: { resolveFaviconUrl?: ResolveFaviconUrl, gotOpts?: import('got').Options }) => Promise<string | undefined>
+}
 
 type Options = {
   /**
@@ -26,12 +37,12 @@ type Options = {
   /**
    * The function to pick the favicon from the list of favicons.
    */
-  pickFn?: (sizes: DOMNOdeAtributes[]) => DOMNOdeAtributes,
+  pickFn?: (sizes: FaviconSize[], options: PickFnOptions) => string | undefined | Promise<string | undefined>,
 
   /**
    * It will be used to determine if a favicon URL is valid.
    */
-  resolveFaviconUrl?: (faviconUrl: string, contentTypes: string[], gotOpts: import('got').Options) => Promise<import('got').Response<string> | undefined>,
+  resolveFaviconUrl?: ResolveFaviconUrl,
 
   /**
    * Enable favicon.ico using the root domain for subdomains

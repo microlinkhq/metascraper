@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.60.13](https://github.com/microlinkhq/metascraper/compare/v5.60.12...v5.60.13) (2026-12-10)
+
+**Note:** Version bump only for package metascraper-media-provider
+
+## [5.60.7](https://github.com/microlinkhq/metascraper/compare/v5.60.6...v5.60.7) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-media-provider
+
+## [5.60.6](https://github.com/microlinkhq/metascraper/compare/v5.60.5...v5.60.6) (2026-12-09)
+
+### Bug Fixes
+
+* **video,media-provider:** validate posters and thumbnails as images ([#943](https://github.com/microlinkhq/metascraper/issues/943)) ([db60b19](https://github.com/microlinkhq/metascraper/commit/db60b19ae0bd258056dada9bd16a9a760f4afea8)), closes [#927](https://github.com/microlinkhq/metascraper/issues/927)
+
+## [5.60.4](https://github.com/microlinkhq/metascraper/compare/v5.60.3...v5.60.4) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-media-provider
+
+## [5.60.3](https://github.com/microlinkhq/metascraper/compare/v5.60.2...v5.60.3) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-media-provider
+
+## [5.60.2](https://github.com/microlinkhq/metascraper/compare/v5.60.1...v5.60.2) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-media-provider
+
+## [5.60.1](https://github.com/microlinkhq/metascraper/compare/v5.60.0...v5.60.1) (2026-12-09)
+
+**Note:** Version bump only for package metascraper-media-provider
+
 # [5.60.0](https://github.com/microlinkhq/metascraper/compare/v5.59.8...v5.60.0) (2026-12-09)
 
 ### Features

@@ -38,9 +38,19 @@ const extractMemo = asyncMemoizeOne(
 const defuddleExtract = (url, html, options) => extractMemo(html, url, options)
 
 module.exports = ({ preprocess, defuddleOpts } = {}) => {
-  const getDefuddle = composeRule(($, url) =>
-    defuddleExtract(url, getHtml($), { preprocess, defuddleOpts })
-  )
+  const extractionsByHtmlDom = new WeakMap()
+
+  const getDefuddle = composeRule(($, url) => {
+    if (!extractionsByHtmlDom.has($)) extractionsByHtmlDom.set($, new Map())
+    const extractionByUrl = extractionsByHtmlDom.get($)
+    if (!extractionByUrl.has(url)) {
+      extractionByUrl.set(
+        url,
+        defuddleExtract(url, getHtml($), { preprocess, defuddleOpts })
+      )
+    }
+    return extractionByUrl.get(url)
+  })
 
   const rules = {
     author: getDefuddle({ from: 'author' }),

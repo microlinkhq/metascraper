@@ -15,6 +15,11 @@ const createHtml = meta =>
 <body></body>
 </html>`.trim()
 
+const readmePickFn = (sizes, { pickBiggerSize, ...opts }) => {
+  const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
+  return appleTouchIcon ? appleTouchIcon.url : pickBiggerSize(sizes, opts)
+}
+
 test('provide `keyvOpts`', async t => {
   const cache = new Map()
   const hitUrl = await runServer(t, async ({ req, res }) => {
@@ -49,17 +54,69 @@ test('provide `pickFn`', async t => {
   const url = 'https://www.theverge.com'
   const html = await readFile(resolve(__dirname, 'fixtures/theverge.html'))
 
-  const pickFn = (sizes, { pickDefault }) => {
-    const appleTouchIcon = sizes.find(item => item.rel.includes('apple'))
-    return (appleTouchIcon || pickDefault(sizes)).url
-  }
-
-  const metascraper = createMetascraper({ pickFn })
+  const metascraper = createMetascraper({ pickFn: readmePickFn })
   const metadata = await metascraper({ url, html })
   t.is(
     metadata.logo,
     'https://cdn.vox-cdn.com/uploads/chorus_asset/file/7395359/ios-icon.0.png'
   )
+})
+
+test('README `pickFn` falls back to the bigger size', async t => {
+  const resolveFaviconUrl = async url => ({ url })
+  const metascraper = createMetascraper({
+    pickFn: readmePickFn,
+    resolveFaviconUrl,
+    favicon: false,
+    google: false,
+    rootFavicon: false
+  })
+  const html = createHtml([
+    '<link rel="icon" href="/icon.png">',
+    '<meta name="msapplication-TileImage" content="/tile.png">'
+  ])
+  const metadata = await metascraper({ url: 'https://example.com', html })
+  t.is(metadata.logo, 'https://example.com/icon.png')
+})
+
+test('a <link rel=icon> gets the same content types as /favicon.<ext>', async t => {
+  const seen = []
+  const resolveFaviconUrl = async (url, contentTypes) => {
+    seen.push(contentTypes)
+  }
+  const metascraper = createMetascraper({
+    resolveFaviconUrl,
+    favicon: false,
+    google: false,
+    rootFavicon: false
+  })
+  const html = createHtml([
+    '<link rel="icon" href="/icon.png">',
+    '<link rel="icon" href="/icon.ico">',
+    '<link rel="icon" href="/icon.svg">'
+  ])
+  await metascraper({ url: 'https://example.com', html })
+  t.deepEqual(seen, [
+    ['image/png'],
+    undefined,
+    ['image/vnd.microsoft.icon', 'image/x-icon']
+  ])
+})
+
+test('a resolver cannot change the content types other instances check', async t => {
+  const seen = []
+  const resolveFaviconUrl = async (url, contentTypes) => {
+    seen.push(contentTypes)
+  }
+  const metascraper = createMetascraper({
+    resolveFaviconUrl,
+    google: false,
+    rootFavicon: false
+  })
+  const html = createHtml(['<link rel="icon" href="/icon.png">'])
+  await metascraper({ url: 'https://example.com', html })
+  t.is(seen.length, 3)
+  t.true(seen.every(contentTypes => Object.isFrozen(contentTypes)))
 })
 
 test('`pickFn` gets the bigger size by default', async t => {

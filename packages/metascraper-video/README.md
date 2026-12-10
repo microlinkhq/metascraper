@@ -20,17 +20,12 @@ $ npm install metascraper-video --save
 
 #### options
 
-##### gotOpts
+##### getIframe
 
-Type: `object`
+Type: `function`<br>
+Default: loads the iframe in a worker with [jsdom](https://github.com/jsdom/jsdom)
 
-Any option provided here will passed to [got#options](https://github.com/sindresorhus/got#options).
-
-##### keyvOpts
-
-Type: `object`
-
-Any option provided here will passed to [@keyvhq/memoize#options](https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions).
+It will be called as `getIframe(url, $, { src })` to load the document behind an iframe or `twitter:player` URL present into the HTML, where `src` is that absolute URL. It returns a cheerio instance, or a `Promise` of one. Each `src` is loaded once per page by this plugin instance and shared by the `image` and `video` rules; when the load fails, the other rule tries it again. Another plugin, such as metascraper-audio, loads it again.
 
 ##### playlists
 

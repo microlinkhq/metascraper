@@ -76,6 +76,30 @@ test('a:href', async t => {
   t.snapshot(metadata)
 })
 
+test('relative a:href', async t => {
+  const html = '<a href="/song.mp3">listen</a>'
+  const url = 'https://example.com/album'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ html, url })
+  t.is(metadata.audio, 'https://example.com/song.mp3')
+})
+
+test('a:href is normalized like og:audio', async t => {
+  const href = 'https://example.com/song.mp3?utm_source=feed&id=2'
+  const url = 'https://example.com/album'
+  const metascraper = createMetascraper()
+  const fromLink = await metascraper({
+    html: `<a href="${href}">listen</a>`,
+    url
+  })
+  const fromMeta = await metascraper({
+    html: `<meta property="og:audio" content="${href}">`,
+    url
+  })
+  t.is(fromLink.audio, 'https://example.com/song.mp3?id=2')
+  t.is(fromLink.audio, fromMeta.audio)
+})
+
 test('jsonld:contentUrl', async t => {
   const html = `<script type="application/ld+json">
         {"@context":"http://schema.org","@type":"AudioObject","@id":"https://example.com/audio.mp3","contentUrl":"https://example.com/audio.mp3"}

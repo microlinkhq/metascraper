@@ -26,10 +26,12 @@ const createGetIframeCached = getIframe => {
     const cachedHtmlDom = cacheBySrc.get(src)
     if (cachedHtmlDom) return cachedHtmlDom
 
-    const pendingHtmlDom = getIframe(url, $, { src }).catch(error => {
-      cacheBySrc.delete(src)
-      throw error
-    })
+    const pendingHtmlDom = Promise.resolve(getIframe(url, $, { src })).catch(
+      error => {
+        cacheBySrc.delete(src)
+        throw error
+      }
+    )
 
     cacheBySrc.set(src, pendingHtmlDom)
     return pendingHtmlDom

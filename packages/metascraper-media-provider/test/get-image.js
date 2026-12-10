@@ -24,3 +24,10 @@ test('youtube', async t => {
   const image = await getImage(payload.webpage_url, payload)
   t.is(image, 'https://i.ytimg.com/vi_webp/hwMkbaS_M_c/maxresdefault.webp')
 })
+
+test('a thumbnail that is not an image', t => {
+  const image = getImage('https://example.com/watch', {
+    thumbnail: '/clip.mp4'
+  })
+  t.is(image, undefined)
+})

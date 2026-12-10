@@ -1,6 +1,6 @@
 'use strict'
 
-const { memoizeOne, composeRule, getHtml } = require('@metascraper/helpers')
+const { composeRule, getHtml } = require('@metascraper/helpers')
 const { Readability } = require('@mozilla/readability')
 const asyncMemoizeOne = require('async-memoize-one')
 const { Window } = require('happy-dom')
@@ -30,6 +30,12 @@ const getDocument = ({ url, html }) => {
   }
 }
 
+const isSameReading = (
+  [url, html, readabilityOpts],
+  [oldUrl, oldHtml, oldReadabilityOpts]
+) =>
+  url === oldUrl && html === oldHtml && readabilityOpts === oldReadabilityOpts
+
 const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
   const { document, teardown } = getDocument({ url, html })
   try {
@@ -39,19 +45,26 @@ const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
   } finally {
     await teardown()
   }
-}, memoizeOne.EqualityUrlAndHtmlDom)
+}, isSameReading)
 
 module.exports = ({ readabilityOpts } = {}) => {
-  const getReadbility = composeRule(($, url) =>
-    readability(url, getHtml($), readabilityOpts)
-  )
+  const readingsByHtmlDom = new WeakMap()
+
+  const getReadability = composeRule(($, url) => {
+    if (!readingsByHtmlDom.has($)) readingsByHtmlDom.set($, new Map())
+    const readingByUrl = readingsByHtmlDom.get($)
+    if (!readingByUrl.has(url)) {
+      readingByUrl.set(url, readability(url, getHtml($), readabilityOpts))
+    }
+    return readingByUrl.get(url)
+  })
 
   const rules = {
-    author: getReadbility({ from: 'byline', to: 'author' }),
-    description: getReadbility({ from: 'excerpt', to: 'description' }),
-    lang: getReadbility({ from: 'lang' }),
-    publisher: getReadbility({ from: 'siteName', to: 'publisher' }),
-    title: getReadbility({ from: 'title' })
+    author: getReadability({ from: 'byline', to: 'author' }),
+    description: getReadability({ from: 'excerpt', to: 'description' }),
+    lang: getReadability({ from: 'lang' }),
+    publisher: getReadability({ from: 'siteName', to: 'publisher' }),
+    title: getReadability({ from: 'title' })
   }
 
   rules.pkgName = 'metascraper-readability'

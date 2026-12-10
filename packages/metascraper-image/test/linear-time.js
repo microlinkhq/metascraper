@@ -37,15 +37,6 @@ const MAX_GROWTH_RATIO = 8
 
 const RUNS = 3
 
-const medianOf = values =>
-  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
-
-const medianElapsedOf = async run => {
-  const elapsed = []
-  for (let index = 0; index < RUNS; index++) elapsed.push(await elapsedOf(run))
-  return medianOf(elapsed)
-}
-
 const EXAMPLE_URL = 'https://example.com/'
 
 const extractionOf = input =>
@@ -54,8 +45,14 @@ const extractionOf = input =>
     : () => metascraper(input)
 
 const growthOf = async inputOfScale => {
-  const base = await medianElapsedOf(extractionOf(inputOfScale(1)))
-  const grown = await medianElapsedOf(extractionOf(inputOfScale(GROWTH)))
+  const runBase = extractionOf(inputOfScale(1))
+  const runGrown = extractionOf(inputOfScale(GROWTH))
+  let base = Infinity
+  let grown = Infinity
+  for (let index = 0; index < RUNS; index++) {
+    base = Math.min(base, await elapsedOf(runBase))
+    grown = Math.min(grown, await elapsedOf(runGrown))
+  }
   return { base, grown, ratio: grown / base }
 }
 
@@ -234,6 +231,7 @@ for (const [name, inputOfScale] of [
     async t => {
       const { base, grown, ratio } = await growthOf(inputOfScale)
       t.log(`${base.toFixed(1)} ms, then ${grown.toFixed(1)} ms`)
+      t.true(grown > 0)
       t.true(ratio < MAX_GROWTH_RATIO)
     }
   )

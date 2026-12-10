@@ -2,7 +2,7 @@
 
 const isRelativeUrl = require('is-relative-url').default
 const _normalizeUrl = require('normalize-url').default
-const { isEmpty, isString, memoize } = require('lodash')
+const { isEmpty, isString } = require('lodash')
 const dataUri = require('data-uri-utils')
 const isUri = require('is-uri')
 const { URL } = require('url')
@@ -12,7 +12,21 @@ const { urlRegexForTest } = require('./url-regex')
 
 const REGEX_URL_TAB_OR_NEWLINE = /[\t\n\r]/g
 
-const parseUrl = memoize(tldts.parse)
+const PARSE_URL_CACHE_SIZE = 1000
+
+const parseUrlCache = new Map()
+
+const parseUrl = url => {
+  const parsed = parseUrlCache.get(url) ?? tldts.parse(url)
+  parseUrlCache.delete(url)
+  parseUrlCache.set(url, parsed)
+  if (parseUrlCache.size > PARSE_URL_CACHE_SIZE) {
+    parseUrlCache.delete(parseUrlCache.keys().next().value)
+  }
+  return parsed
+}
+
+parseUrl.cache = parseUrlCache
 
 const isUrl = (url, { relative = false } = {}) =>
   relative ? isRelativeUrl(url) : urlRegexForTest.test(url)

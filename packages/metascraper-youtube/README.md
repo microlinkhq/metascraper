@@ -14,13 +14,17 @@
 $ npm install metascraper-youtube --save
 ```
 
+## API
+
+### metascraper-youtube([options])
+
 #### options
 
 ##### gotOpts
 
 Type: `object`
 
-Any option provided here will passed to [got#options](https://github.com/sindresorhus/got#options).
+Any option provided here will be passed to [reachable-url](https://github.com/Kikobeats/reachable-url), which forwards it to [got 11](https://github.com/sindresorhus/got/tree/v11.8.6#options), when checking which thumbnail resolution exists.
 
 ## License
 
