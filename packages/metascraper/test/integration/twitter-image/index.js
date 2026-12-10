@@ -4,28 +4,31 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const metascraper = require('../../..')([
-  require('metascraper-x')(),
-  require('metascraper-author')(),
-  require('metascraper-date')(),
-  require('metascraper-description')(),
-  require('metascraper-audio')(),
-  require('metascraper-video')(),
-  require('metascraper-image')(),
-  require('metascraper-lang')(),
-  require('metascraper-logo')(),
-  require('metascraper-logo-favicon')(),
-  require('metascraper-manifest')(),
-  require('metascraper-publisher')(),
-  require('metascraper-title')(),
-  require('metascraper-url')(),
-  require('metascraper-readability')()
+const { createMetascraper } = require('../helpers/bundle')
+const { getCase } = require('../helpers/cases')
+
+const metascraper = createMetascraper([
+  'metascraper-x',
+  'metascraper-author',
+  'metascraper-date',
+  'metascraper-description',
+  'metascraper-audio',
+  'metascraper-video',
+  'metascraper-image',
+  'metascraper-lang',
+  'metascraper-logo',
+  'metascraper-logo-favicon',
+  'metascraper-manifest',
+  'metascraper-publisher',
+  'metascraper-title',
+  'metascraper-url',
+  'metascraper-readability'
 ])
 
-const url = 'https://x.com/UaSmart/status/934106870834454529'
+const { url, input } = getCase('x.com (tweet with image)')
 
 test('x.com (tweet with image)', async t => {
-  const html = await readFile(resolve(__dirname, 'input.html'))
+  const html = await readFile(resolve(__dirname, '..', input))
   const { logo, ...metadata } = await metascraper({ html, url })
   t.true(logo === null || typeof logo === 'string')
   t.snapshot(metadata)

@@ -4,25 +4,17 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const metascraper = require('../../..')([
-  require('metascraper-author')(),
-  require('metascraper-date')(),
-  require('metascraper-description')(),
-  require('metascraper-audio')(),
-  require('metascraper-video')(),
-  require('metascraper-image')(),
-  require('metascraper-lang')(),
-  require('metascraper-logo')(),
-  require('metascraper-publisher')(),
-  require('metascraper-title')(),
-  require('metascraper-url')(),
-  require('metascraper-readability')()
-])
+const { createMetascraper, withoutPlugins } = require('../helpers/bundle')
+const { getCase } = require('../helpers/cases')
 
-const url = 'https://blog.gardeviance.org/2024/02/a-good-enough-map.html'
+const metascraper = createMetascraper(
+  withoutPlugins('metascraper-logo-favicon', 'metascraper-manifest')
+)
+
+const { url, input } = getCase('blogger')
 
 test('blogger', async t => {
-  const html = await readFile(resolve(__dirname, 'input.html'))
+  const html = await readFile(resolve(__dirname, '..', input))
 
   const { logo, ...metadata } = await metascraper({ html, url })
 
