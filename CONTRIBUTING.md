@@ -103,6 +103,8 @@ This is useful for verifying rule precedence and detecting slow rules.
 
 Since the order of the rules is important, testing it is also an important thing in order to be sure more popular rules are executed first over less popular rules.
 
+Declare every package your tests load in the `devDependencies` of the package that owns the tests: `metascraper` and any sibling plugin as `"workspace:*"`. Load the package under test by relative path (`require('..')`), not by its own name. `pnpm lint` fails when a test loads a package its `package.json` does not declare.
+
 ### Writing Unitary Test
 
 Just write some HTML markup and as many tests as you need in order to determine the rules are sorted correctly:
