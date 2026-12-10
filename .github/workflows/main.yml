@@ -43,6 +43,19 @@ jobs:
         run: |
           git push origin ${{ github.head_ref }}
 
+  matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+      - uses: actions/setup-node@v7
+      - id: matrix
+        run: echo "matrix=$(node .github/workflows/get-matrix.mjs)" >> "$GITHUB_OUTPUT"
+      - run: echo ${{ steps.matrix.outputs.matrix }}
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -66,12 +79,36 @@ jobs:
         run: pnpm lint
 
   test:
+    name: Test ${{ matrix.package.name }}
     if: |
       !startsWith(github.event.head_commit.message, 'chore(release):') &&
       !startsWith(github.event.head_commit.message, 'docs:') &&
       !startsWith(github.event.head_commit.message, 'ci:')
-    needs: contributors
-    uses: ./.github/workflows/test.yml
+    needs: [contributors, matrix]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{fromJson(needs.matrix.outputs.matrix)}}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+      - name: Test
+        uses: ./.github/actions/test-package
+        with:
+          name: ${{ matrix.package.name }}
+          filter: ${{ matrix.package.filter }}
+
+  finish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Coveralls Finished
+        continue-on-error: true
+        uses: coverallsapp/github-action@main
+        with:
+          parallel-finished: true
 
   release:
     needs: [test, lint]

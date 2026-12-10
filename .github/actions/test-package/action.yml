@@ -1,0 +1,40 @@
+name: test-package
+description: Install the workspace, test one package with coverage, and upload it to Coveralls
+
+inputs:
+  name:
+    description: Package name, used as the Coveralls flag
+    required: true
+  filter:
+    description: pnpm filter that selects the package
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: lts/*
+    - name: Setup PNPM
+      uses: pnpm/action-setup@v6
+      with:
+        version: latest
+    - name: Install
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: pnpm install
+    - name: Test
+      shell: bash
+      run: pnpm --filter "${{ inputs.filter }}" exec c8 pnpm test
+    - name: Coverage
+      shell: bash
+      run: pnpm --filter "${{ inputs.filter }}" exec c8 report --reporter=lcov --report-dir=coverage
+    - name: Upload
+      continue-on-error: true
+      uses: coverallsapp/github-action@main
+      with:
+        flag-name: ${{ inputs.name }}
+        parallel: true
+        file: $(pnpm --filter "${{ inputs.filter }}" exec pwd)/coverage/lcov.info
