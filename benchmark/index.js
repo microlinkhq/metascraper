@@ -24,30 +24,20 @@ const withTimeout = (promise, ms) => {
 function run () {
   console.log('Fetching the results for each scraper...')
 
-  return getResults()
-    .then(results => {
-      console.log('Removing the old results...')
-      const dir = path.resolve(__dirname, 'results')
-      fs.rmSync(dir, { recursive: true, force: true })
-      fs.mkdirSync(dir, { recursive: true })
+  return getResults().then(results => {
+    console.log('Removing the old results...')
+    const dir = path.resolve(__dirname, 'results')
+    fs.rmSync(dir, { recursive: true, force: true })
+    fs.mkdirSync(dir, { recursive: true })
 
-      results.forEach(result => {
-        const file = path.resolve(dir, `${result.name}.json`)
-        const string = JSON.stringify(result.results, null, 2)
-        fs.writeFileSync(file, string)
-      })
+    results.forEach(result => {
+      const file = path.resolve(dir, `${result.name}.json`)
+      const string = JSON.stringify(result.results, null, 2)
+      fs.writeFileSync(file, string)
+    })
 
-      console.log('Success! The results have been compiled for each scraper.')
-      process.exit()
-    })
-    .catch(err => {
-      console.log('An error occurred:')
-      console.log()
-      console.log(err)
-      console.log()
-      console.log(err.stack)
-      process.exit(1)
-    })
+    console.log('Success! The results have been compiled for each scraper.')
+  })
 }
 
 /**
@@ -151,4 +141,9 @@ function getPages (urls, timeoutMs = FETCH_TIMEOUT_MS) {
 
 if (require.main === module) run()
 
-module.exports = { getPages, getScraperResults, withTimeout }
+module.exports = {
+  getPages,
+  getScraperResults,
+  getScrapersResults,
+  withTimeout
+}

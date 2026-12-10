@@ -6,7 +6,12 @@ const { readFileSync } = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
 
-const { getPages, getScraperResults, withTimeout } = require('./index')
+const {
+  getPages,
+  getScraperResults,
+  getScrapersResults,
+  withTimeout
+} = require('./index')
 const SCRAPERS = require('./scrapers')
 const { dependencies } = require('./package.json')
 
@@ -25,6 +30,15 @@ const ARTICLE = `<!doctype html>
 </html>`
 
 const NEVER_RESPONDS_MS = 60000
+
+const FAILS_ON_FAIL_HTML = {
+  name: 'node:path',
+  scrape: (Module, url, html) =>
+    html === 'fail'
+      ? Promise.reject(new Error('boom'))
+      : Promise.resolve({ title: html }),
+  normalize: results => results
+}
 
 let server
 let origin
@@ -60,24 +74,41 @@ test('getPages keeps the pages that answer with a 2xx status', async () => {
   assert.deepEqual(pages, [{ url: `${origin}/article`, html: ARTICLE }])
 })
 
-test('getPages skips the pages that answer with an error status', async () => {
+const captureLogs = t => {
+  const log = t.mock.method(console, 'log', () => {})
+  return () => log.mock.calls.map(call => call.arguments.join(' '))
+}
+
+test('getPages skips the pages that answer with an error status', async t => {
+  const logs = captureLogs(t)
   const urls = ['/unauthorized', '/forbidden', '/server-error'].map(
     pathname => `${origin}${pathname}`
   )
   assert.deepEqual(await getPages(urls), [])
+  assert.deepEqual(logs(), [
+    `Skipping ${origin}/unauthorized: HTTP 401`,
+    `Skipping ${origin}/forbidden: HTTP 403`,
+    `Skipping ${origin}/server-error: HTTP 500`
+  ])
 })
 
-test('getPages skips the pages it cannot reach', async () => {
-  const unreachable = 'http://127.0.0.1:1/article'
-  const pages = await getPages([unreachable, `${origin}/article`])
+test('getPages skips the pages it cannot reach', async t => {
+  const logs = captureLogs(t)
+  const unresolvable = 'http://benchmark.invalid/article'
+  const pages = await getPages([unresolvable, `${origin}/article`])
   assert.deepEqual(
     pages.map(page => page.url),
     [`${origin}/article`]
   )
+  assert.deepEqual(logs(), [`Skipping ${unresolvable}: ENOTFOUND`])
 })
 
-test('getPages skips the pages that do not answer in time', async () => {
+test('getPages skips the pages that do not answer in time', async t => {
+  const logs = captureLogs(t)
   assert.deepEqual(await getPages([`${origin}/hang`], 100), [])
+  assert.deepEqual(logs(), [
+    `Skipping ${origin}/hang: The operation was aborted due to timeout`
+  ])
 })
 
 test('withTimeout resolves with the value when it settles in time', async () => {
@@ -99,16 +130,8 @@ test('withTimeout clears its timer once the promise settles', async () => {
 })
 
 test('getScraperResults records a failed scrape and keeps the others', async () => {
-  const SCRAPER = {
-    name: 'node:path',
-    scrape: (Module, url, html) =>
-      html === 'fail'
-        ? Promise.reject(new Error('boom'))
-        : Promise.resolve({ title: html }),
-    normalize: results => results
-  }
   const results = await getScraperResults(
-    SCRAPER,
+    FAILS_ON_FAIL_HTML,
     ['https://a.test', 'https://b.test'],
     ['ok', 'fail']
   )
@@ -133,6 +156,26 @@ test('getScraperResults records a scrape that never settles', async () => {
   assert.deepEqual(results, [
     { url: 'https://a.test', error: 'timed out after 10ms' }
   ])
+})
+
+test('getScrapersResults reports how many pages each scraper failed', async t => {
+  const logs = captureLogs(t)
+  const results = await getScrapersResults(
+    [FAILS_ON_FAIL_HTML],
+    ['https://a.test', 'https://b.test', 'https://c.test'],
+    ['ok', 'fail', 'ok']
+  )
+  assert.deepEqual(results, [
+    {
+      name: 'node:path',
+      results: [
+        { title: 'ok' },
+        { url: 'https://b.test', error: 'boom' },
+        { title: 'ok' }
+      ]
+    }
+  ])
+  assert.deepEqual(logs(), ['node:path: 1 of 3 pages failed'])
 })
 
 for (const SCRAPER of SCRAPERS) {
