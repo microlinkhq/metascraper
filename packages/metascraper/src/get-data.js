@@ -14,26 +14,10 @@ const getData = async ({ rules, ...props }) => {
   await Promise.all(
     rules.map(async ([propName, innerRules]) => {
       const duration = debug.duration()
-      let normalizedValue = null
-      let status = 'ok'
-
-      try {
-        const value = await findRule(innerRules, props, propName)
-        normalizedValue = has(value) ? value : null
-      } catch (error) {
-        status = 'error'
-        debug('rule:error', {
-          propName,
-          rules: innerRules.length,
-          errorName: error?.name,
-          errorMessage: error?.message
-        })
-      }
-
+      const value = await findRule(innerRules, props, propName)
+      const normalizedValue = has(value) ? value : null
       duration(
-        `${propName}=${formatValue(normalizedValue)} rules=${
-          innerRules.length
-        } status=${status}`
+        `${propName}=${formatValue(normalizedValue)} rules=${innerRules.length}`
       )
       data[propName] = normalizedValue
     })
