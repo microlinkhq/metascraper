@@ -1,8 +1,13 @@
 'use strict'
 
+const { execFile } = require('child_process')
+const { promisify } = require('util')
+const path = require('path')
 const test = require('ava').default
 
 const { findRule } = require('..')
+
+const execFileAsync = promisify(execFile)
 
 test('args are optional', async t => {
   t.is(await findRule([() => 'value']), 'value')
@@ -70,4 +75,72 @@ test('validate receives the find-rule debug logger', async t => {
   t.is(typeof debug, 'function')
   t.falsy(debug.enabled)
   t.notThrows(() => debug('validate:custom', { reason: 'test' }))
+})
+
+test('a throwing rule is skipped and the next rule runs', async t => {
+  const value = await findRule([
+    () => {
+      throw new Error('boom')
+    },
+    () => 'fallback'
+  ])
+
+  t.is(value, 'fallback')
+})
+
+test('a rejecting async rule is skipped and the next rule runs', async t => {
+  const value = await findRule([
+    async () => {
+      throw new Error('boom')
+    },
+    () => 'fallback'
+  ])
+
+  t.is(value, 'fallback')
+})
+
+test('a throwing rule test is skipped and the next rule runs', async t => {
+  const brokenTest = Object.assign(() => 'unreachable', {
+    test: () => {
+      throw new Error('boom')
+    }
+  })
+
+  t.is(await findRule([brokenTest, () => 'fallback']), 'fallback')
+})
+
+test('every rule throwing yields undefined', async t => {
+  const throwing = () => {
+    throw new Error('boom')
+  }
+
+  t.is(await findRule([() => undefined, throwing, throwing]), undefined)
+})
+
+test('a throwing rule is logged with its bundle, property and position', async t => {
+  const script = `
+    const { findRule } = require('.')
+    const throwing = Object.assign(() => { throw new TypeError('boom') }, { pkgName: 'metascraper-broken' })
+    findRule([() => undefined, throwing, () => 'fallback'], {}, 'title')
+  `
+  const { stderr } = await execFileAsync(process.execPath, ['-e', script], {
+    cwd: path.resolve(__dirname, '..'),
+    env: {
+      ...process.env,
+      DEBUG: 'metascraper:find-rule',
+      DEBUG_COLORS: 'false'
+    }
+  })
+
+  const errorLog = stderr.split('\n').find(line => line.includes('rule:error'))
+  t.truthy(errorLog)
+  t.true(errorLog.includes('pkgName=metascraper-broken'))
+  t.true(errorLog.includes('propName=title'))
+  t.true(errorLog.includes('index=1'))
+  t.true(errorLog.includes('errorName=TypeError'))
+  t.true(errorLog.includes('errorMessage=boom'))
+})
+
+test('a rule entry that is not a function is skipped', async t => {
+  t.is(await findRule([undefined, () => 'fallback']), 'fallback')
 })

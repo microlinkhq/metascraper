@@ -197,6 +197,8 @@ Rules work as fallbacks for one another:
 
 **metascraper** does this until it finishes all the rules or finds the first rule that resolves the value.
 
+A rule fails when it resolves no value, when `validate` rejects its value, or when it throws. A rule that throws is skipped, logged as `rule:error` under `DEBUG=metascraper:find-rule`, and the next rule runs.
+
 ## Importing rules
 
 **metascraper** exports a constructor that need to be initialized providing a collection of rules to load:

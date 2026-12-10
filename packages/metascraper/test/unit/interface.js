@@ -159,6 +159,46 @@ test('passing `htmlDom`', async t => {
   t.is(metadata.title, 'htmlDom')
 })
 
+test('a throwing rule falls back to the next rule for its property', async t => {
+  const metascraper = createMetascraper([
+    {
+      title: [
+        () => {
+          throw new Error('boom')
+        },
+        () => 'fallback'
+      ]
+    }
+  ])
+
+  const metadata = await metascraper({
+    url: 'https://microlink.io',
+    html: '<html><head><title>Document</title></head></html>'
+  })
+
+  t.is(metadata.title, 'fallback')
+})
+
+test('a throwing bundle does not hide the fallbacks of the next bundle', async t => {
+  const metascraper = createMetascraper([
+    {
+      title: [
+        () => {
+          throw new Error('boom')
+        }
+      ]
+    },
+    titleRules
+  ])
+
+  const metadata = await metascraper({
+    url: 'https://microlink.io',
+    html: '<html><head><title>Document</title></head></html>'
+  })
+
+  t.is(metadata.title, 'Document')
+})
+
 test('rule errors do not reject extraction', async t => {
   const metascraper = createMetascraper([
     {
