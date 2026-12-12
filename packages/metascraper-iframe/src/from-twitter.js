@@ -30,7 +30,7 @@ const fromTwitter =
       const props = map(
         { width: playerWidth(htmlDom), height: playerHeight(htmlDom), ...iframe },
         (value, key) =>
-          value === undefined ? value : `${key}="${escape(value)}"`
+          value === undefined ? value : `${key}="${escape(String(value))}"`
       )
         .filter(Boolean)
         .join(' ')

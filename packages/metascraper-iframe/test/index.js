@@ -182,3 +182,18 @@ test('a quote in a twitter player dimension cannot add an attribute', async t =>
     '<iframe src="https://player.example.com/e/1" frameborder="0" scrolling="no" width="500&quot; onload=&quot;alert(1)"></iframe>'
   )
 })
+
+test('iframe option values render as text and are escaped', async t => {
+  const html =
+    '<meta name="twitter:player" content="https://player.example.com/e/1">'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({
+    url: 'https://example.com',
+    html,
+    iframe: { width: 0, allowfullscreen: true, title: null, name: "<a&b'>" }
+  })
+  t.is(
+    metadata.iframe,
+    '<iframe src="https://player.example.com/e/1" frameborder="0" scrolling="no" width="0" allowfullscreen="true" title="null" name="&lt;a&amp;b&#39;&gt;"></iframe>'
+  )
+})
