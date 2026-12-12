@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.7](https://github.com/microlinkhq/metascraper/compare/v6.0.6...v6.0.7) (2026-12-12)
+
+### Bug Fixes
+
+* **iframe:** resolve twitter:player against the page and escape its attributes ([#952](https://github.com/microlinkhq/metascraper/issues/952)) ([5e4741e](https://github.com/microlinkhq/metascraper/commit/5e4741e2238935464c093286060c492495f76398))
+
 ## [6.0.6](https://github.com/microlinkhq/metascraper/compare/v6.0.5...v6.0.6) (2026-12-12)
 
 **Note:** Version bump only for package metascraper-iframe
