@@ -6,15 +6,15 @@ const path = require('path')
 const metascraper = require('../packages/metascraper/src')
 const {
   CASES
-} = require('../packages/metascraper/test/integration/helpers/cases')
+} = require('../packages/metascraper-shared/test/integration/helpers/cases')
 const {
   loadPlugins,
   withoutPlugins
-} = require('../packages/metascraper/test/integration/helpers/bundle')
+} = require('../packages/metascraper-shared/test/integration/helpers/bundle')
 
 const INTEGRATION_DIR = path.resolve(
   __dirname,
-  '../packages/metascraper/test/integration'
+  '../packages/metascraper-shared/test/integration'
 )
 
 const BASE_FIELDS = [

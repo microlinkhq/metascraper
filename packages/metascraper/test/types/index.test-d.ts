@@ -1,21 +1,18 @@
 import { expectError } from 'tsd'
 import createMetascraper from '../../src'
 
+const authorRules: createMetascraper.Rules = { author: [({ htmlDom: $ }) => $('meta[name="author"]').attr('content')] }
+const urlRules: createMetascraper.Rules = { url: [({ url }) => url] }
+
 /* basic */
 
 createMetascraper([])
 
-createMetascraper([
-  require('metascraper-author')(),
-  require('metascraper-url')()
-])
+createMetascraper([authorRules, urlRules])
 
 /* methods */
 
-const metascraper = createMetascraper([
-  require('metascraper-author')(),
-  require('metascraper-url')()
-])
+const metascraper = createMetascraper([authorRules, urlRules])
 
 const payload = await metascraper({
   url: 'https://example.com',

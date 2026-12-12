@@ -3,8 +3,14 @@
 const test = require('ava').default
 
 const createMetascraper = require('../..')
-const titleRules = require('metascraper-title')()
 const { load } = require('cheerio')
+
+const titleRules = {
+  title: [
+    ({ htmlDom: $ }) => $('meta[property="og:title"]').attr('content'),
+    ({ htmlDom: $ }) => $('title').text()
+  ]
+}
 
 test('`url` is required', async t => {
   t.plan(9)

@@ -4,13 +4,13 @@ const { readdirSync } = require('fs')
 const { join } = require('path')
 const test = require('ava').default
 
-const { CASES, getCase } = require('../integration/helpers/cases')
+const { CASES, getCase } = require('./integration/helpers/cases')
 const {
   DEFAULT_PLUGINS,
   withoutPlugins
-} = require('../integration/helpers/bundle')
+} = require('./integration/helpers/bundle')
 
-const INTEGRATION_DIR = join(__dirname, '../integration')
+const INTEGRATION_DIR = join(__dirname, 'integration')
 
 const listFixtures = (dir, prefix = '') =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry => {

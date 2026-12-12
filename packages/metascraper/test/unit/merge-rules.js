@@ -77,7 +77,14 @@ test('add a new rule for a prop that exists', async t => {
     }
   ]
 
-  const metascraper = require('../..')([require('metascraper-image')()])
+  const ogImage = {
+    image: [({ htmlDom: $ }) => $('meta[property="og:image"]').attr('content')]
+  }
+  const metascraper = require('../..')([ogImage])
+  t.is(
+    (await metascraper({ url, html })).image,
+    'http://ia.media-imdb.com/images/rock.jpg'
+  )
 
   const metadata = await metascraper({ url, html, rules })
   t.is(metadata.image, 'https://microlink.io/logo.png')
