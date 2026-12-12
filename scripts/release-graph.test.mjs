@@ -14,6 +14,9 @@ const { Package, PackageGraph, collectPackages } = await import(
   pathToFileURL(LERNA_CORE)
 )
 
+const OPTIONAL_DEPENDENCY = '@metascraper/release-graph-optional'
+const OPTIONAL_DEPENDENT = '@metascraper/release-graph-optional-dependent'
+
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 
 const workspacePackages = () =>
@@ -22,8 +25,15 @@ const workspacePackages = () =>
     .filter(dir => existsSync(join(dir, 'package.json')))
     .map(dir => new Package(readJson(join(dir, 'package.json')), dir, ROOT))
 
-const versionGraphType = () =>
-  readJson(join(ROOT, 'lerna.json')).command?.version?.graphType ??
+const packageFrom = (name, fields = {}) =>
+  new Package(
+    { name, version: '1.0.0', ...fields },
+    join(ROOT, 'packages', name),
+    ROOT
+  )
+
+const publishGraphType = () =>
+  readJson(join(ROOT, 'lerna.json')).command?.publish?.graphType ??
   'allDependencies'
 
 const runtimeDependents = (packages, name) => {
@@ -41,7 +51,13 @@ const runtimeDependents = (packages, name) => {
 
 test('a change releases the package and what depends on it at run time, never what only tests it', () => {
   const packages = workspacePackages()
-  const graph = new PackageGraph(packages, versionGraphType())
+  packages.push(
+    packageFrom(OPTIONAL_DEPENDENCY),
+    packageFrom(OPTIONAL_DEPENDENT, {
+      optionalDependencies: { [OPTIONAL_DEPENDENCY]: '1.0.0' }
+    })
+  )
+  const graph = new PackageGraph(packages, publishGraphType())
   const publicPackages = packages.filter(pkg => !pkg.private)
 
   for (const { name } of publicPackages) {

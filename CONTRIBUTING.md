@@ -188,6 +188,6 @@ Pages publishes the files as they are, with no build step (`.nojekyll` turns Jek
 
 ## Releases
 
-CI publishes every package that changed since the last tag with `lerna publish`, at one shared version. lerna also republishes the packages that depend on a changed one, and it counts only `dependencies` for that: `lerna.json` sets `command.version.graphType` to `dependencies`. A fix in `@metascraper/helpers` reaches every plugin, while the `devDependencies` that tests load (`metascraper` and sibling plugins) never trigger a release. Without that setting, a change to one plugin republishes every plugin whose tests load it.
+CI publishes every package that changed since the last tag with `lerna publish`, at one shared version. lerna also republishes the packages that depend on a changed one. It counts `dependencies` and `optionalDependencies` for that, and `lerna.json` sets `command.publish.graphType` to `dependencies`, the key `lerna publish` reads when it builds the graph. A fix in `@metascraper/helpers` reaches every plugin, while the `devDependencies` that tests load (`metascraper` and sibling plugins) never trigger a release. Without that setting, a change to one plugin republishes every plugin whose tests load it.
 
 `scripts/release-graph.test.mjs` (part of `pnpm lint`) builds lerna's graph from that setting and fails when a change would release a package that only tests the changed one.
