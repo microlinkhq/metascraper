@@ -3,9 +3,11 @@
 const { mapValues } = require('lodash')
 
 const { findRule, has } = require('./rule')
-const { normalizeUrl } = require('./url')
+const { normalizeUrl, protocol } = require('./url')
 const loadIframe = require('./load-iframe')
 const { $meta } = require('./dom')
+
+const PROBEABLE_PROTOCOLS = ['http', 'https']
 
 const defaultGetIframe = (url, $, { src }) => {
   const $iframe = $.load('<iframe></iframe>')
@@ -60,7 +62,12 @@ const withIframe = (rules, getIframe, propName) => {
     const seen = new Set()
     for (const src of srcs) {
       const normalized = normalizeUrl(url, src)
-      if (!normalized || seen.has(normalized)) continue
+      if (
+        !PROBEABLE_PROTOCOLS.includes(protocol(normalized)) ||
+        seen.has(normalized)
+      ) {
+        continue
+      }
       seen.add(normalized)
       const value = await probe(normalized, args)
       if (has(value)) return value
