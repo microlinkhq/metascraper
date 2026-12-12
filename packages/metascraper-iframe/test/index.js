@@ -197,3 +197,51 @@ test('iframe option values render as text and are escaped', async t => {
     '<iframe src="https://player.example.com/e/1" frameborder="0" scrolling="no" width="0" allowfullscreen="true" title="null" name="&lt;a&amp;b&#39;&gt;"></iframe>'
   )
 })
+
+test('iframe option names that are valid attributes are rendered', async t => {
+  const html =
+    '<meta name="twitter:player" content="https://player.example.com/e/1">'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({
+    url: 'https://example.com',
+    html,
+    iframe: { 'data-id': 1, x_y: 2, 'a.b': 3, 'xml:lang': 'en', w2: 4 }
+  })
+  t.is(
+    metadata.iframe,
+    '<iframe src="https://player.example.com/e/1" frameborder="0" scrolling="no" data-id="1" x_y="2" a.b="3" xml:lang="en" w2="4"></iframe>'
+  )
+})
+
+const INVALID_ATTRIBUTE_NAMES = [
+  'x onload',
+  'x\tonload',
+  'x\nonload',
+  'x"y',
+  "x'y",
+  'x>y',
+  'x<y',
+  'x/y',
+  'x=y',
+  '1x',
+  ''
+]
+
+for (const name of INVALID_ATTRIBUTE_NAMES) {
+  test(`an iframe option name that is not a valid attribute is dropped: ${JSON.stringify(
+    name
+  )}`, async t => {
+    const html =
+      '<meta name="twitter:player" content="https://player.example.com/e/1">'
+    const metascraper = createMetascraper()
+    const metadata = await metascraper({
+      url: 'https://example.com',
+      html,
+      iframe: { [name]: 'alert(1)' }
+    })
+    t.is(
+      metadata.iframe,
+      '<iframe src="https://player.example.com/e/1" frameborder="0" scrolling="no" ></iframe>'
+    )
+  })
+}

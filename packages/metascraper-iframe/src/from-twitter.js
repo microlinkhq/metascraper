@@ -10,6 +10,8 @@ const { escape, map } = require('lodash')
 
 const EMBEDDABLE_PROTOCOLS = ['http', 'https']
 
+const ATTRIBUTE_NAME = /^[a-z][\w.:-]*$/i
+
 const getPlayerUrl = memoizeOne((url, $) => {
   const playerUrl = $meta('twitter:player')($)
   if (!playerUrl) return
@@ -30,7 +32,9 @@ const fromTwitter =
       const props = map(
         { width: playerWidth(htmlDom), height: playerHeight(htmlDom), ...iframe },
         (value, key) =>
-          value === undefined ? value : `${key}="${escape(String(value))}"`
+          value === undefined || !ATTRIBUTE_NAME.test(key)
+            ? undefined
+            : `${key}="${escape(String(value))}"`
       )
         .filter(Boolean)
         .join(' ')
