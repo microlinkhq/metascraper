@@ -4,7 +4,7 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const createMetascraper = require('../../..')
+const createMetascraper = require('metascraper')
 const imageRules = require('metascraper-image')()
 
 test('decode entities properly', async t => {

@@ -177,6 +177,8 @@ describe('metascraper-logo', () => {
 })
 ```
 
+Cases that run the whole default bundle live in the private `metascraper-shared` package, under `packages/metascraper-shared/test/integration`. Each site has its own folder with `input.html`, `index.js` and `snapshots/`. Register a new folder in `helpers/cases.js`, and build the scraper with `createMetascraper` or `withoutPlugins` from `helpers/bundle.js`. The readability benchmark (`pnpm bench:accuracy`) reads the same cases.
+
 ## Website
 
 [metascraper.js.org](https://metascraper.js.org) is served by GitHub Pages straight from the root of `master`: `index.html`, `CNAME`, `.nojekyll` and the `static/` folder. `index.html` is a [docsify](https://docsify.js.org) shell that renders `README.md` in the browser, along with the Markdown files it links to (this one and `benchmark/README.md`), so a change to any of them changes the website as soon as it lands on `master`.

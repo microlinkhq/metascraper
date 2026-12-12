@@ -1,6 +1,6 @@
 'use strict'
 
-const createMetascraperCore = require('../../..')
+const createMetascraperCore = require('metascraper')
 
 const DEFAULT_PLUGINS = [
   'metascraper-author',
