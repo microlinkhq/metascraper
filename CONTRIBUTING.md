@@ -185,3 +185,9 @@ Pages publishes the files as they are, with no build step (`.nojekyll` turns Jek
 
 - `pnpm dev` rebuilds `src/css` and `src/js` on change and serves the site locally.
 - `pnpm build` writes the minified files to `static/`. Commit them with the source change, or the live site keeps the old ones. The toolchain versions float and no lockfile is committed, so a build can also rewrite output whose source you did not touch: read the `static/` diff before you commit it.
+
+## Releases
+
+CI publishes every package that changed since the last tag with `lerna publish`, at one shared version. lerna also republishes the packages that depend on a changed one, and it counts only `dependencies` for that: `lerna.json` sets `command.version.graphType` to `dependencies`. A fix in `@metascraper/helpers` reaches every plugin, while the `devDependencies` that tests load (`metascraper` and sibling plugins) never trigger a release. Without that setting, a change to one plugin republishes every plugin whose tests load it.
+
+`scripts/release-graph.test.mjs` (part of `pnpm lint`) builds lerna's graph from that setting and fails when a change would release a package that only tests the changed one.
