@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.8](https://github.com/microlinkhq/metascraper/compare/v6.0.7...v6.0.8) (2026-12-12)
+
+### Bug Fixes
+
+* **types:** declare every package the published index.d.ts files import ([#974](https://github.com/microlinkhq/metascraper/issues/974)) ([11ce63c](https://github.com/microlinkhq/metascraper/commit/11ce63c8fbbebb665e22e0e52d1661e7f9063375)), closes [#969](https://github.com/microlinkhq/metascraper/issues/969)
+
 ## [6.0.7](https://github.com/microlinkhq/metascraper/compare/v6.0.6...v6.0.7) (2026-12-12)
 
 **Note:** Version bump only for package metascraper-logo-bimi
