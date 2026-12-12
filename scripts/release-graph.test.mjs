@@ -16,6 +16,7 @@ const { Package, PackageGraph, collectPackages } = await import(
 
 const OPTIONAL_DEPENDENCY = '@metascraper/release-graph-optional'
 const OPTIONAL_DEPENDENT = '@metascraper/release-graph-optional-dependent'
+const TRANSITIVE_DEPENDENT = '@metascraper/release-graph-transitive'
 
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 
@@ -55,6 +56,9 @@ test('a change releases the package and what depends on it at run time, never wh
     packageFrom(OPTIONAL_DEPENDENCY),
     packageFrom(OPTIONAL_DEPENDENT, {
       optionalDependencies: { [OPTIONAL_DEPENDENCY]: '1.0.0' }
+    }),
+    packageFrom(TRANSITIVE_DEPENDENT, {
+      dependencies: { [OPTIONAL_DEPENDENT]: '1.0.0' }
     })
   )
   const graph = new PackageGraph(packages, publishGraphType())
