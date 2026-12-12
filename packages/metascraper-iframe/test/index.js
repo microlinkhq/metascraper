@@ -245,3 +245,18 @@ for (const name of INVALID_ATTRIBUTE_NAMES) {
     )
   })
 }
+
+test('an ampersand in a twitter player is escaped so it cannot read as an entity', async t => {
+  const html =
+    '<meta name="twitter:player" content="https://player.example.com/e/1?a=1&amp;copy;=2#&amp;lt;">'
+  const metascraper = createMetascraper()
+  const metadata = await metascraper({ url: 'https://example.com', html })
+  t.is(
+    metadata.iframe,
+    '<iframe src="https://player.example.com/e/1?a=1&amp;copy;=2#&amp;lt;" frameborder="0" scrolling="no" ></iframe>'
+  )
+  t.is(
+    load(metadata.iframe)('iframe').attr('src'),
+    'https://player.example.com/e/1?a=1&copy;=2#&lt;'
+  )
+})

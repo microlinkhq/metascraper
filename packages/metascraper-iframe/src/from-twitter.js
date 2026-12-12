@@ -39,7 +39,9 @@ const fromTwitter =
         .filter(Boolean)
         .join(' ')
 
-      return `<iframe src="${playerUrl}" frameborder="0" scrolling="no" ${props}></iframe>`
+      return `<iframe src="${escape(
+      playerUrl
+    )}" frameborder="0" scrolling="no" ${props}></iframe>`
     }
 
 fromTwitter.test = (url, $) => getPlayerUrl(url, $) !== undefined
