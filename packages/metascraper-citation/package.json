@@ -43,6 +43,9 @@
     "metascraper-title": "workspace:*",
     "metascraper-url": "workspace:*"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },

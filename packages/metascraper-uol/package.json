@@ -38,6 +38,9 @@
     "metascraper": "workspace:*",
     "word-slug": "latest"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },

@@ -6,5 +6,11 @@
   "devDependencies": {
     "dev-dependency": "1.0.0",
     "fixture-plugin": "1.0.0"
+  },
+  "optionalDependencies": {
+    "optional-dependency": "1.0.0"
+  },
+  "peerDependencies": {
+    "peer-dependency": "1.0.0"
   }
 }

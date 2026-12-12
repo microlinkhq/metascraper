@@ -56,6 +56,9 @@
     "tsd": "latest",
     "unique-random-array": "4"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },

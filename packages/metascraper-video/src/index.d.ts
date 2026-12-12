@@ -3,7 +3,7 @@ type IframeAttributes = {
 }
 
 type Options = {
-  getIframe?: (url: string, htmlDom: import('cheerio').CheerioAPI, iframeAttributes: IframeAttributes) => import('cheerio').CheerioAPI | Promise<import('cheerio').CheerioAPI>;
+  getIframe?: (url: string, htmlDom: import('metascraper').RulesTestOptions['htmlDom'], iframeAttributes: IframeAttributes) => import('metascraper').RulesTestOptions['htmlDom'] | Promise<import('metascraper').RulesTestOptions['htmlDom']>;
   /**
    * Whether `video` may be a streaming playlist: an HLS `.m3u8`, DASH `.mpd`
    * or HDS `.f4m` manifest, or a URL with no media extension whose type ends

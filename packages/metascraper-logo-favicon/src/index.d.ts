@@ -3,12 +3,12 @@ type FaviconSize = Record<string, any> & {
   size: { width: number, height: number, square: boolean, priority: number }
 }
 
-type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: import('got').Options) => Promise<import('got').Response<string> | undefined>
+type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: import('@kikobeats/got').Options) => Promise<import('@kikobeats/got').Response<string> | undefined>
 
 type PickFnOptions = {
   resolveFaviconUrl: ResolveFaviconUrl,
-  gotOpts?: import('got').Options,
-  pickBiggerSize: (sizes: FaviconSize[], options?: { resolveFaviconUrl?: ResolveFaviconUrl, gotOpts?: import('got').Options }) => Promise<string | undefined>
+  gotOpts?: import('@kikobeats/got').Options,
+  pickBiggerSize: (sizes: FaviconSize[], options?: { resolveFaviconUrl?: ResolveFaviconUrl, gotOpts?: import('@kikobeats/got').Options }) => Promise<string | undefined>
 }
 
 type Options = {
@@ -27,12 +27,12 @@ type Options = {
   /**
    * https://github.com/sindresorhus/got#options
    */
-  gotOpts?: import('got').Options,
+  gotOpts?: import('@kikobeats/got').Options,
 
   /**
    * https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions
    */
-  keyvOpts?: import('@keyvhq/core').Options<any>,
+  keyvOpts?: Parameters<typeof import('@keyvhq/memoize')>[1],
 
   /**
    * The function to pick the favicon from the list of favicons.
