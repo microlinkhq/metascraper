@@ -2,7 +2,6 @@
   "name": "metascraper-shared",
   "description": "Integration tests and the shared plugin bundle for metascraper.",
   "version": "6.0.5",
-  "private": true,
   "devDependencies": {
     "ava": "8",
     "metascraper": "workspace:*",
@@ -28,6 +27,7 @@
   "scripts": {
     "test": "TZ=UTC ava"
   },
+  "private": true,
   "license": "MIT",
   "ava": {
     "timeout": "30s",
