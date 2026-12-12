@@ -9,7 +9,7 @@ const TEST_FILE = /\.(js|ts)$/
 const TYPES_FILE = /\.d\.ts$/
 const BARE_SPECIFIER =
   /(?:\brequire\(|\bimport\(|\bimport\s+|\bfrom\s+)['"]([^'"./][^'"]*)['"]/g
-const STRING_LITERAL = /'([\w@./-]+)'/g
+const STRING_LITERAL = /(?:'([\w@./-]+)'|"([\w@./-]+)")/g
 
 const toPackageName = specifier => {
   const segments = specifier.split('/')
@@ -33,7 +33,7 @@ const requiredPackages = source =>
 
 const namedWorkspacePackages = (source, workspaceNames, ownName) =>
   [...source.matchAll(STRING_LITERAL)]
-    .map(([, literal]) => literal)
+    .map(match => match[1] || match[2])
     .filter(literal => workspaceNames.has(literal) && literal !== ownName)
 
 const CHECKS = [

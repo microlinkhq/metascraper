@@ -20,6 +20,8 @@ test('reports every test and types import its package.json does not declare', ()
   assert.deepEqual(stderr.trim().split('\n').sort(), [
     "packages/undeclared/src/index.d.ts: 'dev-only-type' is not in dependencies, optionalDependencies or peerDependencies",
     "packages/undeclared/src/index.d.ts: 'missing-types-dependency' is not in dependencies, optionalDependencies or peerDependencies",
+    "packages/undeclared/src/index.d.ts: loads its own package as 'undeclared'; require it by relative path",
+    "packages/undeclared/test/index.js: 'fixture-double' is not declared in its package.json",
     "packages/undeclared/test/index.js: 'fixture-plugin' is not declared in its package.json",
     "packages/undeclared/test/index.js: 'fixture-quoted' is not declared in its package.json",
     "packages/undeclared/test/index.js: 'missing-dependency' is not declared in its package.json",
