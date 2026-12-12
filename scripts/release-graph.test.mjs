@@ -33,8 +33,8 @@ const packageFrom = (name, fields = {}) =>
     ROOT
   )
 
-const publishGraphType = () =>
-  readJson(join(ROOT, 'lerna.json')).command?.publish?.graphType ??
+const versionGraphType = () =>
+  readJson(join(ROOT, 'lerna.json')).command?.version?.graphType ??
   'allDependencies'
 
 const runtimeDependents = (packages, name) => {
@@ -61,7 +61,7 @@ test('a change releases the package and what depends on it at run time, never wh
       dependencies: { [OPTIONAL_DEPENDENT]: '1.0.0' }
     })
   )
-  const graph = new PackageGraph(packages, publishGraphType())
+  const graph = new PackageGraph(packages, versionGraphType())
   const publicPackages = packages.filter(pkg => !pkg.private)
 
   for (const { name } of publicPackages) {
