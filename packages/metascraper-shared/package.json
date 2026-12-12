@@ -1,0 +1,36 @@
+{
+  "name": "metascraper-shared",
+  "description": "Integration tests and the shared plugin bundle for metascraper.",
+  "version": "6.0.5",
+  "devDependencies": {
+    "ava": "8",
+    "metascraper": "workspace:*",
+    "metascraper-audio": "workspace:*",
+    "metascraper-author": "workspace:*",
+    "metascraper-date": "workspace:*",
+    "metascraper-description": "workspace:*",
+    "metascraper-image": "workspace:*",
+    "metascraper-lang": "workspace:*",
+    "metascraper-logo": "workspace:*",
+    "metascraper-logo-favicon": "workspace:*",
+    "metascraper-manifest": "workspace:*",
+    "metascraper-publisher": "workspace:*",
+    "metascraper-readability": "workspace:*",
+    "metascraper-title": "workspace:*",
+    "metascraper-url": "workspace:*",
+    "metascraper-video": "workspace:*",
+    "metascraper-x": "workspace:*"
+  },
+  "engines": {
+    "node": ">= 22"
+  },
+  "scripts": {
+    "test": "TZ=UTC ava"
+  },
+  "private": true,
+  "license": "MIT",
+  "ava": {
+    "timeout": "30s",
+    "failFast": false
+  }
+}
