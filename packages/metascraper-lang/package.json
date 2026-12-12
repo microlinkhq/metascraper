@@ -37,6 +37,9 @@
     "ava": "8",
     "metascraper": "workspace:*"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },

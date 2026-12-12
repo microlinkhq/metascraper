@@ -42,6 +42,9 @@
     "cheerio": "~1.2.0",
     "metascraper": "workspace:*"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },

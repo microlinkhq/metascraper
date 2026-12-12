@@ -32,11 +32,17 @@
   "dependencies": {
     "@metascraper/helpers": "workspace:*"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },
   "files": [
     "src"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "metascraper": "workspace:*"
+  }
 }

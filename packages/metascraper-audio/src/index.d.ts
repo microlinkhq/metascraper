@@ -3,7 +3,7 @@ type IframeAttributes = {
 }
 
 type Options = {
-  getIframe?: (url: string, htmlDom: import('cheerio').CheerioAPI, iframeAttributes: IframeAttributes) => import('cheerio').CheerioAPI | Promise<import('cheerio').CheerioAPI>;
+  getIframe?: (url: string, htmlDom: import('metascraper').RulesTestOptions['htmlDom'], iframeAttributes: IframeAttributes) => import('metascraper').RulesTestOptions['htmlDom'] | Promise<import('metascraper').RulesTestOptions['htmlDom']>;
 }
 
 declare function rules(options?: Options): import('metascraper').Rules;

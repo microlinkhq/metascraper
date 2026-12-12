@@ -2,17 +2,17 @@ type Options = {
   /**
    * https://github.com/sindresorhus/got#options
    */
-  gotOpts?: import('got').Options,
+  gotOpts?: import('@kikobeats/got').Options,
   /**
    * https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions
    */
-  keyvOpts?: import('@keyvhq/core').Options<any>,
+  keyvOpts?: Parameters<typeof import('@keyvhq/memoize')>[1],
   /**
    * Custom iframe resolver, useful for testing.
    */
   getIframe?: (
     url: string,
-    htmlDom: ReturnType<import('cheerio').load>
+    htmlDom: import('metascraper').RulesTestOptions['htmlDom']
   ) => Promise<string> | string,
 }
 

@@ -47,6 +47,9 @@
     "metascraper-video": "workspace:*",
     "tsd": "latest"
   },
+  "peerDependencies": {
+    "metascraper": ">= 6"
+  },
   "engines": {
     "node": ">= 22"
   },
