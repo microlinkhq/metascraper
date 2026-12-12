@@ -1,12 +1,23 @@
 'use strict'
 
-const { $meta, memoizeOne } = require('@metascraper/helpers')
-const { map } = require('lodash')
+const {
+  $meta,
+  memoizeOne,
+  normalizeUrl,
+  protocol
+} = require('@metascraper/helpers')
+const { escape, map } = require('lodash')
 
-const getPlayerUrl = memoizeOne(
-  (_, $) => $meta('twitter:player')($),
-  memoizeOne.EqualityUrlAndHtmlDom
-)
+const EMBEDDABLE_PROTOCOLS = ['http', 'https']
+
+const ATTRIBUTE_NAME = /^[a-z][\w.:-]*$/i
+
+const getPlayerUrl = memoizeOne((url, $) => {
+  const playerUrl = $meta('twitter:player')($)
+  if (!playerUrl) return
+  const resolvedUrl = normalizeUrl(url, playerUrl)
+  if (EMBEDDABLE_PROTOCOLS.includes(protocol(resolvedUrl))) return resolvedUrl
+}, memoizeOne.EqualityUrlAndHtmlDom)
 
 const playerWidth = $ => $meta('twitter:player:width')($)
 
@@ -20,12 +31,17 @@ const fromTwitter =
 
       const props = map(
         { width: playerWidth(htmlDom), height: playerHeight(htmlDom), ...iframe },
-        (value, key) => (value === undefined ? value : `${key}="${value}"`)
+        (value, key) =>
+          value === undefined || !ATTRIBUTE_NAME.test(key)
+            ? undefined
+            : `${key}="${escape(String(value))}"`
       )
         .filter(Boolean)
         .join(' ')
 
-      return `<iframe src="${playerUrl}" frameborder="0" scrolling="no" ${props}></iframe>`
+      return `<iframe src="${escape(
+      playerUrl
+    )}" frameborder="0" scrolling="no" ${props}></iframe>`
     }
 
 fromTwitter.test = (url, $) => getPlayerUrl(url, $) !== undefined

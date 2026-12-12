@@ -158,6 +158,53 @@ test('a twitter:player value is normalized before it is probed', async t => {
   t.false(/["<>]/.test(probed[0]), probed[0])
 })
 
+const NON_WEB_PLAYER_URLS = [
+  'file:///etc/hosts',
+  'data:text/html,<p>player</p>',
+  'javascript:alert(1)',
+  'vbscript:msgbox(1)',
+  'about:blank',
+  'blob:https://example.com/1',
+  'mailto:hello@example.com'
+]
+
+for (const playerUrl of NON_WEB_PLAYER_URLS) {
+  test(`a twitter:player that is not a web url is never probed: ${playerUrl}`, async t => {
+    const rules = withIframe(
+      [contentRule],
+      () => t.fail('getIframe should not be called'),
+      'video'
+    )
+
+    t.is(
+      await scrape(
+        `<meta name="twitter:player" content='${playerUrl}'>`,
+        rules
+      ),
+      undefined
+    )
+  })
+}
+
+test('an http twitter:player is probed', async t => {
+  const probed = []
+  const rules = withIframe(
+    [contentRule],
+    async (_url, _$, src) => {
+      probed.push(src)
+      return cheerio.load('')
+    },
+    'video'
+  )
+
+  await scrape(
+    '<meta name="twitter:player" content="http://player.example.com/e/1">',
+    rules
+  )
+
+  t.deepEqual(probed, ['http://player.example.com/e/1'])
+})
+
 test('defaultGetIframe sets src as an attribute, never as markup', async t => {
   const src = 'data:text/html,ok"><script>document.title="injected"</script>'
   const loaded = []

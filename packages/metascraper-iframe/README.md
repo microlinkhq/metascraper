@@ -20,7 +20,7 @@ The library will check for iframe presence using different techniques:
 
 - **HTML markup**: Looking for oEmbed links presence via `application/json+oembed`/`text/xml+oembed` selectors.
 - **oEmbed providers**: Consulting provider that implements [oembed.com](https://oembed.com/) via [oembed-spec](https://github.com/microlinkhq/oembed-spec).
-- **Twitter iframe**: Checking for `twitter:player` presence, meaning the target URL impementes [Twitter Player Card spec](https://developer.twitter.com/en/docs/twitter-for-websites/cards/overview/player-card#:~:text=%C2%A0-,Reference,-Card%20Property).
+- **Twitter iframe**: Checking for `twitter:player` presence, meaning the target URL impementes [Twitter Player Card spec](https://developer.twitter.com/en/docs/twitter-for-websites/cards/overview/player-card#:~:text=%C2%A0-,Reference,-Card%20Property). The player resolves against the page URL, and only an `http` or `https` player is embedded.
 
 ## API
 
