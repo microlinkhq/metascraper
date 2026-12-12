@@ -1,11 +1,20 @@
 'use strict'
 
-const { $meta, memoizeOne, normalizeUrl } = require('@metascraper/helpers')
+const {
+  $meta,
+  memoizeOne,
+  normalizeUrl,
+  protocol
+} = require('@metascraper/helpers')
 const { escape, map } = require('lodash')
+
+const EMBEDDABLE_PROTOCOLS = ['http', 'https']
 
 const getPlayerUrl = memoizeOne((url, $) => {
   const playerUrl = $meta('twitter:player')($)
-  return playerUrl && normalizeUrl(url, playerUrl)
+  if (!playerUrl) return
+  const resolvedUrl = normalizeUrl(url, playerUrl)
+  if (EMBEDDABLE_PROTOCOLS.includes(protocol(resolvedUrl))) return resolvedUrl
 }, memoizeOne.EqualityUrlAndHtmlDom)
 
 const playerWidth = $ => $meta('twitter:player:width')($)

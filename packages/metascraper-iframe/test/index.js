@@ -4,6 +4,7 @@ const CacheableLookup = require('cacheable-lookup')
 const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
+const { load } = require('cheerio')
 
 const createMetascraperIframe = require('..')
 
@@ -121,11 +122,41 @@ test('a relative twitter player resolves against the page url', async t => {
   )
 })
 
-test('a twitter player that is not a web url is not embedded', async t => {
-  const html = '<meta name="twitter:player" content="javascript:alert(1)">'
+const NON_WEB_PLAYER_URLS = [
+  'javascript:alert(1)',
+  'data:text/html,<script>alert(1)</script>',
+  'data:text/html,a" onload="alert(1)',
+  'vbscript:msgbox(1)',
+  'file:///etc/passwd',
+  'about:blank',
+  'blob:https://example.com/1',
+  'mailto:hello@example.com'
+]
+
+for (const playerUrl of NON_WEB_PLAYER_URLS) {
+  test(`a twitter player that is not a web url is not embedded: ${playerUrl}`, async t => {
+    const html = `<meta name="twitter:player" content='${playerUrl}'>`
+    const metascraper = createMetascraper()
+    const metadata = await metascraper({ url: 'https://example.com', html })
+    t.is(metadata.iframe, null)
+    t.false(createMetascraperIframe.test('https://example.com', load(html)))
+  })
+}
+
+test('an http twitter player is embedded', async t => {
+  const html =
+    '<meta name="twitter:player" content="http://player.example.com/e/1">'
   const metascraper = createMetascraper()
   const metadata = await metascraper({ url: 'https://example.com', html })
-  t.is(metadata.iframe, null)
+  t.is(
+    metadata.iframe,
+    '<iframe src="http://player.example.com/e/1" frameborder="0" scrolling="no" ></iframe>'
+  )
+})
+
+test('an empty twitter player is not an iframe candidate', async t => {
+  const html = '<meta name="twitter:player" content="">'
+  t.false(createMetascraperIframe.test('https://example.com', load(html)))
 })
 
 test('a quote in a twitter player cannot close the src attribute', async t => {
