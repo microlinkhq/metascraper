@@ -148,6 +148,23 @@ const SELF_CLOSING_DOCUMENTS = {
   'a whole xml mode htmlDom': `<html><head><title>T</title></head><body><iframe src="a>b"/>${ARTICLE}</body></html>`
 }
 
+test('a self closed template in a whole xml mode htmlDom hides nothing', async t => {
+  const html = `<html><head><title>T</title></head><body><template/>${ARTICLE}</body></html>`
+  const description = await require('..')().description({
+    htmlDom: load(html, { xml: true }),
+    url: PAGE_URL
+  })
+  t.true(description?.startsWith('An article paragraph'))
+})
+
+test('a self closed iframe with a quoted > removes nothing', async t => {
+  const result = await readability(
+    PAGE_URL,
+    toPage({ body: `<iframe title='a>b' />${ARTICLE}` })
+  )
+  t.true(result?.textContent.includes('enough text to count'))
+})
+
 for (const [name, html] of Object.entries(SELF_CLOSING_DOCUMENTS)) {
   test(`rules read past a self closed iframe in ${name}`, async t => {
     const description = await require('..')().description({
