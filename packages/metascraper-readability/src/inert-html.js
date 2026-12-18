@@ -5,27 +5,21 @@ const { load } = require('cheerio')
 const NAME_END = '(?![^\\s/>])'
 const ATTRIBUTES = '[^">]*(?:"[^"]*"[^">]*)*'
 
-const QUOTED_ATTRIBUTES = '[^"\'>]*(?:(?:"[^"]*"|\'[^\']*\')[^"\'>]*)*'
+const XML_SELF_CLOSED =
+  /<(?!br(?![^\s/]))([a-z][^\s/<>]*)((?:"[^"]*"|[^"<>])*?)\/>/gi
 
 const TOKENS = new RegExp(
   [
     '<!--[\\s\\S]*?-->',
-    `<(iframe|noembed|noframes|noscript|xmp|script|style|textarea|title|template)(\\s${QUOTED_ATTRIBUTES}(?<=[\\s"']))?/>`,
-    `<(script|style|textarea|title)${NAME_END}${ATTRIBUTES}>[\\s\\S]*?(?:</\\3>|$)`,
+    `<(script|style)${NAME_END}${ATTRIBUTES}>[\\s\\S]*?(?:</\\1>|$)`,
     `(<plaintext${NAME_END}${ATTRIBUTES}>)[\\s\\S]*`,
-    `(<(iframe|noembed|noframes|noscript|xmp)${NAME_END}${ATTRIBUTES}>)([\\s\\S]*?)(?=</\\6>|$)`,
+    `(<(iframe|noembed|noframes|noscript|xmp)${NAME_END}${ATTRIBUTES}>)([\\s\\S]*?)(?=</\\4>|$)`,
     `<[a-z/!]${ATTRIBUTES}(?:>|"[^"]*$)`
   ].join('|'),
   'gi'
 )
 
-const closeTag = (tagName, attributes = '') =>
-  `<${tagName}${attributes}></${tagName}>`
-
-const closeSelfClosed = html =>
-  html.replace(TOKENS, (token, tagName, attributes) =>
-    tagName ? closeTag(tagName, attributes) : token
-  )
+const closeSelfClosed = xml => xml.replace(XML_SELF_CLOSED, '<$1$2></$1>')
 
 const balanceTags = html => {
   try {
@@ -36,26 +30,11 @@ const balanceTags = html => {
 }
 
 const toInertHtml = (html, isInsideNoscript = false) =>
-  html.replace(
-    TOKENS,
-    (
-      token,
-      selfClosedName,
-      attributes,
-      _,
-      plaintextTag,
-      openTag,
-      tagName,
-      content
-    ) => {
-      if (selfClosedName) return closeTag(selfClosedName, attributes)
-      if (plaintextTag) return plaintextTag
-      if (!openTag) return token
-      if (isInsideNoscript || tagName.toLowerCase() !== 'noscript') {
-        return openTag
-      }
-      return openTag + toInertHtml(balanceTags(content), true)
-    }
-  )
+  html.replace(TOKENS, (token, _, plaintextTag, openTag, tagName, content) => {
+    if (plaintextTag) return plaintextTag
+    if (!openTag) return token
+    if (isInsideNoscript || tagName.toLowerCase() !== 'noscript') return openTag
+    return openTag + toInertHtml(balanceTags(content), true)
+  })
 
 module.exports = { closeSelfClosed, toInertHtml }

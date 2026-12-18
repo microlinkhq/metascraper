@@ -53,9 +53,12 @@ const readDocumentHtml = asyncMemoizeOne(
 
 const readability = asyncMemoizeOne(
   async (url, html, readabilityOpts) =>
-    readDocumentHtml(url, load(closeSelfClosed(html)).html(), readabilityOpts),
+    readDocumentHtml(url, load(html).html(), readabilityOpts),
   isSameReading
 )
+
+const getDocumentHtml = $ =>
+  $._options?.xml ? closeSelfClosed(getHtml($)) : getHtml($)
 
 const isWholeDocument = $ =>
   $.root().children('html').children('head + body').length > 0
@@ -68,7 +71,7 @@ module.exports = ({ readabilityOpts } = {}) => {
     const readingByUrl = readingsByHtmlDom.get($)
     if (!readingByUrl.has(url)) {
       const read = isWholeDocument($) ? readDocumentHtml : readability
-      readingByUrl.set(url, read(url, getHtml($), readabilityOpts))
+      readingByUrl.set(url, read(url, getDocumentHtml($), readabilityOpts))
     }
     return readingByUrl.get(url)
   })

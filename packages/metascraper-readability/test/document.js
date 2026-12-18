@@ -4,7 +4,7 @@ const test = require('ava').default
 const { load } = require('cheerio')
 
 const { readability } = require('..')
-const { toInertHtml } = require('../src/inert-html')
+const { closeSelfClosed, toInertHtml } = require('../src/inert-html')
 
 const PAGE_URL = 'https://example.com/a/page'
 const TEXT =
@@ -157,14 +157,6 @@ test('a self closed template in a whole xml mode htmlDom hides nothing', async t
   t.true(description?.startsWith('An article paragraph'))
 })
 
-test('a self closed iframe with a quoted > removes nothing', async t => {
-  const result = await readability(
-    PAGE_URL,
-    toPage({ body: `<iframe title='a>b' />${ARTICLE}` })
-  )
-  t.true(result?.textContent.includes('enough text to count'))
-})
-
 for (const [name, html] of Object.entries(SELF_CLOSING_DOCUMENTS)) {
   test(`rules read past a self closed iframe in ${name}`, async t => {
     const description = await require('..')().description({
@@ -175,35 +167,20 @@ for (const [name, html] of Object.entries(SELF_CLOSING_DOCUMENTS)) {
   })
 }
 
-test('a self closed iframe in raw html removes nothing', async t => {
-  const result = await readability(
-    PAGE_URL,
-    toPage({ body: `<iframe/>${ARTICLE}` })
-  )
-  t.true(result.textContent.includes('enough text to count'))
-})
-
-const NOT_SELF_CLOSED = {
-  'an unquoted url ending in a slash':
-    '<iframe src=https://example.com/><p>Leaked words</p></iframe>',
-  'a single quoted srcdoc holding a self closing tag':
-    "<iframe srcdoc='<br />'><p>Leaked words</p></iframe>",
-  'a script holding a self closing script':
-    "<script>const a = '<script />'; const b = '<p>Leaked words</p>'</script>",
-  'a textarea holding a self closing textarea':
-    '<textarea><textarea /><p>Leaked words</p></textarea>'
-}
-
-for (const [name, markup] of Object.entries(NOT_SELF_CLOSED)) {
-  test(`${name} keeps its contents inert`, async t => {
-    const result = await readability(
-      PAGE_URL,
-      toPage({ body: `<article><p>${TEXT}</p>${markup}</article>` })
-    )
-    t.false(result.textContent.includes('<p>Leaked'))
+for (const tag of ['iframe', 'script', 'textarea', 'title']) {
+  test(`a self closed <${tag}> in raw html keeps its contents inert`, async t => {
+    const body = `<article><p>${TEXT}</p><${tag} hidden/><p>Leaked words</p></${tag}></article>`
+    const result = await readability(PAGE_URL, toPage({ body }))
     t.false(result.content.includes('<p>Leaked words</p>'))
   })
 }
+
+test('closing xml self closed tags leaves <br/> and quoted slashes alone', t => {
+  t.is(
+    closeSelfClosed('<br/><a title="x/>y"/><br-like/>'),
+    '<br/><a title="x/>y"></a><br-like></br-like>'
+  )
+})
 
 const toNoscriptPage = content =>
   toPage({ body: `${ARTICLE}<noscript>${content}</noscript>` })
