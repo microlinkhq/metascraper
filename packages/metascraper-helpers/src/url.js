@@ -147,8 +147,11 @@ const normalizeUrl = (baseUrl, relativePath, opts) => {
   } catch (_) {}
 }
 
+const STRINGIFIED_NULLISH = new Set(['undefined', 'null'])
+
 const url = (value, { url = '' } = {}) => {
   if (!isString(value) || isEmpty(value)) return
+  if (STRINGIFIED_NULLISH.has(value.trim())) return
   // `isUri` below accepts any scheme, so keep `javascript:` out here too
   if (protocol(value) === 'javascript') return
 
