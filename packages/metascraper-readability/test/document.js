@@ -218,13 +218,13 @@ test.serial('nested raw text elements are escaped in one walk', async t => {
 const XML_OPAQUE_NODES = {
   'a CDATA section': '<![CDATA[x><plaintext>]]>',
   'a comment': '<!-- x --!><plaintext> -->',
-  'a processing instruction': '<?pi x><plaintext>?>'
+  'a processing instruction': '<?pi <plaintext ?>'
 }
 
 for (const [name, node] of Object.entries(XML_OPAQUE_NODES)) {
   test(`xml mode ${name} does not leak markup`, async t => {
     const htmlDom = load(
-      `<html><head><title>T</title></head><body><PLAINTEXT>${node}</PLAINTEXT><div>${node}</div>${ARTICLE}</body></html>`,
+      `<html><body><PLAINTEXT>${node}</PLAINTEXT><div>${node}</div>${ARTICLE}</body></html>`,
       { xml: true }
     )
     const description = await require('..')().description({
