@@ -173,6 +173,33 @@ for (const tag of XML_UNESCAPED_ELEMENTS) {
   })
 }
 
+for (const tag of ['PLAINTEXT', 'PlainText']) {
+  test(`xml mode <${tag}> does not swallow the article`, async t => {
+    const htmlDom = load(
+      `<html><head><title>T</title></head><body><${tag}>ignored</${tag}>${ARTICLE}</body></html>`,
+      { xml: true }
+    )
+    const description = await require('..')().description({
+      htmlDom,
+      url: PAGE_URL
+    })
+    t.true(description?.startsWith('An article paragraph'))
+  })
+}
+
+test.serial('nested raw text elements are escaped in one walk', async t => {
+  const depth = 1000
+  const htmlDom = load(
+    `<html><head><title>T</title></head><body>${ARTICLE}${'<noscript>'.repeat(
+      depth
+    )}${'x'.repeat(2000000)}${'</noscript>'.repeat(depth)}</body></html>`,
+    { xml: true }
+  )
+  const start = Date.now()
+  await require('..')().description({ htmlDom, url: PAGE_URL })
+  t.true(Date.now() - start < 3000)
+})
+
 const XML_SCRIPTS = {
   'escaped text': json => json.replaceAll('<', '&lt;'),
   'a CDATA section': json => `<![CDATA[${json}]]>`

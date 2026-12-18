@@ -57,20 +57,32 @@ const readability = asyncMemoizeOne(
   isSameReading
 )
 
-const RAW_TEXT_SELECTOR =
-  'script, style, xmp, iframe, noembed, noframes, noscript'
+const RAW_TEXT_ELEMENTS = new Set([
+  'script',
+  'style',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes',
+  'noscript'
+])
 
-const escapeRawText = nodes => {
-  for (const node of nodes) {
-    if (node.type === 'text') node.data = node.data.replaceAll('<', '\\u003c')
-    else if (node.children) escapeRawText(node.children)
+const toHtmlSafeNodes = ($, nodes, isRawText) => {
+  for (const node of [...nodes]) {
+    const name = node.name?.toLowerCase()
+    if (name === 'plaintext') $(node).remove()
+    else if (node.children) {
+      const isInRawText = isRawText || RAW_TEXT_ELEMENTS.has(name)
+      toHtmlSafeNodes($, node.children, isInRawText)
+    } else if (isRawText && node.type === 'text') {
+      node.data = node.data.replaceAll('<', '\\u003c')
+    }
   }
 }
 
 const serializeXmlAsHtml = $ => {
   const copy = load(getHtml($), { xml: true })
-  copy('plaintext').remove()
-  escapeRawText(copy(RAW_TEXT_SELECTOR))
+  toHtmlSafeNodes(copy, copy.root().contents(), false)
   return copy.html({ xml: { xmlMode: false } })
 }
 
