@@ -35,3 +35,11 @@ test.serial(
 test.serial('rules load a fragment mode document again', async t => {
   t.is(await countLoads(cheerio.load(HTML, null, false)), 1)
 })
+
+test.serial('the same direct reading loads the page once', async t => {
+  const { readability } = require('..')
+  loads = 0
+  await readability('https://example.com/direct', HTML)
+  await readability('https://example.com/direct', HTML)
+  t.is(loads, 1)
+})

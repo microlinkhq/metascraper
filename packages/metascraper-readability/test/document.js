@@ -73,7 +73,16 @@ test('an invalid url rejects', async t => {
   })
 })
 
-for (const tag of ['iframe', 'noembed', 'noframes', 'template']) {
+const INERT_TAGS = [
+  'iframe',
+  'noembed',
+  'noframes',
+  'xmp',
+  'plaintext',
+  'template'
+]
+
+for (const tag of INERT_TAGS) {
   test(`<${tag}> contents are not read`, async t => {
     const inert = `<${tag}><html lang="xx"><div><p>${'Inert words, many of them. '.repeat(
       100
@@ -84,6 +93,49 @@ for (const tag of ['iframe', 'noembed', 'noframes', 'template']) {
     )
     t.is(result.lang, 'en-US')
     t.false(result.textContent.includes('Inert words'))
+  })
+}
+
+const STRAY_END_TAGS = '</p></article></div></body></html>'
+const AFTER = `<p>Words after the embed. ${TEXT}</p>`
+
+for (const tag of [
+  'iframe',
+  'noembed',
+  'noframes',
+  'noscript',
+  'xmp',
+  'plaintext'
+]) {
+  test(`stray end tags inside <${tag}> keep the rest of the article`, async t => {
+    const body = `<div><article><p>${TEXT}</p><${tag}>${STRAY_END_TAGS}</${tag}>${AFTER}</article></div>`
+    const result = await readability(URL_, toPage({ body }))
+    if (tag !== 'plaintext') {
+      t.true(result.textContent.includes('Words after the embed'))
+    }
+    t.is(result.lang, 'en-US')
+  })
+}
+
+test('lazy images inside <noscript> are still unwrapped', async t => {
+  const body = `<article><p>${TEXT}</p><figure><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><noscript><img src="real.jpg"></noscript></figure></article>`
+  const { content } = await readability(URL_, toPage({ body }))
+  t.true(content.includes('src="https://example.com/a/real.jpg"'))
+})
+
+const LOOKALIKES = {
+  'an attribute value': '<div data-embed="<iframe>">lookalike</div>',
+  'a comment': '<!-- <iframe> -->',
+  'a script': '<script>const tag = "<iframe>"</script>',
+  'a style': '<style>.a::after { content: "<iframe>" }</style>',
+  'a custom element': '<iframe-like></iframe-like>'
+}
+
+for (const [name, lookalike] of Object.entries(LOOKALIKES)) {
+  test(`an iframe lookalike in ${name} removes nothing`, async t => {
+    const body = `<article><p>${TEXT}</p>${lookalike}${AFTER}<iframe></iframe></article>`
+    const result = await readability(URL_, toPage({ body }))
+    t.true(result.textContent.includes('Words after the embed'))
   })
 }
 

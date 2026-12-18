@@ -6,7 +6,7 @@ const asyncMemoizeOne = require('async-memoize-one')
 const { parseHTML } = require('linkedom')
 const { load } = require('cheerio')
 
-const INERT_CONTENT_SELECTOR = 'iframe, noembed, noframes, template'
+const toInertHtml = require('./inert-html')
 
 const parseReader = reader => {
   let parsed = {}
@@ -28,9 +28,9 @@ const getBaseUrl = (document, documentUrl) => {
 
 const getDocument = ({ url, html }) => {
   const documentUrl = new URL(url).href
-  const { document } = parseHTML(html)
-  for (const element of document.querySelectorAll(INERT_CONTENT_SELECTOR)) {
-    element.textContent = ''
+  const { document } = parseHTML(toInertHtml(html))
+  for (const template of document.querySelectorAll('template')) {
+    template.textContent = ''
   }
   Object.defineProperties(document, {
     documentURI: { value: documentUrl },
@@ -51,8 +51,11 @@ const readDocumentHtml = asyncMemoizeOne(
   isSameReading
 )
 
-const readability = async (url, html, readabilityOpts) =>
-  readDocumentHtml(url, load(html).html(), readabilityOpts)
+const readability = asyncMemoizeOne(
+  async (url, html, readabilityOpts) =>
+    readDocumentHtml(url, load(html).html(), readabilityOpts),
+  isSameReading
+)
 
 const isWholeDocument = $ =>
   $.root().children('html').children('head + body').length > 0
