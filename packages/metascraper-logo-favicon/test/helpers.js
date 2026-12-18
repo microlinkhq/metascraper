@@ -25,7 +25,6 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47])
 
 const CONTENT_TYPE_BY_EXTENSION = {
   ico: 'image/x-icon',
-  png: 'image/png',
   svg: 'image/svg+xml'
 }
 

@@ -26,6 +26,10 @@ test('return undefined if favicon is not reachable', async t => {
   t.is(await faviconICO(url), undefined)
 })
 
+test('return undefined if the favicon host does not resolve', async t => {
+  t.is(await faviconICO('https://favicon.invalid'), undefined)
+})
+
 test("don't resolve favicon.ico with no content-type", async t => {
   const url = await runServer(t, async ({ res }) => {
     res.end('<svg></svg>')

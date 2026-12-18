@@ -59,11 +59,15 @@ test('provide `keyvOpts`', async t => {
 
 test('provide `pickFn`', async t => {
   const url = await runImageServer(t)
-  const html = await readVergeFixture(url)
+  const cdnUrl = await runImageServer(t)
+  const html = await readVergeFixture(cdnUrl)
 
   const metascraper = createMetascraper({ pickFn: readmePickFn })
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}uploads/chorus_asset/file/7395359/ios-icon.0.png`)
+  t.is(
+    metadata.logo,
+    `${cdnUrl}uploads/chorus_asset/file/7395359/ios-icon.0.png`
+  )
 })
 
 test('README `pickFn` falls back to the bigger size', async t => {
@@ -125,12 +129,13 @@ test('a resolver cannot change the content types other instances check', async t
 
 test('`pickFn` gets the bigger size by default', async t => {
   const url = await runImageServer(t)
-  const html = await readVergeFixture(url)
+  const cdnUrl = await runImageServer(t)
+  const html = await readVergeFixture(cdnUrl)
   const metascraper = createMetascraper()
   const metadata = await metascraper({ url, html })
   t.is(
     metadata.logo,
-    `${url}uploads/chorus_asset/file/7395351/android-chrome-192x192.0.png`
+    `${cdnUrl}uploads/chorus_asset/file/7395351/android-chrome-192x192.0.png`
   )
 })
 
@@ -215,32 +220,35 @@ test('detect `rel="fluid-icon"`', async t => {
 
 test('detect `rel="mask-icon"`', async t => {
   const url = await runImageServer(t)
+  const cdnUrl = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    `<link rel="mask-icon" href="${url}pinned-octocat.svg" color="#000000">`
+    `<link rel="mask-icon" href="${cdnUrl}pinned-octocat.svg" color="#000000">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}pinned-octocat.svg`)
+  t.is(metadata.logo, `${cdnUrl}pinned-octocat.svg`)
 })
 
 test('detect `rel="alternate icon"`', async t => {
   const url = await runImageServer(t)
+  const cdnUrl = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    `<link rel="alternate icon" class="js-site-favicon" type="image/png" href="${url}favicons/favicon-dark.png">`
+    `<link rel="alternate icon" class="js-site-favicon" type="image/png" href="${cdnUrl}favicons/favicon-dark.png">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}favicons/favicon-dark.png`)
+  t.is(metadata.logo, `${cdnUrl}favicons/favicon-dark.png`)
 })
 
 test('detect `rel="icon"`', async t => {
   const url = await runImageServer(t)
+  const cdnUrl = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    `<link rel="icon" class="js-site-favicon" type="image/svg+xml" href="${url}favicons/favicon-dark.svg">`
+    `<link rel="icon" class="js-site-favicon" type="image/svg+xml" href="${cdnUrl}favicons/favicon-dark.svg">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}favicons/favicon-dark.svg`)
+  t.is(metadata.logo, `${cdnUrl}favicons/favicon-dark.svg`)
 })
 
 test('detect `rel="apple-touch-icon-precomposed"`', async t => {
@@ -275,23 +283,25 @@ test('detect `rel="shortcut icon"`', async t => {
 
 test('detect `rel="mask icon"`', async t => {
   const url = await runImageServer(t)
+  const cdnUrl = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    `<link rel="mask-icon" href="${url}favicon/round-2/safari-pinned-tab.svg" color="#000000" importance="low">`
+    `<link rel="mask-icon" href="${cdnUrl}favicon/round-2/safari-pinned-tab.svg" color="#000000" importance="low">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}favicon/round-2/safari-pinned-tab.svg`)
+  t.is(metadata.logo, `${cdnUrl}favicon/round-2/safari-pinned-tab.svg`)
 })
 
 test('square logos has priority', async t => {
   const url = await runImageServer(t)
+  const cdnUrl = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    `<meta name="msapplication-wide310x150logo" content="${url}assets/eng-e-558x270.png">`,
-    `<link rel="apple-touch-icon" sizes="114x114" href="${url}assets/apple-touch-icon-152x152.png">`
+    `<meta name="msapplication-wide310x150logo" content="${cdnUrl}assets/eng-e-558x270.png">`,
+    `<link rel="apple-touch-icon" sizes="114x114" href="${cdnUrl}assets/apple-touch-icon-152x152.png">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}assets/apple-touch-icon-152x152.png`)
+  t.is(metadata.logo, `${cdnUrl}assets/apple-touch-icon-152x152.png`)
 })
 
 test('detect size from `sizes`', async t => {
@@ -306,13 +316,14 @@ test('detect size from `sizes`', async t => {
 
 test('use non square logo as in the worst scenario', async t => {
   const url = await runImageServer(t)
+  const cdnUrl = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    `<meta name="msapplication-wide210x50logo" content="${url}assets/eng-e-458x170.png">`,
-    `<meta name="msapplication-wide310x150logo" content="${url}assets/eng-e-558x270.png">`
+    `<meta name="msapplication-wide210x50logo" content="${cdnUrl}assets/eng-e-458x170.png">`,
+    `<meta name="msapplication-wide310x150logo" content="${cdnUrl}assets/eng-e-558x270.png">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, `${url}assets/eng-e-558x270.png`)
+  t.is(metadata.logo, `${cdnUrl}assets/eng-e-558x270.png`)
 })
 
 test('resolve logo using favicon associated with the domain', async t => {
@@ -360,7 +371,7 @@ test("favicon.ico detected in HTML markup can't be random content-type", async t
 
   const html =
     '<link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="120x116">'
-  const metascraper = createMetascraper()
+  const metascraper = createMetascraper({ google: false })
   const metadata = await metascraper({ url, html })
   t.is(metadata.logo, null)
 })
@@ -373,7 +384,7 @@ test("don't trust in favicon.ico content-type", async t => {
 
   const html =
     '<link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="120x116">'
-  const metascraper = createMetascraper()
+  const metascraper = createMetascraper({ google: false })
   const metadata = await metascraper({ url, html })
   t.is(metadata.logo, null)
 })
@@ -412,7 +423,7 @@ test("favicon.png detected in HTML markup can't be random content-type", async t
 
   const html =
     '<link rel="icon" href="/favicon.png" type="image/x-icon" sizes="120x116">'
-  const metascraper = createMetascraper()
+  const metascraper = createMetascraper({ google: false })
   const metadata = await metascraper({ url, html })
   t.is(metadata.logo, null)
 })
