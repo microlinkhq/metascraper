@@ -4,6 +4,7 @@ const test = require('ava').default
 const { load } = require('cheerio')
 
 const { readability } = require('..')
+const { toInertHtml } = require('../src/inert-html')
 
 const PAGE_URL = 'https://example.com/a/page'
 const TEXT =
@@ -141,6 +142,74 @@ test('a self closing iframe in an xml mode htmlDom removes nothing', async t => 
   })
   t.true(description.startsWith('An article paragraph'))
 })
+
+const SELF_CLOSING_DOCUMENTS = {
+  'an xml mode htmlDom without head': `<html><title>T</title><body><iframe/>${ARTICLE}<iframe>embedded</iframe></body></html>`,
+  'a whole xml mode htmlDom': `<html><head><title>T</title></head><body><iframe src="a>b"/>${ARTICLE}</body></html>`
+}
+
+for (const [name, html] of Object.entries(SELF_CLOSING_DOCUMENTS)) {
+  test(`rules read past a self closed iframe in ${name}`, async t => {
+    const description = await require('..')().description({
+      htmlDom: load(html, { xml: true }),
+      url: PAGE_URL
+    })
+    t.true(description?.startsWith('An article paragraph'))
+  })
+}
+
+test('a self closed iframe in raw html removes nothing', async t => {
+  const result = await readability(
+    PAGE_URL,
+    toPage({ body: `<iframe/>${ARTICLE}` })
+  )
+  t.true(result.textContent.includes('enough text to count'))
+})
+
+const toNoscriptPage = content =>
+  toPage({ body: `${ARTICLE}<noscript>${content}</noscript>` })
+
+test('deeply nested <noscript> does not exhaust the stack', async t => {
+  const html = toNoscriptPage(`${'<noscript>'.repeat(5000)}x`)
+  const result = await readability(PAGE_URL, html)
+  t.true(result.textContent.includes('enough text to count'))
+})
+
+test('deeply nested elements inside <noscript> do not reject', async t => {
+  const html = toNoscriptPage(`${'<div>'.repeat(10000)}x`)
+  const result = await readability(PAGE_URL, html)
+  t.true(result.textContent.includes('enough text to count'))
+})
+
+for (const tag of ['iframe:widget', 'iframe.widget', 'script:widget']) {
+  test(`<${tag}> is not treated as raw text`, async t => {
+    const name = tag.split(/[:.]/)[0]
+    const body = `<div><${tag}><article><p>${TEXT}</p></article></${tag}><${name}></${name}></div>`
+    const result = await readability(PAGE_URL, toPage({ body }))
+    t.true(result?.textContent.includes('enough text to count'))
+  })
+}
+
+test('text after <plaintext> is dropped in linear time', async t => {
+  const html = toPage({
+    body: `${ARTICLE}<plaintext></plaintext>${'<script>'.repeat(100000)}`
+  })
+  const start = Date.now()
+  await readability(PAGE_URL, html)
+  t.true(Date.now() - start < 3000)
+})
+
+const UNTERMINATED = ['<script>', '<style>', '<iframe>', '<a "']
+
+for (const opener of UNTERMINATED) {
+  test.serial(`unterminated ${opener} scans in linear time`, t => {
+    const escaped = '<script><!--<script></script>'
+    const html = `${escaped}${opener.repeat(100000)}`
+    const start = Date.now()
+    toInertHtml(html)
+    t.true(Date.now() - start < 1000)
+  })
+}
 
 const LOOKALIKES = {
   'an attribute value': '<div data-embed="<iframe>">lookalike</div>',

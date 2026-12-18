@@ -6,7 +6,7 @@ const asyncMemoizeOne = require('async-memoize-one')
 const { parseHTML } = require('linkedom')
 const { load } = require('cheerio')
 
-const toInertHtml = require('./inert-html')
+const { closeSelfClosed, toInertHtml } = require('./inert-html')
 
 const parseReader = reader => {
   let parsed = {}
@@ -53,7 +53,7 @@ const readDocumentHtml = asyncMemoizeOne(
 
 const readability = asyncMemoizeOne(
   async (url, html, readabilityOpts) =>
-    readDocumentHtml(url, load(html).html(), readabilityOpts),
+    readDocumentHtml(url, load(closeSelfClosed(html)).html(), readabilityOpts),
   isSameReading
 )
 
