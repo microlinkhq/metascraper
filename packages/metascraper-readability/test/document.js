@@ -5,7 +5,7 @@ const { load } = require('cheerio')
 
 const { readability } = require('..')
 
-const URL_ = 'https://example.com/a/page'
+const PAGE_URL = 'https://example.com/a/page'
 const TEXT =
   'An article paragraph with enough text to count, and more. '.repeat(20)
 const LINKS = '<a href="rel">relative</a> <a href="#frag">fragment</a>'
@@ -27,7 +27,7 @@ const UNRESOLVABLE_OR_ABSENT = {
 
 for (const [name, head] of Object.entries(UNRESOLVABLE_OR_ABSENT)) {
   test(`links resolve against the page url with ${name}`, async t => {
-    const result = await readability(URL_, toPage({ head }))
+    const result = await readability(PAGE_URL, toPage({ head }))
     t.deepEqual(hrefsOf(result), ['https://example.com/a/rel', '#frag'])
   })
 }
@@ -41,7 +41,7 @@ const BASES = {
 
 for (const [head, base] of Object.entries(BASES)) {
   test(`links resolve against ${head}`, async t => {
-    const result = await readability(URL_, toPage({ head }))
+    const result = await readability(PAGE_URL, toPage({ head }))
     t.deepEqual(hrefsOf(result), [`${base}rel`, `${base}#frag`])
   })
 }
@@ -53,7 +53,7 @@ test('fragment links stay local on a url that needs normalizing', async t => {
 
 test('fragment links stay local with an empty base and a url hash', async t => {
   const result = await readability(
-    `${URL_}#top`,
+    `${PAGE_URL}#top`,
     toPage({ head: '<base href="">' })
   )
   t.deepEqual(hrefsOf(result), ['https://example.com/a/rel', '#frag'])
@@ -62,7 +62,7 @@ test('fragment links stay local with an empty base and a url hash', async t => {
 test('a base naming the page matches a url that needs normalizing', async t => {
   const result = await readability(
     'HTTPS://Example.com/a/page',
-    toPage({ head: `<base href="${URL_}">` })
+    toPage({ head: `<base href="${PAGE_URL}">` })
   )
   t.deepEqual(hrefsOf(result), ['https://example.com/a/rel', '#frag'])
 })
@@ -88,7 +88,7 @@ for (const tag of INERT_TAGS) {
       100
     )}</p></div></html></${tag}>`
     const result = await readability(
-      URL_,
+      PAGE_URL,
       toPage({ body: `${ARTICLE}${inert}` })
     )
     t.is(result.lang, 'en-US')
@@ -109,24 +109,24 @@ for (const tag of [
 ]) {
   test(`stray end tags inside <${tag}> keep the rest of the article`, async t => {
     const body = `<div><article><p>${TEXT}</p><${tag}>${STRAY_END_TAGS}</${tag}>${AFTER}</article></div>`
-    const result = await readability(URL_, toPage({ body }))
+    const result = await readability(PAGE_URL, toPage({ body }))
     if (tag !== 'plaintext') {
       t.true(result.textContent.includes('Words after the embed'))
     }
-    t.false(result.textContent.includes('</body>') && tag !== 'noscript')
+    t.false(result.textContent.includes('</body>'))
     t.is(result.lang, 'en-US')
   })
 }
 
 test('lazy images inside <noscript> are still unwrapped', async t => {
   const body = `<article><p>${TEXT}</p><figure><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><noscript><img src="real.jpg"></noscript></figure></article>`
-  const { content } = await readability(URL_, toPage({ body }))
+  const { content } = await readability(PAGE_URL, toPage({ body }))
   t.true(content.includes('src="https://example.com/a/real.jpg"'))
 })
 
 test('stray end tags nested inside <noscript> keep the rest of the article', async t => {
   const body = `<div><article><p>${TEXT}</p><noscript><iframe>${STRAY_END_TAGS}</iframe></noscript>${AFTER}</article></div>`
-  const result = await readability(URL_, toPage({ body }))
+  const result = await readability(PAGE_URL, toPage({ body }))
   t.true(result.textContent.includes('Words after the embed'))
 })
 
@@ -137,7 +137,7 @@ test('a self closing iframe in an xml mode htmlDom removes nothing', async t => 
   )
   const description = await require('..')().description({
     htmlDom,
-    url: URL_
+    url: PAGE_URL
   })
   t.true(description.startsWith('An article paragraph'))
 })
@@ -153,7 +153,7 @@ const LOOKALIKES = {
 for (const [name, lookalike] of Object.entries(LOOKALIKES)) {
   test(`an iframe lookalike in ${name} removes nothing`, async t => {
     const body = `<article><p>${TEXT}</p>${lookalike}${AFTER}<iframe></iframe></article>`
-    const result = await readability(URL_, toPage({ body }))
+    const result = await readability(PAGE_URL, toPage({ body }))
     t.true(result.textContent.includes('Words after the embed'))
   })
 }
@@ -169,7 +169,7 @@ const PARTIAL_DOCUMENTS = {
 
 for (const [name, html] of Object.entries(PARTIAL_DOCUMENTS)) {
   test(`reads ${name}`, async t => {
-    const result = await readability(URL_, html)
+    const result = await readability(PAGE_URL, html)
     t.true(result.textContent.includes('enough text to count'))
     if (html.includes('Whole Page')) t.is(result.title, 'Whole Page')
   })
@@ -177,7 +177,7 @@ for (const [name, html] of Object.entries(PARTIAL_DOCUMENTS)) {
 
 for (const html of ['', '<!-- comment -->', '<!DOCTYPE html>']) {
   test(`resolves to null for ${JSON.stringify(html)}`, async t => {
-    t.is(await readability(URL_, html), null)
+    t.is(await readability(PAGE_URL, html), null)
   })
 }
 
@@ -193,9 +193,9 @@ for (const [name, toHtmlDom] of Object.entries(FRAGMENT_MODE_DOCUMENTS)) {
   test(`rules read ${name}`, async t => {
     const htmlDom = toHtmlDom()
     const rules = require('..')()
-    const description = await rules.description({ htmlDom, url: URL_ })
+    const description = await rules.description({ htmlDom, url: PAGE_URL })
     t.true(description.startsWith('An article paragraph'))
-    const title = await rules.title({ htmlDom, url: URL_ })
+    const title = await rules.title({ htmlDom, url: PAGE_URL })
     if (htmlDom('title').length > 0) t.is(title, 'Whole Page')
   })
 }
