@@ -222,17 +222,19 @@ const XML_OPAQUE_NODES = {
 }
 
 for (const [name, node] of Object.entries(XML_OPAQUE_NODES)) {
-  test(`xml mode ${name} does not leak markup`, async t => {
-    const htmlDom = load(
-      `<html><body><PLAINTEXT>${node}</PLAINTEXT><div>${node}</div>${ARTICLE}</body></html>`,
-      { xml: true }
-    )
-    const description = await require('..')().description({
-      htmlDom,
-      url: PAGE_URL
+  for (const head of ['', '<head></head>']) {
+    test(`xml mode ${name} does not leak markup, head: '${head}'`, async t => {
+      const htmlDom = load(
+        `<html>${head}<body><PLAINTEXT>${node}</PLAINTEXT><div>${node}</div>${ARTICLE}</body></html>`,
+        { xml: true }
+      )
+      const description = await require('..')().description({
+        htmlDom,
+        url: PAGE_URL
+      })
+      t.true(description?.startsWith('An article paragraph'))
     })
-    t.true(description?.startsWith('An article paragraph'))
-  })
+  }
 }
 
 test('xml mode CDATA text is still read', async t => {
