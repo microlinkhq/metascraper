@@ -21,4 +21,22 @@ const runServer = async (t, handler, opts) => {
   return url.toString()
 }
 
-module.exports = { runServer }
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47])
+
+const CONTENT_TYPE_BY_EXTENSION = {
+  ico: 'image/x-icon',
+  svg: 'image/svg+xml'
+}
+
+const runImageServer = t =>
+  runServer(t, async ({ req, res }) => {
+    const { pathname } = new URL(req.url, 'http://localhost')
+    const extension = pathname.split('.').pop()
+    res.setHeader(
+      'content-type',
+      CONTENT_TYPE_BY_EXTENSION[extension] ?? 'image/png'
+    )
+    res.end(PNG_SIGNATURE)
+  })
+
+module.exports = { runServer, runImageServer }
