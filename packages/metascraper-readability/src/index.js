@@ -67,13 +67,12 @@ const RAW_TEXT_ELEMENTS = new Set([
   'noscript'
 ])
 
-const toHtmlSafeNodes = ($, nodes, isRawText) => {
-  for (const node of [...nodes]) {
+const makeHtmlSafe = (nodes, isRawText) => {
+  for (const node of nodes) {
     const name = node.name?.toLowerCase()
-    if (name === 'plaintext') $(node).remove()
-    else if (node.children) {
-      const isInRawText = isRawText || RAW_TEXT_ELEMENTS.has(name)
-      toHtmlSafeNodes($, node.children, isInRawText)
+    if (name === 'plaintext') node.name = 'template'
+    if (node.children) {
+      makeHtmlSafe(node.children, isRawText || RAW_TEXT_ELEMENTS.has(name))
     } else if (isRawText && node.type === 'text') {
       node.data = node.data.replaceAll('<', '\\u003c')
     }
@@ -82,7 +81,7 @@ const toHtmlSafeNodes = ($, nodes, isRawText) => {
 
 const serializeXmlAsHtml = $ => {
   const copy = load(getHtml($), { xml: true })
-  toHtmlSafeNodes(copy, copy.root().contents(), false)
+  makeHtmlSafe(copy.root().contents().toArray(), false)
   return copy.html({ xml: { xmlMode: false } })
 }
 

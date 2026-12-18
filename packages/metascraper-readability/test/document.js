@@ -187,6 +187,21 @@ for (const tag of ['PLAINTEXT', 'PlainText']) {
   })
 }
 
+test.serial(
+  'many sibling plaintext elements are handled in linear time',
+  async t => {
+    const htmlDom = load(
+      `<html><head><title>T</title></head><body>${ARTICLE}${'<PLAINTEXT>x</PLAINTEXT>'.repeat(
+        60000
+      )}</body></html>`,
+      { xml: true }
+    )
+    const start = Date.now()
+    await require('..')().description({ htmlDom, url: PAGE_URL })
+    t.true(Date.now() - start < 5000)
+  }
+)
+
 test.serial('nested raw text elements are escaped in one walk', async t => {
   const depth = 1000
   const htmlDom = load(
