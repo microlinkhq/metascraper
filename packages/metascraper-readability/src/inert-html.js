@@ -35,7 +35,7 @@ const balanceTags = html => {
   }
 }
 
-const replaceRawText = (html, isInsideNoscript) =>
+const toInertHtml = (html, isInsideNoscript = false) =>
   html.replace(
     TOKENS,
     (
@@ -54,10 +54,8 @@ const replaceRawText = (html, isInsideNoscript) =>
       if (isInsideNoscript || tagName.toLowerCase() !== 'noscript') {
         return openTag
       }
-      return openTag + replaceRawText(balanceTags(content), true)
+      return openTag + toInertHtml(balanceTags(content), true)
     }
   )
-
-const toInertHtml = html => replaceRawText(html, false)
 
 module.exports = { closeSelfClosed, toInertHtml }
