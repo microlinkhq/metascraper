@@ -132,7 +132,7 @@ test('stray end tags nested inside <noscript> keep the rest of the article', asy
 
 test('a self closing iframe in an xml mode htmlDom removes nothing', async t => {
   const htmlDom = load(
-    `<html><head><title>T</title></head><body><article><iframe/>${ARTICLE}<iframe></iframe></article></body></html>`,
+    `<html><head><title>T</title></head><body><article><iframe/>${ARTICLE}<iframe>embedded</iframe></article></body></html>`,
     { xml: true }
   )
   const description = await require('..')().description({
