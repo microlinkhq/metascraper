@@ -67,8 +67,17 @@ const RAW_TEXT_ELEMENTS = new Set([
   'noscript'
 ])
 
+const OPAQUE_NODE_TYPES = new Set(['cdata', 'comment', 'directive'])
+
+const toTextNode = node => {
+  const data =
+    node.type === 'cdata' ? node.children.map(child => child.data).join('') : ''
+  Object.assign(node, { type: 'text', data, children: undefined })
+}
+
 const makeHtmlSafe = (nodes, isRawText) => {
   for (const node of nodes) {
+    if (OPAQUE_NODE_TYPES.has(node.type)) toTextNode(node)
     const name = node.name?.toLowerCase()
     if (name === 'plaintext') node.name = 'template'
     if (node.children) {

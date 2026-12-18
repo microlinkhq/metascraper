@@ -215,6 +215,38 @@ test.serial('nested raw text elements are escaped in one walk', async t => {
   t.true(Date.now() - start < 3000)
 })
 
+const XML_OPAQUE_NODES = {
+  'a CDATA section': '<![CDATA[x><plaintext>]]>',
+  'a comment': '<!-- x --!><plaintext> -->',
+  'a processing instruction': '<?pi x><plaintext>?>'
+}
+
+for (const [name, node] of Object.entries(XML_OPAQUE_NODES)) {
+  test(`xml mode ${name} does not leak markup`, async t => {
+    const htmlDom = load(
+      `<html><head><title>T</title></head><body><PLAINTEXT>${node}</PLAINTEXT><div>${node}</div>${ARTICLE}</body></html>`,
+      { xml: true }
+    )
+    const description = await require('..')().description({
+      htmlDom,
+      url: PAGE_URL
+    })
+    t.true(description?.startsWith('An article paragraph'))
+  })
+}
+
+test('xml mode CDATA text is still read', async t => {
+  const htmlDom = load(
+    `<html><head><title>T</title></head><body><article><p><![CDATA[${TEXT}]]></p></article></body></html>`,
+    { xml: true }
+  )
+  const description = await require('..')().description({
+    htmlDom,
+    url: PAGE_URL
+  })
+  t.true(description?.startsWith('An article paragraph'))
+})
+
 const XML_SCRIPTS = {
   'escaped text': json => json.replaceAll('<', '&lt;'),
   'a CDATA section': json => `<![CDATA[${json}]]>`
