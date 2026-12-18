@@ -12,6 +12,8 @@ const { urlRegexForTest } = require('./url-regex')
 
 const REGEX_URL_TAB_OR_NEWLINE = /[\t\n\r]/g
 
+const REGEX_STRINGIFIED_NULLISH = /^[\s\p{Cc}]*(?:undefined|null)[\s\p{Cc}]*$/u
+
 const PARSE_URL_CACHE_SIZE = 1000
 
 const parseUrlCache = new Map()
@@ -138,7 +140,12 @@ const sanetizeUrl = (url, opts) => {
     : normalized
 }
 
+const isStringifiedNullish = value =>
+  isString(value) &&
+  REGEX_STRINGIFIED_NULLISH.test(value.replace(REGEX_URL_TAB_OR_NEWLINE, ''))
+
 const normalizeUrl = (baseUrl, relativePath, opts) => {
+  if (isStringifiedNullish(relativePath)) return
   try {
     const absolute = absoluteUrl(baseUrl, relativePath)
     // normalize-url v9 no longer rejects `javascript:` URLs; keep them out

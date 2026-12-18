@@ -168,6 +168,31 @@ test('.url', t => {
   t.is(url(NaN, { url: 'https://kikobeats.com' }), undefined)
   t.is(url('http://<foo>', { url: 'https://kikobeats.com' }), undefined)
 
+  t.is(
+    url('undefined', { url: 'https://www.youtube.com/watch?v=I288dBE7FU4' }),
+    undefined
+  )
+  t.is(url(' null ', { url: 'https://example.com/' }), undefined)
+  t.is(image('undefined', { url: 'https://example.com/' }), undefined)
+  t.is(url('\u0000undefined', { url: 'https://example.com/' }), undefined)
+  t.is(url('null\u0001', { url: 'https://example.com/' }), undefined)
+  t.is(url('unde\tfined', { url: 'https://example.com/' }), undefined)
+  t.is(url('nu\r\nll', { url: 'https://example.com/' }), undefined)
+  t.is(
+    url('unde fined', { url: 'https://example.com/' }),
+    'https://example.com/unde%20fined'
+  )
+  t.is(normalizeUrl('https://example.com/', 'undefined'), undefined)
+  t.is(normalizeUrl('https://example.com/'), 'https://example.com/')
+  t.is(
+    url('undefined/', { url: 'https://example.com/' }),
+    'https://example.com/undefined/'
+  )
+  t.is(
+    url('/docs/undefined', { url: 'https://example.com/' }),
+    'https://example.com/docs/undefined'
+  )
+
   t.is(url('javascript:alert(1)', { url: 'https://example.com/' }), undefined)
   t.is(url('JavaScript:alert(1)', { url: 'https://example.com/' }), undefined)
   t.is(url(' javascript:alert(1)', { url: 'https://example.com/' }), undefined)
