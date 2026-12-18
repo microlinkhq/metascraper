@@ -58,7 +58,7 @@ const readability = asyncMemoizeOne(
 )
 
 const RAW_TEXT_SELECTOR =
-  'script, style, xmp, iframe, noembed, noframes, plaintext'
+  'script, style, xmp, iframe, noembed, noframes, noscript'
 
 const escapeRawText = nodes => {
   for (const node of nodes) {
@@ -69,6 +69,7 @@ const escapeRawText = nodes => {
 
 const serializeXmlAsHtml = $ => {
   const copy = load(getHtml($), { xml: true })
+  copy('plaintext').remove()
   escapeRawText(copy(RAW_TEXT_SELECTOR))
   return copy.html({ xml: { xmlMode: false } })
 }

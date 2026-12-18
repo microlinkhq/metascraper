@@ -148,6 +148,31 @@ const SELF_CLOSING_DOCUMENTS = {
   'a whole xml mode htmlDom': `<html><head><title>T</title></head><body><iframe src="a>b"/>${ARTICLE}</body></html>`
 }
 
+const XML_UNESCAPED_ELEMENTS = [
+  'script',
+  'style',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes',
+  'plaintext',
+  'noscript'
+]
+
+for (const tag of XML_UNESCAPED_ELEMENTS) {
+  test(`xml mode <${tag}> text stays inside its element`, async t => {
+    const htmlDom = load(
+      `<html><head><title>T</title></head><body><${tag}>&lt;/${tag}&gt;&lt;plaintext&gt;</${tag}>${ARTICLE}</body></html>`,
+      { xml: true }
+    )
+    const description = await require('..')().description({
+      htmlDom,
+      url: PAGE_URL
+    })
+    t.true(description?.startsWith('An article paragraph'))
+  })
+}
+
 const XML_SCRIPTS = {
   'escaped text': json => json.replaceAll('<', '&lt;'),
   'a CDATA section': json => `<![CDATA[${json}]]>`
