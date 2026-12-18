@@ -113,6 +113,7 @@ for (const tag of [
     if (tag !== 'plaintext') {
       t.true(result.textContent.includes('Words after the embed'))
     }
+    t.false(result.textContent.includes('</body>') && tag !== 'noscript')
     t.is(result.lang, 'en-US')
   })
 }
@@ -123,9 +124,27 @@ test('lazy images inside <noscript> are still unwrapped', async t => {
   t.true(content.includes('src="https://example.com/a/real.jpg"'))
 })
 
+test('stray end tags nested inside <noscript> keep the rest of the article', async t => {
+  const body = `<div><article><p>${TEXT}</p><noscript><iframe>${STRAY_END_TAGS}</iframe></noscript>${AFTER}</article></div>`
+  const result = await readability(URL_, toPage({ body }))
+  t.true(result.textContent.includes('Words after the embed'))
+})
+
+test('a self closing iframe in an xml mode htmlDom removes nothing', async t => {
+  const htmlDom = load(
+    `<html><head><title>T</title></head><body><article><iframe/>${ARTICLE}<iframe></iframe></article></body></html>`,
+    { xml: true }
+  )
+  const description = await require('..')().description({
+    htmlDom,
+    url: URL_
+  })
+  t.true(description.startsWith('An article paragraph'))
+})
+
 const LOOKALIKES = {
   'an attribute value': '<div data-embed="<iframe>">lookalike</div>',
-  'a comment': '<!-- <iframe> -->',
+  'a comment': '<!-- a > <iframe> -->',
   'a script': '<script>const tag = "<iframe>"</script>',
   'a style': '<style>.a::after { content: "<iframe>" }</style>',
   'a custom element': '<iframe-like></iframe-like>'
