@@ -4,9 +4,13 @@ const test = require('ava').default
 
 const { createFavicon } = require('..')
 
-const { runServer } = require('./helpers')
+const { runServer, runImageServer } = require('./helpers')
 
-const stripWWW = str => str?.replace(/^https?:\/\/(www\.)?/, 'https://')
+const serveFavicon = (t, contentType) =>
+  runServer(t, async ({ res }) => {
+    res.setHeader('content-type', contentType)
+    res.end(Buffer.from([0, 0, 1, 0]))
+  })
 
 const faviconPNG = createFavicon(['png', ['image/png']])
 const faviconICO = createFavicon([
@@ -15,7 +19,10 @@ const faviconICO = createFavicon([
 ])
 
 test('return undefined if favicon is not reachable', async t => {
-  const url = 'https://idontexist.lol'
+  const url = await runServer(t, async ({ res }) => {
+    res.statusCode = 404
+    res.end()
+  })
   t.is(await faviconICO(url), undefined)
 })
 
@@ -42,34 +49,30 @@ test("don't resolve favicon.ico with no valid content-type", async t => {
 })
 
 test("don't resolve favicon.png with unmatched content-type", async t => {
-  /**
-   * headers https://www.ywcapiercecounty.org/favicon.png
-     HTTP/2 200
-     content-type: image/jpeg
-   */
-  const url = 'https://www.ywcapiercecounty.org/'
-  t.is(stripWWW(await faviconPNG(url)), undefined)
+  const url = await serveFavicon(t, 'image/jpeg')
+  t.is(await faviconPNG(url), undefined)
 })
 
 test("favicon.png with 'image/png' content-type", async t => {
-  const url = 'https://www.kikobeats.com/'
-  t.is(stripWWW(await faviconPNG(url)), 'https://kikobeats.com/favicon.png')
+  const url = await serveFavicon(t, 'image/png')
+  t.is(await faviconPNG(url), `${url}favicon.png`)
 })
 
 test("favicon.ico with 'image/vnd.microsoft.icon' content-type", async t => {
-  const url = 'https://microlink.io/'
-  t.is(await faviconICO(url), 'https://microlink.io/favicon.ico')
+  const url = await serveFavicon(t, 'image/vnd.microsoft.icon')
+  t.is(await faviconICO(url), `${url}favicon.ico`)
 })
 
 test("favicon.ico with 'image/x-icon' content-type", async t => {
-  const url = 'https://2miners.com/'
-  t.is(await faviconICO(url), 'https://2miners.com/favicon.ico')
+  const url = await serveFavicon(t, 'image/x-icon')
+  t.is(await faviconICO(url), `${url}favicon.ico`)
 })
 
 test('handle redirects', async t => {
+  const targetUrl = await runImageServer(t)
   const url = await runServer(t, async ({ res }) => {
-    res.writeHead(301, { Location: 'https://microlink.io/favicon.ico' })
+    res.writeHead(301, { Location: `${targetUrl}favicon.ico` })
     res.end()
   })
-  t.is(await faviconICO(url), 'https://microlink.io/favicon.ico')
+  t.is(await faviconICO(url), `${targetUrl}favicon.ico`)
 })

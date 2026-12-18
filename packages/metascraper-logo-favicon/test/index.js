@@ -4,7 +4,7 @@ const { readFile } = require('fs/promises')
 const { resolve } = require('path')
 const test = require('ava').default
 
-const { runServer } = require('./helpers')
+const { runServer, runImageServer } = require('./helpers')
 
 const createMetascraper = opts => require('metascraper')([require('..')(opts)])
 
@@ -14,6 +14,13 @@ const createHtml = meta =>
 <head>${meta.join('/n')}</head>
 <body></body>
 </html>`.trim()
+
+const VERGE_CDN = 'https://cdn.vox-cdn.com/'
+
+const readVergeFixture = async baseUrl =>
+  (
+    await readFile(resolve(__dirname, 'fixtures/theverge.html'), 'utf8')
+  ).replaceAll(VERGE_CDN, baseUrl)
 
 const readmePickFn = (sizes, { pickBiggerSize, ...opts }) => {
   const appleTouchIcon = sizes.find(item => item.rel?.includes('apple'))
@@ -51,15 +58,12 @@ test('provide `keyvOpts`', async t => {
 })
 
 test('provide `pickFn`', async t => {
-  const url = 'https://www.theverge.com'
-  const html = await readFile(resolve(__dirname, 'fixtures/theverge.html'))
+  const url = await runImageServer(t)
+  const html = await readVergeFixture(url)
 
   const metascraper = createMetascraper({ pickFn: readmePickFn })
   const metadata = await metascraper({ url, html })
-  t.is(
-    metadata.logo,
-    'https://cdn.vox-cdn.com/uploads/chorus_asset/file/7395359/ios-icon.0.png'
-  )
+  t.is(metadata.logo, `${url}uploads/chorus_asset/file/7395359/ios-icon.0.png`)
 })
 
 test('README `pickFn` falls back to the bigger size', async t => {
@@ -120,48 +124,49 @@ test('a resolver cannot change the content types other instances check', async t
 })
 
 test('`pickFn` gets the bigger size by default', async t => {
-  const url = 'https://www.theverge.com'
-  const html = await readFile(resolve(__dirname, 'fixtures/theverge.html'))
+  const url = await runImageServer(t)
+  const html = await readVergeFixture(url)
   const metascraper = createMetascraper()
   const metadata = await metascraper({ url, html })
   t.is(
     metadata.logo,
-    'https://cdn.vox-cdn.com/uploads/chorus_asset/file/7395351/android-chrome-192x192.0.png'
+    `${url}uploads/chorus_asset/file/7395351/android-chrome-192x192.0.png`
   )
 })
 
 test('create an absolute favicon url if the logo is not present', async t => {
-  const url = 'https://www.nytimes.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const metadata = await metascraper({ url })
-  t.is(metadata.logo, 'https://www.nytimes.com/favicon.ico')
+  t.is(metadata.logo, `${url}favicon.ico`)
 })
 
 test('get the biggest icon possible', async t => {
-  const url = 'https://assets.vercel.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-57x57.png" sizes="57x57"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-60x60.png" sizes="60x60"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-72x72.png" sizes="72x72"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-76x76.png" sizes="76x76"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-114x114.png" sizes="114x114"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-120x120.png" sizes="120x120"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-144x144.png" sizes="144x144"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-152x152.png" sizes="152x152"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-180x180.png" sizes="180x180"/>',
-    '<link rel="apple-touch-icon" href="/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png" sizes="256x256"/>'
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-57x57.png" sizes="57x57"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-60x60.png" sizes="60x60"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-72x72.png" sizes="72x72"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-76x76.png" sizes="76x76"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-114x114.png" sizes="114x114"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-120x120.png" sizes="120x120"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-144x144.png" sizes="144x144"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-152x152.png" sizes="152x152"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-180x180.png" sizes="180x180"/>',
+    '<link rel="apple-touch-icon" href="/favicon/apple-touch-icon-256x256.png" sizes="256x256"/>'
   ])
   const metadata = await metascraper({ url, html })
-  t.is(
-    metadata.logo,
-    'https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png'
-  )
+  t.is(metadata.logo, `${url}favicon/apple-touch-icon-256x256.png`)
 })
 
 test("don't resolve root path as logo", async t => {
-  const url = 'https://thisurldoesnotexist1337.com'
-  const metascraper = createMetascraper()
+  const url = await runImageServer(t)
+  const metascraper = createMetascraper({
+    favicon: false,
+    google: false,
+    rootFavicon: false
+  })
   const html = createHtml([
     '<link rel="icon" type="image/x-icon">',
     '<link rel="icon" type="image/x-icon" href="">',
@@ -188,147 +193,133 @@ test("don't treat TileColor or fragment icon values as logo", async t => {
 })
 
 test('get the biggest respecting the format', async t => {
-  const url = 'https://github.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
     '<link rel="icon" type="image/png" href="/fluidicon.png" sizes="96x96">',
     '<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="128x128">'
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://github.com/fluidicon.png')
+  t.is(metadata.logo, `${url}fluidicon.png`)
 })
 
 test('detect `rel="fluid-icon"`', async t => {
-  const url = 'https://github.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<link rel="fluid-icon" href="https://github.com/fluidicon.png" title="GitHub">'
+    `<link rel="fluid-icon" href="${url}fluidicon.png" title="GitHub">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://github.com/fluidicon.png')
+  t.is(metadata.logo, `${url}fluidicon.png`)
 })
 
 test('detect `rel="mask-icon"`', async t => {
-  const url = 'https://github.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<link rel="mask-icon" href="https://github.githubassets.com/pinned-octocat.svg" color="#000000">'
+    `<link rel="mask-icon" href="${url}pinned-octocat.svg" color="#000000">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://github.githubassets.com/pinned-octocat.svg')
+  t.is(metadata.logo, `${url}pinned-octocat.svg`)
 })
 
 test('detect `rel="alternate icon"`', async t => {
-  const url = 'https://github.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<link rel="alternate icon" class="js-site-favicon" type="image/png" href="https://github.githubassets.com/favicons/favicon-dark.png">'
+    `<link rel="alternate icon" class="js-site-favicon" type="image/png" href="${url}favicons/favicon-dark.png">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(
-    metadata.logo,
-    'https://github.githubassets.com/favicons/favicon-dark.png'
-  )
+  t.is(metadata.logo, `${url}favicons/favicon-dark.png`)
 })
 
 test('detect `rel="icon"`', async t => {
-  const url = 'https://github.com'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<link rel="icon" class="js-site-favicon" type="image/svg+xml" href="https://github.githubassets.com/favicons/favicon-dark.svg">'
+    `<link rel="icon" class="js-site-favicon" type="image/svg+xml" href="${url}favicons/favicon-dark.svg">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(
-    metadata.logo,
-    'https://github.githubassets.com/favicons/favicon-dark.svg'
-  )
+  t.is(metadata.logo, `${url}favicons/favicon-dark.svg`)
 })
 
 test('detect `rel="apple-touch-icon-precomposed"`', async t => {
-  const url = 'https://cdn.microlink.io/'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
     '<link rel="apple-touch-icon-precomposed" sizes="144x144" href="logo/apple-touch-icon.png">'
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://cdn.microlink.io/logo/apple-touch-icon.png')
+  t.is(metadata.logo, `${url}logo/apple-touch-icon.png`)
 })
 
 test('detect `rel="apple-touch-icon"`', async t => {
-  const url = 'https://cdn.microlink.io/'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
     '<link rel="apple-touch-icon" sizes="144x144" href="logo/apple-touch-icon.png">'
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://cdn.microlink.io/logo/apple-touch-icon.png')
+  t.is(metadata.logo, `${url}logo/apple-touch-icon.png`)
 })
 
 test('detect `rel="shortcut icon"`', async t => {
-  const url = 'https://cdn.microlink.io/'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
     '<link rel="shortcut icon" href="logo/favicon.ico">'
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://cdn.microlink.io/logo/favicon.ico')
+  t.is(metadata.logo, `${url}logo/favicon.ico`)
 })
 
 test('detect `rel="mask icon"`', async t => {
-  const url = 'https://www.microsoft.com/design/fluent'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<link rel="mask-icon" href="https://assets.vercel.com/image/upload/q_auto/front/favicon/round-2/safari-pinned-tab.svg" color="#000000" importance="low">'
+    `<link rel="mask-icon" href="${url}favicon/round-2/safari-pinned-tab.svg" color="#000000" importance="low">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(
-    metadata.logo,
-    'https://assets.vercel.com/image/upload/q_auto/front/favicon/round-2/safari-pinned-tab.svg'
-  )
+  t.is(metadata.logo, `${url}favicon/round-2/safari-pinned-tab.svg`)
 })
 
 test('square logos has priority', async t => {
-  const url =
-    'https://www.engadget.com/2019-01-07-all-github-users-keep-code-private.html'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<meta name="msapplication-wide310x150logo" content="https://s.yimg.com/kw/assets/eng-e-558x270.png">',
-    '<link rel="apple-touch-icon" sizes="114x114" href="https://s.yimg.com/kw/assets/apple-touch-icon-152x152.png">'
+    `<meta name="msapplication-wide310x150logo" content="${url}assets/eng-e-558x270.png">`,
+    `<link rel="apple-touch-icon" sizes="114x114" href="${url}assets/apple-touch-icon-152x152.png">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(
-    metadata.logo,
-    'https://s.yimg.com/kw/assets/apple-touch-icon-152x152.png'
-  )
+  t.is(metadata.logo, `${url}assets/apple-touch-icon-152x152.png`)
 })
 
 test('detect size from `sizes`', async t => {
-  const url = 'https://cdn.microlink.io/'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
     '<link rel="icon" sizes="16x16 32x32 64x64" href="logo/favicon.ico">'
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://cdn.microlink.io/logo/favicon.ico')
+  t.is(metadata.logo, `${url}logo/favicon.ico`)
 })
 
 test('use non square logo as in the worst scenario', async t => {
-  const url =
-    'https://www.engadget.com/2019-01-07-all-github-users-keep-code-private.html'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
   const html = createHtml([
-    '<meta name="msapplication-wide210x50logo" content="https://s.yimg.com/kw/assets/eng-e-458x170.png">',
-    '<meta name="msapplication-wide310x150logo" content="https://s.yimg.com/kw/assets/eng-e-558x270.png">'
+    `<meta name="msapplication-wide210x50logo" content="${url}assets/eng-e-458x170.png">`,
+    `<meta name="msapplication-wide310x150logo" content="${url}assets/eng-e-558x270.png">`
   ])
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://s.yimg.com/kw/assets/eng-e-558x270.png')
+  t.is(metadata.logo, `${url}assets/eng-e-558x270.png`)
 })
 
 test('resolve logo using favicon associated with the domain', async t => {
-  const url = 'https://microlink.io/foo/bar'
+  const url = await runImageServer(t)
   const metascraper = createMetascraper()
-  const metadata = await metascraper({ url })
-  t.is(metadata.logo, 'https://microlink.io/favicon.ico')
+  const metadata = await metascraper({ url: `${url}foo/bar` })
+  t.is(metadata.logo, `${url}favicon.ico`)
 })
 
 test('resolve logo using favicon should be an image content-type', async t => {
@@ -346,19 +337,19 @@ test('resolve logo using from google associated with the domain', async t => {
 })
 
 test('avoid empty data URI', async t => {
-  const url = 'https://www.adobe.com/'
+  const url = await runImageServer(t)
   const html = '<link rel="icon" href="data:,">'
   const metascraper = createMetascraper()
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://www.adobe.com/favicon.ico')
+  t.is(metadata.logo, `${url}favicon.ico`)
 })
 
 test('avoid wrong data URI', async t => {
-  const url = 'https://www.adobe.com/'
+  const url = await runImageServer(t)
   const html = '<link rel="icon" href="data:">'
   const metascraper = createMetascraper()
   const metadata = await metascraper({ url, html })
-  t.is(metadata.logo, 'https://www.adobe.com/favicon.ico')
+  t.is(metadata.logo, `${url}favicon.ico`)
 })
 
 test("favicon.ico detected in HTML markup can't be random content-type", async t => {
