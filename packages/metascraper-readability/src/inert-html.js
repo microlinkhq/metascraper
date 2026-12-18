@@ -5,27 +5,26 @@ const { load } = require('cheerio')
 const NAME_END = '(?![^\\s/>])'
 const ATTRIBUTES = '[^">]*(?:"[^"]*"[^">]*)*'
 
-const SELF_CLOSED_RAW_ELEMENTS = new RegExp(
-  `<(iframe|noembed|noframes|noscript|xmp|script|style|textarea|title|template)${NAME_END}(${ATTRIBUTES})(?<=/)>`,
-  'gi'
-)
+const QUOTED_ATTRIBUTES = '[^"\'>]*(?:(?:"[^"]*"|\'[^\']*\')[^"\'>]*)*'
 
 const TOKENS = new RegExp(
   [
     '<!--[\\s\\S]*?-->',
-    `<(script|style)${NAME_END}${ATTRIBUTES}>[\\s\\S]*?(?:</\\1>|$)`,
+    `<(iframe|noembed|noframes|noscript|xmp|script|style|textarea|title|template)(\\s${QUOTED_ATTRIBUTES}(?<=[\\s"']))?/>`,
+    `<(script|style|textarea|title)${NAME_END}${ATTRIBUTES}>[\\s\\S]*?(?:</\\3>|$)`,
     `(<plaintext${NAME_END}${ATTRIBUTES}>)[\\s\\S]*`,
-    `(<(iframe|noembed|noframes|noscript|xmp)${NAME_END}${ATTRIBUTES}>)([\\s\\S]*?)(?=</\\4>|$)`,
+    `(<(iframe|noembed|noframes|noscript|xmp)${NAME_END}${ATTRIBUTES}>)([\\s\\S]*?)(?=</\\6>|$)`,
     `<[a-z/!]${ATTRIBUTES}(?:>|"[^"]*$)`
   ].join('|'),
   'gi'
 )
 
+const closeTag = (tagName, attributes = '') =>
+  `<${tagName}${attributes}></${tagName}>`
+
 const closeSelfClosed = html =>
-  html.replace(
-    SELF_CLOSED_RAW_ELEMENTS,
-    (_, tagName, attributes) =>
-      `<${tagName}${attributes.slice(0, -1)}></${tagName}>`
+  html.replace(TOKENS, (token, tagName, attributes) =>
+    tagName ? closeTag(tagName, attributes) : token
   )
 
 const balanceTags = html => {
@@ -37,15 +36,28 @@ const balanceTags = html => {
 }
 
 const replaceRawText = (html, isInsideNoscript) =>
-  html.replace(TOKENS, (token, _, plaintextTag, openTag, tagName, content) => {
-    if (plaintextTag) return plaintextTag
-    if (!openTag) return token
-    if (isInsideNoscript || tagName.toLowerCase() !== 'noscript') {
-      return openTag
+  html.replace(
+    TOKENS,
+    (
+      token,
+      selfClosedName,
+      attributes,
+      _,
+      plaintextTag,
+      openTag,
+      tagName,
+      content
+    ) => {
+      if (selfClosedName) return closeTag(selfClosedName, attributes)
+      if (plaintextTag) return plaintextTag
+      if (!openTag) return token
+      if (isInsideNoscript || tagName.toLowerCase() !== 'noscript') {
+        return openTag
+      }
+      return openTag + replaceRawText(balanceTags(content), true)
     }
-    return openTag + replaceRawText(balanceTags(content), true)
-  })
+  )
 
-const toInertHtml = html => replaceRawText(closeSelfClosed(html), false)
+const toInertHtml = html => replaceRawText(html, false)
 
 module.exports = { closeSelfClosed, toInertHtml }

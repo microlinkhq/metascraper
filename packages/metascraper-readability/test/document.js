@@ -166,6 +166,28 @@ test('a self closed iframe in raw html removes nothing', async t => {
   t.true(result.textContent.includes('enough text to count'))
 })
 
+const NOT_SELF_CLOSED = {
+  'an unquoted url ending in a slash':
+    '<iframe src=https://example.com/><p>Leaked words</p></iframe>',
+  'a single quoted srcdoc holding a self closing tag':
+    "<iframe srcdoc='<br />'><p>Leaked words</p></iframe>",
+  'a script holding a self closing script':
+    "<script>const a = '<script />'; const b = '<p>Leaked words</p>'</script>",
+  'a textarea holding a self closing textarea':
+    '<textarea><textarea /><p>Leaked words</p></textarea>'
+}
+
+for (const [name, markup] of Object.entries(NOT_SELF_CLOSED)) {
+  test(`${name} keeps its contents inert`, async t => {
+    const result = await readability(
+      PAGE_URL,
+      toPage({ body: `<article><p>${TEXT}</p>${markup}</article>` })
+    )
+    t.false(result.textContent.includes('<p>Leaked'))
+    t.false(result.content.includes('<p>Leaked words</p>'))
+  })
+}
+
 const toNoscriptPage = content =>
   toPage({ body: `${ARTICLE}<noscript>${content}</noscript>` })
 
