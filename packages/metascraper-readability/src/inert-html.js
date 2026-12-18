@@ -5,8 +5,8 @@ const { load } = require('cheerio')
 const NAME_END = '(?![^\\s/>])'
 const ATTRIBUTES = '[^">]*(?:"[^"]*"[^">]*)*'
 
-const XML_SELF_CLOSED =
-  /<(?!br(?![^\s/]))([a-z][^\s/<>]*)((?:"[^"]*"|[^"<>])*?)\/>/gi
+const XML_TOKENS =
+  /(<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>)|<(?!br(?![^\s/]))([a-z][^\s/<>]*)((?:"[^"]*"|[^"<>])*?)\/>/gi
 
 const TOKENS = new RegExp(
   [
@@ -19,7 +19,10 @@ const TOKENS = new RegExp(
   'gi'
 )
 
-const closeSelfClosed = xml => xml.replace(XML_SELF_CLOSED, '<$1$2></$1>')
+const closeSelfClosed = xml =>
+  xml.replace(XML_TOKENS, (token, opaque, tagName, attributes) =>
+    opaque ? token : `<${tagName}${attributes}></${tagName}>`
+  )
 
 const balanceTags = html => {
   try {

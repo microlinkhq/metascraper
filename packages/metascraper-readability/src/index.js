@@ -58,7 +58,7 @@ const readability = asyncMemoizeOne(
 )
 
 const getDocumentHtml = $ =>
-  $._options?.xml ? closeSelfClosed(getHtml($)) : getHtml($)
+  $._options?.xmlMode ? closeSelfClosed(getHtml($)) : getHtml($)
 
 const isWholeDocument = $ =>
   $.root().children('html').children('head + body').length > 0

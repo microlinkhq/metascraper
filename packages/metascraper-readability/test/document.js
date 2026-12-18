@@ -148,6 +148,25 @@ const SELF_CLOSING_DOCUMENTS = {
   'a whole xml mode htmlDom': `<html><head><title>T</title></head><body><iframe src="a>b"/>${ARTICLE}</body></html>`
 }
 
+for (const options of [{ xml: true }, { xml: {} }, { xmlMode: true }]) {
+  test(`rules expand self closed tags with ${JSON.stringify(
+    options
+  )}`, async t => {
+    const html = `<html><head><title>T</title></head><body><template/>${ARTICLE}</body></html>`
+    const description = await require('..')().description({
+      htmlDom: load(html, options),
+      url: PAGE_URL
+    })
+    t.true(description?.startsWith('An article paragraph'))
+  })
+}
+
+for (const opaque of ['<!-- <a --/> -->', '<![CDATA[<a/>]]>', '<?pi <a/>?>']) {
+  test(`closing xml self closed tags skips ${opaque}`, t => {
+    t.is(closeSelfClosed(`${opaque}<b/>`), `${opaque}<b></b>`)
+  })
+}
+
 test('a self closed template in a whole xml mode htmlDom hides nothing', async t => {
   const html = `<html><head><title>T</title></head><body><template/>${ARTICLE}</body></html>`
   const description = await require('..')().description({
