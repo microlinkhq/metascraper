@@ -6,7 +6,7 @@ const asyncMemoizeOne = require('async-memoize-one')
 const { parseHTML } = require('linkedom')
 const { load } = require('cheerio')
 
-const { closeSelfClosed, toInertHtml } = require('./inert-html')
+const toInertHtml = require('./inert-html')
 
 const parseReader = reader => {
   let parsed = {}
@@ -58,7 +58,7 @@ const readability = asyncMemoizeOne(
 )
 
 const getDocumentHtml = $ =>
-  $._options?.xmlMode ? closeSelfClosed(getHtml($)) : getHtml($)
+  $._options?.xmlMode ? $.html({ xml: { xmlMode: false } }) : getHtml($)
 
 const isWholeDocument = $ =>
   $.root().children('html').children('head + body').length > 0

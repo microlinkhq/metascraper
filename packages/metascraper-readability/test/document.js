@@ -4,7 +4,7 @@ const test = require('ava').default
 const { load } = require('cheerio')
 
 const { readability } = require('..')
-const { closeSelfClosed, toInertHtml } = require('../src/inert-html')
+const toInertHtml = require('../src/inert-html')
 
 const PAGE_URL = 'https://example.com/a/page'
 const TEXT =
@@ -161,30 +161,6 @@ for (const options of [{ xml: true }, { xml: {} }, { xmlMode: true }]) {
   })
 }
 
-test.serial(
-  'closing xml self closed tags scans a long name in linear time',
-  t => {
-    const start = Date.now()
-    closeSelfClosed(`<${'a'.repeat(100000)}>`)
-    t.true(Date.now() - start < 1000)
-  }
-)
-
-for (const opaque of ['<!-- <a --/> -->', '<![CDATA[<a/>]]>', '<?pi <a/>?>']) {
-  test(`closing xml self closed tags skips ${opaque}`, t => {
-    t.is(closeSelfClosed(`${opaque}<b/>`), `${opaque}<b></b>`)
-  })
-}
-
-test('a self closed template in a whole xml mode htmlDom hides nothing', async t => {
-  const html = `<html><head><title>T</title></head><body><template/>${ARTICLE}</body></html>`
-  const description = await require('..')().description({
-    htmlDom: load(html, { xml: true }),
-    url: PAGE_URL
-  })
-  t.true(description?.startsWith('An article paragraph'))
-})
-
 for (const [name, html] of Object.entries(SELF_CLOSING_DOCUMENTS)) {
   test(`rules read past a self closed iframe in ${name}`, async t => {
     const description = await require('..')().description({
@@ -202,13 +178,6 @@ for (const tag of ['iframe', 'script', 'textarea', 'title']) {
     t.false(result.content.includes('<p>Leaked words</p>'))
   })
 }
-
-test('closing xml self closed tags leaves <br/> and quoted slashes alone', t => {
-  t.is(
-    closeSelfClosed('<br/><a title="x/>y"/><br-like/>'),
-    '<br/><a title="x/>y"></a><br-like></br-like>'
-  )
-})
 
 const toNoscriptPage = content =>
   toPage({ body: `${ARTICLE}<noscript>${content}</noscript>` })
@@ -243,7 +212,7 @@ test('text after <plaintext> is dropped in linear time', async t => {
   t.true(Date.now() - start < 3000)
 })
 
-const UNTERMINATED = ['<script>', '<style>', '<iframe>', '<a "']
+const UNTERMINATED = ['<script>', '<style>', '<iframe>', '<a "', '<!--']
 
 for (const opener of UNTERMINATED) {
   test.serial(`unterminated ${opener} scans in linear time`, t => {

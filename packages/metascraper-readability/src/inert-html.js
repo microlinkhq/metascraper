@@ -5,12 +5,9 @@ const { load } = require('cheerio')
 const NAME_END = '(?![^\\s/>])'
 const ATTRIBUTES = '[^">]*(?:"[^"]*"[^">]*)*'
 
-const XML_TOKENS =
-  /(<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>)|<(?!br(?![^\s/]))([a-z][^\s/<>]*)(?![^\s/<>])((?:"[^"]*"|[^"<>])*?)\/>/gi
-
 const TOKENS = new RegExp(
   [
-    '<!--[\\s\\S]*?-->',
+    '<!--[\\s\\S]*?(?:-->|$)',
     `<(script|style)${NAME_END}${ATTRIBUTES}>[\\s\\S]*?(?:</\\1>|$)`,
     `(<plaintext${NAME_END}${ATTRIBUTES}>)[\\s\\S]*`,
     `(<(iframe|noembed|noframes|noscript|xmp)${NAME_END}${ATTRIBUTES}>)([\\s\\S]*?)(?=</\\4>|$)`,
@@ -18,11 +15,6 @@ const TOKENS = new RegExp(
   ].join('|'),
   'gi'
 )
-
-const closeSelfClosed = xml =>
-  xml.replace(XML_TOKENS, (token, opaque, tagName, attributes) =>
-    opaque ? token : `<${tagName}${attributes}></${tagName}>`
-  )
 
 const balanceTags = html => {
   try {
@@ -40,4 +32,4 @@ const toInertHtml = (html, isInsideNoscript = false) =>
     return openTag + toInertHtml(balanceTags(content), true)
   })
 
-module.exports = { closeSelfClosed, toInertHtml }
+module.exports = toInertHtml
