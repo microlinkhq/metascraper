@@ -12,6 +12,8 @@ const { urlRegexForTest } = require('./url-regex')
 
 const REGEX_URL_TAB_OR_NEWLINE = /[\t\n\r]/g
 
+const REGEX_STRINGIFIED_NULLISH = /^[\s\p{Cc}]*(?:undefined|null)[\s\p{Cc}]*$/u
+
 const PARSE_URL_CACHE_SIZE = 1000
 
 const parseUrlCache = new Map()
@@ -137,8 +139,6 @@ const sanetizeUrl = (url, opts) => {
     ? restoreCgiPlus(url, normalized)
     : normalized
 }
-
-const REGEX_STRINGIFIED_NULLISH = /^[\s\p{Cc}]*(?:undefined|null)[\s\p{Cc}]*$/u
 
 const isStringifiedNullish = value =>
   isString(value) &&
