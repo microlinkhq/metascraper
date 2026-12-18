@@ -138,7 +138,14 @@ const sanetizeUrl = (url, opts) => {
     : normalized
 }
 
+const REGEX_STRINGIFIED_NULLISH = /^[\s\p{Cc}]*(?:undefined|null)[\s\p{Cc}]*$/u
+
+const isStringifiedNullish = value =>
+  isString(value) &&
+  REGEX_STRINGIFIED_NULLISH.test(value.replace(REGEX_URL_TAB_OR_NEWLINE, ''))
+
 const normalizeUrl = (baseUrl, relativePath, opts) => {
+  if (isStringifiedNullish(relativePath)) return
   try {
     const absolute = absoluteUrl(baseUrl, relativePath)
     // normalize-url v9 no longer rejects `javascript:` URLs; keep them out
@@ -147,11 +154,8 @@ const normalizeUrl = (baseUrl, relativePath, opts) => {
   } catch (_) {}
 }
 
-const STRINGIFIED_NULLISH = new Set(['undefined', 'null'])
-
 const url = (value, { url = '' } = {}) => {
   if (!isString(value) || isEmpty(value)) return
-  if (STRINGIFIED_NULLISH.has(value.trim())) return
   // `isUri` below accepts any scheme, so keep `javascript:` out here too
   if (protocol(value) === 'javascript') return
 
