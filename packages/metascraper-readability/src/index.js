@@ -3,7 +3,7 @@
 const { composeRule, getHtml } = require('@metascraper/helpers')
 const { Readability } = require('@mozilla/readability')
 const asyncMemoizeOne = require('async-memoize-one')
-const { Window } = require('happy-dom')
+const { parseHTML } = require('linkedom')
 
 const parseReader = reader => {
   let parsed = {}
@@ -13,23 +13,6 @@ const parseReader = reader => {
   return parsed
 }
 
-const DOCUMENT_SETTINGS = {
-  disableComputedStyleRendering: true,
-  disableCSSFileLoading: true,
-  disableIframePageLoading: true,
-  disableJavaScriptEvaluation: true,
-  disableJavaScriptFileLoading: true
-}
-
-const getDocument = ({ url, html }) => {
-  const window = new Window({ url, settings: DOCUMENT_SETTINGS })
-  window.document.documentElement.innerHTML = html
-  return {
-    document: window.document,
-    teardown: () => window.happyDOM.close()
-  }
-}
-
 const isSameReading = (
   [url, html, readabilityOpts],
   [oldUrl, oldHtml, oldReadabilityOpts]
@@ -37,14 +20,8 @@ const isSameReading = (
   url === oldUrl && html === oldHtml && readabilityOpts === oldReadabilityOpts
 
 const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
-  const { document, teardown } = getDocument({ url, html })
-  try {
-    const reader = new Readability(document, readabilityOpts)
-    const result = parseReader(reader)
-    return result
-  } finally {
-    await teardown()
-  }
+  const { document } = parseHTML(html, { location: new URL(url) })
+  return parseReader(new Readability(document, readabilityOpts))
 }, isSameReading)
 
 module.exports = ({ readabilityOpts } = {}) => {

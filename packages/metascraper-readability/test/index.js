@@ -105,3 +105,23 @@ test('a second document at the same url is read on its own', async t => {
   t.true(first.description.includes('illustrative'))
   t.false(String(second.description).includes('illustrative'))
 })
+
+test.serial(
+  'a page with a srcdoc iframe leaves no rejection behind',
+  async t => {
+    const rejections = []
+    const onRejection = error => rejections.push(error)
+    process.on('unhandledRejection', onRejection)
+    t.teardown(() => process.off('unhandledRejection', onRejection))
+
+    const { readability } = require('..')
+    const html = `<html><head><title>Embed</title></head><body><article><p>${'An article with an embedded frame. '.repeat(
+      20
+    )}</p><iframe srcdoc="<link rel=preload href=/data.json as=fetch>"></iframe></article></body></html>`
+    const { title } = await readability('https://example.com/embed', html)
+    await new Promise(resolve => setImmediate(resolve))
+
+    t.is(title, 'Embed')
+    t.deepEqual(rejections, [])
+  }
+)
