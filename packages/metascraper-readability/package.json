@@ -34,11 +34,11 @@
     "@metascraper/helpers": "workspace:*",
     "@mozilla/readability": "~0.6.0",
     "async-memoize-one": "~1.2.1",
+    "cheerio": "~1.2.0",
     "linkedom": "~0.18.15"
   },
   "devDependencies": {
     "ava": "8",
-    "cheerio": "~1.2.0",
     "metascraper": "workspace:*",
     "tsd": "latest"
   },

@@ -4,6 +4,9 @@ const { composeRule, getHtml } = require('@metascraper/helpers')
 const { Readability } = require('@mozilla/readability')
 const asyncMemoizeOne = require('async-memoize-one')
 const { parseHTML } = require('linkedom')
+const { load } = require('cheerio')
+
+const INERT_CONTENT_SELECTOR = 'iframe, noembed, noframes, template'
 
 const parseReader = reader => {
   let parsed = {}
@@ -13,16 +16,46 @@ const parseReader = reader => {
   return parsed
 }
 
+const getBaseUrl = (document, documentUrl) => {
+  const href = document.querySelector('base[href]')?.getAttribute('href')
+  if (!href) return documentUrl
+  try {
+    return new URL(href, documentUrl).href
+  } catch (_) {
+    return documentUrl
+  }
+}
+
+const getDocument = ({ url, html }) => {
+  const documentUrl = new URL(url).href
+  const { document } = parseHTML(html)
+  for (const element of document.querySelectorAll(INERT_CONTENT_SELECTOR)) {
+    element.textContent = ''
+  }
+  Object.defineProperties(document, {
+    documentURI: { value: documentUrl },
+    baseURI: { value: getBaseUrl(document, documentUrl) }
+  })
+  return document
+}
+
 const isSameReading = (
   [url, html, readabilityOpts],
   [oldUrl, oldHtml, oldReadabilityOpts]
 ) =>
   url === oldUrl && html === oldHtml && readabilityOpts === oldReadabilityOpts
 
-const readability = asyncMemoizeOne(async (url, html, readabilityOpts) => {
-  const { document } = parseHTML(html, { location: new URL(url) })
-  return parseReader(new Readability(document, readabilityOpts))
-}, isSameReading)
+const readDocumentHtml = asyncMemoizeOne(
+  async (url, html, readabilityOpts) =>
+    parseReader(new Readability(getDocument({ url, html }), readabilityOpts)),
+  isSameReading
+)
+
+const readability = async (url, html, readabilityOpts) =>
+  readDocumentHtml(url, load(html).html(), readabilityOpts)
+
+const isWholeDocument = $ =>
+  $.root().children('html').children('head + body').length > 0
 
 module.exports = ({ readabilityOpts } = {}) => {
   const readingsByHtmlDom = new WeakMap()
@@ -31,7 +64,8 @@ module.exports = ({ readabilityOpts } = {}) => {
     if (!readingsByHtmlDom.has($)) readingsByHtmlDom.set($, new Map())
     const readingByUrl = readingsByHtmlDom.get($)
     if (!readingByUrl.has(url)) {
-      readingByUrl.set(url, readability(url, getHtml($), readabilityOpts))
+      const read = isWholeDocument($) ? readDocumentHtml : readability
+      readingByUrl.set(url, read(url, getHtml($), readabilityOpts))
     }
     return readingByUrl.get(url)
   })
