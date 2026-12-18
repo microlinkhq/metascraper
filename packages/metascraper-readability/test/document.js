@@ -161,6 +161,15 @@ for (const options of [{ xml: true }, { xml: {} }, { xmlMode: true }]) {
   })
 }
 
+test.serial(
+  'closing xml self closed tags scans a long name in linear time',
+  t => {
+    const start = Date.now()
+    closeSelfClosed(`<${'a'.repeat(100000)}>`)
+    t.true(Date.now() - start < 1000)
+  }
+)
+
 for (const opaque of ['<!-- <a --/> -->', '<![CDATA[<a/>]]>', '<?pi <a/>?>']) {
   test(`closing xml self closed tags skips ${opaque}`, t => {
     t.is(closeSelfClosed(`${opaque}<b/>`), `${opaque}<b></b>`)
