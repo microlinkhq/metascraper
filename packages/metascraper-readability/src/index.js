@@ -57,8 +57,24 @@ const readability = asyncMemoizeOne(
   isSameReading
 )
 
+const RAW_TEXT_SELECTOR =
+  'script, style, xmp, iframe, noembed, noframes, plaintext'
+
+const escapeRawText = nodes => {
+  for (const node of nodes) {
+    if (node.type === 'text') node.data = node.data.replaceAll('<', '\\u003c')
+    else if (node.children) escapeRawText(node.children)
+  }
+}
+
+const serializeXmlAsHtml = $ => {
+  const copy = load(getHtml($), { xml: true })
+  escapeRawText(copy(RAW_TEXT_SELECTOR))
+  return copy.html({ xml: { xmlMode: false } })
+}
+
 const getDocumentHtml = $ =>
-  $._options?.xmlMode ? $.html({ xml: { xmlMode: false } }) : getHtml($)
+  $._options?.xmlMode ? serializeXmlAsHtml($) : getHtml($)
 
 const isWholeDocument = $ =>
   $.root().children('html').children('head + body').length > 0

@@ -148,6 +148,31 @@ const SELF_CLOSING_DOCUMENTS = {
   'a whole xml mode htmlDom': `<html><head><title>T</title></head><body><iframe src="a>b"/>${ARTICLE}</body></html>`
 }
 
+const XML_SCRIPTS = {
+  'escaped text': json => json.replaceAll('<', '&lt;'),
+  'a CDATA section': json => `<![CDATA[${json}]]>`
+}
+
+for (const [name, toScriptBody] of Object.entries(XML_SCRIPTS)) {
+  test(`xml mode script with ${name} holding end tags stays a script`, async t => {
+    const headline = 'A </script><p>Leaked words</p> <!--<script> tale'
+    const json = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline
+    })
+    const htmlDom = load(
+      `<html><head><script type="application/ld+json">${toScriptBody(
+        json
+      )}</script></head><body>${ARTICLE}</body></html>`,
+      { xml: true }
+    )
+    const rules = require('..')()
+    t.is(await rules.title({ htmlDom, url: PAGE_URL }), headline)
+    t.is(htmlDom('script').text(), json)
+  })
+}
+
 for (const options of [{ xml: true }, { xml: {} }, { xmlMode: true }]) {
   test(`rules expand self closed tags with ${JSON.stringify(
     options
