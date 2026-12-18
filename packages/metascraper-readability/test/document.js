@@ -51,6 +51,22 @@ test('fragment links stay local on a url that needs normalizing', async t => {
   t.deepEqual(hrefsOf(result), ['https://example.com/rel', '#frag'])
 })
 
+test('fragment links stay local with an empty base and a url hash', async t => {
+  const result = await readability(
+    `${URL_}#top`,
+    toPage({ head: '<base href="">' })
+  )
+  t.deepEqual(hrefsOf(result), ['https://example.com/a/rel', '#frag'])
+})
+
+test('a base naming the page matches a url that needs normalizing', async t => {
+  const result = await readability(
+    'HTTPS://Example.com/a/page',
+    toPage({ head: `<base href="${URL_}">` })
+  )
+  t.deepEqual(hrefsOf(result), ['https://example.com/a/rel', '#frag'])
+})
+
 test('an invalid url rejects', async t => {
   await t.throwsAsync(readability('not a url', toPage()), {
     code: 'ERR_INVALID_URL'
