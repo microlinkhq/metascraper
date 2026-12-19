@@ -2,7 +2,7 @@
   "packages": [
     "packages/*"
   ],
-  "version": "6.0.8",
+  "version": "6.0.9",
   "command": {
     "version": {
       "graphType": "dependencies"
