@@ -571,13 +571,33 @@ test('.lang', t => {
   t.is(lang('spa'), 'es')
 })
 
+const withNow = (now, fn) => {
+  const RealDate = global.Date
+  global.Date = class extends RealDate {
+    constructor (...args) {
+      super(...(args.length ? args : [now]))
+    }
+  }
+  try {
+    return fn()
+  } finally {
+    global.Date = RealDate
+  }
+}
+
+test('.date resolves a date without a year to the one closest to now', t => {
+  const dateAt = now => withNow(now, () => date('Jun 20'))
+  t.is(dateAt('2026-12-18T00:00:00.000Z'), '2026-06-20T12:00:00.000Z')
+  t.is(dateAt('2026-12-22T00:00:00.000Z'), '2027-06-20T12:00:00.000Z')
+  t.is(dateAt('2027-01-01T00:00:00.000Z'), '2027-06-20T12:00:00.000Z')
+})
+
 test('.date', t => {
   t.is(date(''), undefined)
   t.is(date(), undefined)
   t.is(date(undefined), undefined)
   t.is(date(null), undefined)
   t.is(date('null'), undefined)
-  t.is(date('Jun 20'), '2026-06-20T12:00:00.000Z')
   t.is(date('Jun 20 2018'), '2018-06-20T12:00:00.000Z')
   t.is(date('Jun 2018'), '2018-06-01T12:00:00.000Z')
   t.is(date(2010), '2010-01-01T00:00:00.000Z')
