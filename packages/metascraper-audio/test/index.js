@@ -32,6 +32,17 @@ test('og:audio:secure_url', async t => {
   t.is(metadata.audio, 'https://cdn.microlink.io/file-examples/sample.mp3')
 })
 
+test('og:audio without a file extension', async t => {
+  const metascraper = createMetascraper()
+  for (const type of ['audio/mpeg', 'audio/mp4', 'audio/webm']) {
+    const html = `
+      <meta property="og:audio" content="https://cdn.example.com/track/123">
+      <meta property="og:audio:type" content="${type}">`
+    const metadata = await metascraper({ html, url: 'https://example.com' })
+    t.is(metadata.audio, 'https://cdn.example.com/track/123', type)
+  }
+})
+
 test('twitter:player', async t => {
   const html =
     '<meta name="twitter:player" content="https://twitter-card-player.vercel.app/container/audio.html">'
