@@ -26,10 +26,25 @@ test('the kind picks the og prefix and the DOM tag', async t => {
   t.is(await scrape(html, mediaRules('audio')), `${url}/a.mp3`)
 })
 
-test('audio reads an mpeg or mp4 DOM subtype as mp3', async t => {
-  for (const type of ['audio/mpeg', 'audio/mp4']) {
+test('audio accepts an mpeg, mp4 or webm DOM subtype', async t => {
+  for (const type of ['audio/mpeg', 'audio/mp4', 'audio/webm']) {
     const html = `<audio src="/stream" type="${type}"></audio>`
     t.is(await scrape(html, mediaRules('audio')), `${url}/stream`)
+  }
+})
+
+test('an audio element keeps its answer for a video type', async t => {
+  for (const [type, expected] of [
+    ['video/mp4', `${url}/stream`],
+    ['video/mpeg', `${url}/stream`],
+    ['video/webm', undefined]
+  ]) {
+    for (const html of [
+      `<audio src="/stream" type="${type}"></audio>`,
+      `<audio><source src="/stream" type="${type}"></audio>`
+    ]) {
+      t.is(await scrape(html, mediaRules('audio')), expected, html)
+    }
   }
 })
 
@@ -43,6 +58,66 @@ test('video keeps the DOM subtype as is', async t => {
     ),
     undefined
   )
+})
+
+const AUDIO_META = {
+  'og:audio': 'og:audio:type',
+  'og:audio:secure_url': 'og:audio:type',
+  'og:audio:url': 'og:audio:type',
+  'twitter:player:stream': 'twitter:player:stream:content_type'
+}
+
+const typedMeta = (name, typeName, type) =>
+  `<meta property="${name}" content="/stream"><meta property="${typeName}" content="${type}">`
+
+for (const [name, typeName] of Object.entries(AUDIO_META)) {
+  test(`${name} without a file extension is told by its audio type`, async t => {
+    for (const type of [
+      'audio/mpeg',
+      'audio/mp4',
+      'audio/webm',
+      'audio/mpeg; charset=binary',
+      'audio/mp3',
+      'mp3'
+    ]) {
+      const html = typedMeta(name, typeName, type)
+      t.is(await scrape(html, mediaRules('audio')), `${url}/stream`, type)
+    }
+  })
+
+  test(`${name} without a file extension is not audio for another type`, async t => {
+    for (const type of [
+      'video/mp4',
+      'video/mpeg',
+      'video/webm',
+      'text/html',
+      'audio/constructor'
+    ]) {
+      const html = typedMeta(name, typeName, type)
+      t.is(await scrape(html, mediaRules('audio')), undefined, type)
+    }
+  })
+}
+
+test('video meta tags keep their type as is', async t => {
+  for (const [name, typeName] of [
+    ['og:video', 'og:video:type'],
+    ['og:video:secure_url', 'og:video:type'],
+    ['og:video:url', 'og:video:type'],
+    ['twitter:player:stream', 'twitter:player:stream:content_type']
+  ]) {
+    for (const [type, expected] of [
+      ['video/mp4', `${url}/stream`],
+      ['video/mpeg', `${url}/stream`],
+      ['video/webm', `${url}/stream`],
+      ['mp4', `${url}/stream`],
+      ['video/mp3', undefined],
+      ['video/mp4; codecs=avc1', undefined]
+    ]) {
+      const html = typedMeta(name, typeName, type)
+      t.is(await scrape(html, mediaRules('video')), expected, `${name} ${type}`)
+    }
+  }
 })
 
 test('subtype aliases ignore inherited keys', async t => {

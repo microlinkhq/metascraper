@@ -13,12 +13,20 @@ const { toRule } = require('./rule')
 
 const validatorByKind = { audio, video }
 
-const subtypeAliasesByKind = {
+const typeAliasesByKind = {
+  audio: { 'audio/mpeg': 'mp3', 'audio/mp4': 'mp3', 'audio/webm': 'mp3' },
+  video: {}
+}
+
+const domSubtypeAliasesByKind = {
   audio: { mpeg: 'mp3', mp4: 'mp3' },
   video: {}
 }
 
-const subtypeOf = domNode => domNode?.attribs.type?.split(';')[0]?.split('/')[1]
+const withoutParameters = type => type?.split(';')[0]
+
+const aliasOf = (aliases, key) =>
+  Object.hasOwn(aliases, key) ? aliases[key] : undefined
 
 const PLAYLIST_EXTENSIONS = new Set(['m3u8', 'mpd', 'f4m'])
 
@@ -42,11 +50,20 @@ const mediaRules = (kind, { playlists = true } = {}) => {
     throw new TypeError(`mediaRules kind must be audio or video, got ${kind}`)
   }
   const validate = validatorByKind[kind]
-  const typeAliases = subtypeAliasesByKind[kind]
+  const typeAliases = typeAliasesByKind[kind]
+  const domSubtypeAliases = domSubtypeAliasesByKind[kind]
 
-  const typeOf = domNode => {
-    const subtype = subtypeOf(domNode)
-    return Object.hasOwn(typeAliases, subtype) ? typeAliases[subtype] : subtype
+  const metaTypeOf = type =>
+    aliasOf(typeAliases, withoutParameters(type)) ?? type
+
+  const domTypeOf = domNode => {
+    const type = withoutParameters(domNode?.attribs.type)
+    const subtype = type?.split('/')[1]
+    return (
+      aliasOf(typeAliases, type) ??
+      aliasOf(domSubtypeAliases, subtype) ??
+      subtype
+    )
   }
 
   const isSkipped = playlists ? () => false : isPlaylist
@@ -70,7 +87,7 @@ const mediaRules = (kind, { playlists = true } = {}) => {
       ({ url, htmlDom: $ }) => {
         const srcs = getSrcs($).filter(Boolean)
         return srcs.length > 0
-          ? firstFile(srcs, { url, type: $meta(typeProperty)($) })
+          ? firstFile(srcs, { url, type: metaTypeOf($meta(typeProperty)($)) })
           : undefined
       }
 
@@ -84,7 +101,7 @@ const mediaRules = (kind, { playlists = true } = {}) => {
   const fromDom = toRule((domNodes, opts) => {
     for (const domNode of domNodes) {
       const result = validateFile(domNode?.attribs.src, {
-        type: typeOf(domNode),
+        type: domTypeOf(domNode),
         ...opts
       })
       if (result !== undefined) return result
