@@ -146,14 +146,14 @@ Although unit tests are a good start, the rules need to be evaluated in a real e
 
 To do that, first you need to get some production HTML markup.
 
-You can do that easily using [html-microservice](https://microlink-html.herokuapp.com/).
+You can do that easily using [html-microservice](https://github.com/microlinkhq/html-microservice).
 
 It is just a tiny microservice for getting the HTML of any file.
 
 You can save the result into a file:
 
 ```
-curl https://microlink-html.herokuapp.com/https://metascraper.js.org > index.html
+curl -L https://html.microlink.io/https://metascraper.js.org > index.html
 ```
 
 Then use the file as html in your tests:
