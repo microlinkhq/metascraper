@@ -25,6 +25,8 @@ const domSubtypeAliasesByKind = {
 
 const withoutParameters = type => type?.split(';')[0]
 
+const essenceOf = type => withoutParameters(type)?.trim().toLowerCase()
+
 const aliasOf = (aliases, key) =>
   Object.hasOwn(aliases, key) ? aliases[key] : undefined
 
@@ -53,14 +55,13 @@ const mediaRules = (kind, { playlists = true } = {}) => {
   const typeAliases = typeAliasesByKind[kind]
   const domSubtypeAliases = domSubtypeAliasesByKind[kind]
 
-  const metaTypeOf = type =>
-    aliasOf(typeAliases, withoutParameters(type)) ?? type
+  const metaTypeOf = type => aliasOf(typeAliases, essenceOf(type)) ?? type
 
   const domTypeOf = domNode => {
     const type = withoutParameters(domNode?.attribs.type)
     const subtype = type?.split('/')[1]
     return (
-      aliasOf(typeAliases, type) ??
+      aliasOf(typeAliases, essenceOf(type)) ??
       aliasOf(domSubtypeAliases, subtype) ??
       subtype
     )

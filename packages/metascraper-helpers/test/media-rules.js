@@ -26,8 +26,20 @@ test('the kind picks the og prefix and the DOM tag', async t => {
   t.is(await scrape(html, mediaRules('audio')), `${url}/a.mp3`)
 })
 
+const AUDIO_TYPE_SPELLINGS = [
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/webm',
+  'AUDIO/MPEG',
+  'Audio/Mp4',
+  'audio/WebM',
+  ' audio/mpeg ',
+  'audio/mpeg; charset=binary',
+  'audio/mpeg ; charset=binary'
+]
+
 test('audio accepts an mpeg, mp4 or webm DOM subtype', async t => {
-  for (const type of ['audio/mpeg', 'audio/mp4', 'audio/webm']) {
+  for (const type of AUDIO_TYPE_SPELLINGS) {
     const html = `<audio src="/stream" type="${type}"></audio>`
     t.is(await scrape(html, mediaRules('audio')), `${url}/stream`)
   }
@@ -72,14 +84,7 @@ const typedMeta = (name, typeName, type) =>
 
 for (const [name, typeName] of Object.entries(AUDIO_META)) {
   test(`${name} without a file extension is told by its audio type`, async t => {
-    for (const type of [
-      'audio/mpeg',
-      'audio/mp4',
-      'audio/webm',
-      'audio/mpeg; charset=binary',
-      'audio/mp3',
-      'mp3'
-    ]) {
+    for (const type of [...AUDIO_TYPE_SPELLINGS, 'audio/mp3', 'mp3']) {
       const html = typedMeta(name, typeName, type)
       t.is(await scrape(html, mediaRules('audio')), `${url}/stream`, type)
     }
