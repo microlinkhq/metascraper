@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.11](https://github.com/microlinkhq/metascraper/compare/v6.0.10...v6.0.11) (2026-12-22)
+
+### Bug Fixes
+
+* **helpers:** accept audio/mpeg, audio/mp4 and audio/webm in audio meta tags ([#983](https://github.com/microlinkhq/metascraper/issues/983)) ([cd1a79a](https://github.com/microlinkhq/metascraper/commit/cd1a79af7824c471566dbe5ec239e95b904a9fd3)), closes [#982](https://github.com/microlinkhq/metascraper/issues/982)
+
 ## [6.0.10](https://github.com/microlinkhq/metascraper/compare/v6.0.9...v6.0.10) (2026-12-22)
 
 **Note:** Version bump only for package metascraper-audio
