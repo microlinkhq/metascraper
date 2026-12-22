@@ -13,10 +13,14 @@ const memoize = require('@keyvhq/memoize')
 
 const got = require('@kikobeats/got')
 
-const parseSize = str => {
-  const parse = Number(chain(str).split('x').first().value())
-  return Number.isNaN(parse) ? 0 : parse
-}
+// `sizes` is a space separated list, so an icon is as big as its biggest size
+const parseSize = sizes =>
+  Math.max(
+    ...`${sizes}`
+      .trim()
+      .split(/\s+/)
+      .map(size => Number(size.split('x')[0]) || 0)
+  )
 
 const isDataUri = url => url.startsWith('data:')
 

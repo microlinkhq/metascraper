@@ -290,3 +290,18 @@ test('an uppercase data uri scheme is read as a data uri', async t => {
   })
   t.is(logo, 'https://example.com/page/icon.png')
 })
+
+test('an icon with several sizes is ranked by its biggest one', async t => {
+  const metascraper = createMetascraper()
+  const manifest = {
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192' },
+      { src: '/icon.ico', sizes: '16x16 32x32 512x512' }
+    ]
+  }
+  const html = createHtml([
+    `<link rel="manifest" href='data:application/json,${JSON.stringify(manifest)}'>`
+  ])
+  const metadata = await metascraper({ url: 'https://example.com', html })
+  t.is(metadata.logo, 'https://example.com/icon.ico')
+})

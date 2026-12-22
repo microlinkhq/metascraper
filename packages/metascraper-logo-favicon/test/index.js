@@ -314,6 +314,17 @@ test('detect size from `sizes`', async t => {
   t.is(metadata.logo, `${url}logo/favicon.ico`)
 })
 
+test('an icon with several `sizes` is ranked by its biggest one', async t => {
+  const url = await runImageServer(t)
+  const metascraper = createMetascraper()
+  const html = createHtml([
+    '<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32x32.png">',
+    '<link rel="icon" sizes="16x16 32x32 256x256" href="logo/favicon.ico">'
+  ])
+  const metadata = await metascraper({ url, html })
+  t.is(metadata.logo, `${url}logo/favicon.ico`)
+})
+
 test('use non square logo as in the worst scenario', async t => {
   const url = await runImageServer(t)
   const cdnUrl = await runImageServer(t)

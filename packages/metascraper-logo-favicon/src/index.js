@@ -1,6 +1,6 @@
 'use strict'
 
-const { isEmpty, first, toNumber, orderBy } = require('lodash')
+const { isEmpty, first, maxBy, toNumber, orderBy } = require('lodash')
 const reachableUrl = require('reachable-url')
 const memoize = require('@keyvhq/memoize')
 
@@ -29,10 +29,21 @@ const isValidContenType = (contentType, contentTypes) =>
 const toSize = (input, url) => {
   if (isEmpty(input)) return
 
-  const [verticalSize, horizontalSize] = input.replace(/×/g, 'x').split('x')
-
-  const height = toNumber(verticalSize) || 0
-  const width = toNumber(horizontalSize) || 0
+  // `sizes` is a space separated list, so an icon is as big as its biggest size
+  const { height, width } = maxBy(
+    input
+      .replace(/\s*[x×]\s*/g, 'x')
+      .trim()
+      .split(/\s+/)
+      .map(size => {
+        const [verticalSize, horizontalSize] = size.split('x')
+        return {
+          height: toNumber(verticalSize) || 0,
+          width: toNumber(horizontalSize) || 0
+        }
+      }),
+    'width'
+  )
 
   return {
     height,
