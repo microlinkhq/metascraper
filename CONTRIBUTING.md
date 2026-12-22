@@ -146,14 +146,12 @@ Although unit tests are a good start, the rules need to be evaluated in a real e
 
 To do that, first you need to get some production HTML markup.
 
-You can do that easily using [html-microservice](https://github.com/microlinkhq/html-microservice).
-
-It is just a tiny microservice for getting the HTML of any file.
+You can do that easily using the [Microlink HTML API](https://microlink.io/html), which returns the rendered HTML of any URL.
 
 You can save the result into a file:
 
 ```
-curl -L https://html.microlink.io/https://metascraper.js.org > index.html
+curl -fG https://api.microlink.io -d data.html.attr=html -d embed=html -d meta=false --data-urlencode url=https://metascraper.js.org -o index.html
 ```
 
 Then use the file as html in your tests:
