@@ -60,6 +60,16 @@ test('an audio element keeps its answer for a video type', async t => {
   }
 })
 
+test('a DOM type ignores its parameters', async t => {
+  for (const [kind, type] of [
+    ['audio', 'audio/ogg; codecs=opus'],
+    ['video', 'video/mp4; codecs=avc1']
+  ]) {
+    const html = `<${kind} src="/stream" type="${type}"></${kind}>`
+    t.is(await scrape(html, mediaRules(kind)), `${url}/stream`, type)
+  }
+})
+
 test('video keeps the DOM subtype as is', async t => {
   const html = '<video src="/stream" type="video/mpeg"></video>'
   t.is(await scrape(html, mediaRules('video')), `${url}/stream`)
@@ -126,8 +136,10 @@ test('video meta tags keep their type as is', async t => {
 })
 
 test('subtype aliases ignore inherited keys', async t => {
-  const html = '<audio src="/stream" type="audio/constructor"></audio>'
-  t.is(await scrape(html, mediaRules('audio')), undefined)
+  for (const type of ['audio/constructor', 'constructor']) {
+    const html = `<audio src="/stream" type="${type}"></audio><audio src="/b.mp3"></audio>`
+    t.is(await scrape(html, mediaRules('audio')), `${url}/b.mp3`, type)
+  }
 })
 
 const PLAYLIST = 'https://cdn.example.com/a/playlist.m3u8'
