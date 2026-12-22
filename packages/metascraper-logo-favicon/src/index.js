@@ -32,9 +32,10 @@ const toSize = (input, url) => {
   // `sizes` is a space separated list, so an icon is as big as its biggest size
   const { height, width } = maxBy(
     input
-      .replace(/\s*[x×]\s*/g, 'x')
       .trim()
-      .split(/\s+/)
+      .replace(/\s+/g, ' ')
+      .replace(/ ?[x×] ?/g, 'x')
+      .split(' ')
       .map(size => {
         const [verticalSize, horizontalSize] = size.split('x')
         return {

@@ -15,12 +15,10 @@ const got = require('@kikobeats/got')
 
 // `sizes` is a space separated list, so an icon is as big as its biggest size
 const parseSize = sizes =>
-  Math.max(
-    ...`${sizes}`
-      .trim()
-      .split(/\s+/)
-      .map(size => Number(size.split('x')[0]) || 0)
-  )
+  `${sizes}`
+    .trim()
+    .split(/\s+/)
+    .reduce((max, size) => Math.max(max, Number(size.split('x')[0]) || 0), 0)
 
 const isDataUri = url => url.startsWith('data:')
 
