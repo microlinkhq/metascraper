@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.0.12](https://github.com/microlinkhq/metascraper/compare/v6.0.11...v6.0.12) (2026-12-23)
+
+### Bug Fixes
+
+* **logo-favicon,manifest:** rank icons with several sizes by the biggest one ([#981](https://github.com/microlinkhq/metascraper/issues/981)) ([e0855b3](https://github.com/microlinkhq/metascraper/commit/e0855b3eef67c7cddf074671782ad359d1fc050c))
+
 ## [6.0.11](https://github.com/microlinkhq/metascraper/compare/v6.0.10...v6.0.11) (2026-12-22)
 
 **Note:** Version bump only for package metascraper-logo-favicon
