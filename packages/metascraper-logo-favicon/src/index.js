@@ -21,6 +21,8 @@ const CONTENT_TYPES_BY_EXTENSION = new Map(ALLOWED_EXTENSION_CONTENT_TYPES)
 
 const SIZE_REGEX_BY_X = /\d+x\d+/
 
+const SIZE_ENTRY_REGEX = /(?<!\d)(\d+)\s*[x×]\s*(\d+)/gi
+
 const toLogo = toRule(logo)
 
 const isValidContenType = (contentType, contentTypes) =>
@@ -29,22 +31,13 @@ const isValidContenType = (contentType, contentTypes) =>
 const toSize = (input, url) => {
   if (isEmpty(input)) return
 
-  // `sizes` is a space separated list, so an icon is as big as its biggest size
   const { height, width } = maxBy(
-    input
-      .trim()
-      .replace(/\s+/g, ' ')
-      .replace(/ ?[x×] ?/g, 'x')
-      .split(' ')
-      .map(size => {
-        const [verticalSize, horizontalSize] = size.split('x')
-        return {
-          height: toNumber(verticalSize) || 0,
-          width: toNumber(horizontalSize) || 0
-        }
-      }),
+    Array.from(input.matchAll(SIZE_ENTRY_REGEX), ([, width, height]) => ({
+      height: toNumber(height),
+      width: toNumber(width)
+    })),
     'width'
-  )
+  ) ?? { height: 0, width: 0 }
 
   return {
     height,

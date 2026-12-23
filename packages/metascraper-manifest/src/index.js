@@ -18,7 +18,7 @@ const parseSize = sizes =>
   `${sizes}`
     .trim()
     .split(/\s+/)
-    .reduce((max, size) => Math.max(max, Number(size.split('x')[0]) || 0), 0)
+    .reduce((max, size) => Math.max(max, Number(size.split(/x/i)[0]) || 0), 0)
 
 const isDataUri = url => url.startsWith('data:')
 
