@@ -343,6 +343,19 @@ for (const sizes of [
   })
 }
 
+for (const sizes of ['16x16 512x512oops', '16x16 foo512x512']) {
+  test(`\`sizes="${sizes}"\` is ranked as 16x16`, async t => {
+    const url = await runImageServer(t)
+    const metascraper = createMetascraper()
+    const html = createHtml([
+      '<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32x32.png">',
+      `<link rel="icon" sizes="${sizes}" href="logo/favicon.ico">`
+    ])
+    const metadata = await metascraper({ url, html })
+    t.is(metadata.logo, `${url}logo/favicon-32x32.png`)
+  })
+}
+
 test('use non square logo as in the worst scenario', async t => {
   const url = await runImageServer(t)
   const cdnUrl = await runImageServer(t)

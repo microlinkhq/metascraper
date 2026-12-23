@@ -21,7 +21,7 @@ const CONTENT_TYPES_BY_EXTENSION = new Map(ALLOWED_EXTENSION_CONTENT_TYPES)
 
 const SIZE_REGEX_BY_X = /\d+x\d+/
 
-const SIZE_ENTRY_REGEX = /(?<!\d)(\d+)\s*[x×]\s*(\d+)/gi
+const SIZE_ENTRY_REGEX = /(?<![^\s,])(\d+)\s*[x×]\s*(\d+)(?![^\s,])/gi
 
 const toLogo = toRule(logo)
 
