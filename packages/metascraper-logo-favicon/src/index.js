@@ -1,6 +1,6 @@
 'use strict'
 
-const { isEmpty, first, toNumber, orderBy } = require('lodash')
+const { isEmpty, first, maxBy, toNumber, orderBy } = require('lodash')
 const reachableUrl = require('reachable-url')
 const memoize = require('@keyvhq/memoize')
 
@@ -21,6 +21,8 @@ const CONTENT_TYPES_BY_EXTENSION = new Map(ALLOWED_EXTENSION_CONTENT_TYPES)
 
 const SIZE_REGEX_BY_X = /\d+x\d+/
 
+const SIZE_ENTRY_REGEX = /(?<![^\s,])(\d+)\s*[x×]\s*(\d+)(?![^\s,])/gi
+
 const toLogo = toRule(logo)
 
 const isValidContenType = (contentType, contentTypes) =>
@@ -29,10 +31,13 @@ const isValidContenType = (contentType, contentTypes) =>
 const toSize = (input, url) => {
   if (isEmpty(input)) return
 
-  const [verticalSize, horizontalSize] = input.replace(/×/g, 'x').split('x')
-
-  const height = toNumber(verticalSize) || 0
-  const width = toNumber(horizontalSize) || 0
+  const { height, width } = maxBy(
+    Array.from(input.matchAll(SIZE_ENTRY_REGEX), ([, width, height]) => ({
+      height: toNumber(height),
+      width: toNumber(width)
+    })),
+    'width'
+  ) ?? { height: 0, width: 0 }
 
   return {
     height,
