@@ -16,7 +16,7 @@ test('provide `keyvOpts`', async t => {
   const cache = new Map()
   const url = 'https://test-webmanifest.vercel.app'
   const metascraper = createMetascraper({
-    gotOpts: { retry: 0 },
+    gotOpts: { retry: { limit: 0 } },
     keyvOpts: { store: cache }
   })
 
@@ -165,7 +165,7 @@ test('a relative icon src resolves against the manifest url', async t => {
   const { origin } = await serve(t, {
     '/static/site.webmanifest': iconManifest
   })
-  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const metascraper = createMetascraper({ gotOpts: { retry: { limit: 0 } } })
   const { logo } = await metascraper({
     url: `${origin}/page/`,
     html: createHtml(['<link rel="manifest" href="/static/site.webmanifest">'])
@@ -178,7 +178,7 @@ test('a relative icon src resolves against the redirected manifest url', async t
     '/site.webmanifest': { redirect: '/static/site.webmanifest' },
     '/static/site.webmanifest': iconManifest
   })
-  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const metascraper = createMetascraper({ gotOpts: { retry: { limit: 0 } } })
   const { logo } = await metascraper({
     url: `${origin}/page/`,
     html: createHtml(['<link rel="manifest" href="/site.webmanifest">'])
@@ -190,7 +190,7 @@ test('a relative manifest href starting with `data` is fetched', async t => {
   const { origin } = await serve(t, {
     '/page/data/site.webmanifest': iconManifest
   })
-  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const metascraper = createMetascraper({ gotOpts: { retry: { limit: 0 } } })
   const { logo } = await metascraper({
     url: `${origin}/page/`,
     html: createHtml(['<link rel="manifest" href="data/site.webmanifest">'])
@@ -200,7 +200,7 @@ test('a relative manifest href starting with `data` is fetched', async t => {
 
 test('an empty manifest href is not fetched', async t => {
   const { origin, requests } = await serve(t, {})
-  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const metascraper = createMetascraper({ gotOpts: { retry: { limit: 0 } } })
   const { logo } = await metascraper({
     url: `${origin}/page/`,
     html: createHtml(['<link rel="manifest" href="">'])
@@ -213,7 +213,7 @@ test('a manifest whose icons are not a list keeps its other fields', async t => 
   const { origin } = await serve(t, {
     '/site.webmanifest': { description: 'an app', icons: 'icon.png' }
   })
-  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const metascraper = createMetascraper({ gotOpts: { retry: { limit: 0 } } })
   const { description, logo } = await metascraper({
     url: `${origin}/page/`,
     html: createHtml(['<link rel="manifest" href="/site.webmanifest">'])
@@ -229,7 +229,7 @@ test('a cached manifest with a relative icon src resolves against the manifest u
     [manifestUrl, JSON.stringify({ value: iconManifest, expires: null })]
   ])
   const metascraper = createMetascraper({
-    gotOpts: { retry: 0 },
+    gotOpts: { retry: { limit: 0 } },
     keyvOpts: { store: cache }
   })
   const { logo } = await metascraper({
@@ -260,7 +260,7 @@ test('a null icon entry does not drop the manifest', async t => {
       icons: [null, { src: 'icon-192.png', sizes: '192x192' }]
     }
   })
-  const metascraper = createMetascraper({ gotOpts: { retry: 0 } })
+  const metascraper = createMetascraper({ gotOpts: { retry: { limit: 0 } } })
   const { logo } = await metascraper({
     url: `${origin}/page/`,
     html: createHtml(['<link rel="manifest" href="/site.webmanifest">'])
@@ -300,7 +300,9 @@ test('an icon with several sizes is ranked by its biggest one', async t => {
     ]
   }
   const html = createHtml([
-    `<link rel="manifest" href='data:application/json,${JSON.stringify(manifest)}'>`
+    `<link rel="manifest" href='data:application/json,${JSON.stringify(
+      manifest
+    )}'>`
   ])
   const metadata = await metascraper({ url: 'https://example.com', html })
   t.is(metadata.logo, 'https://example.com/icon.ico')

@@ -32,9 +32,9 @@
   ],
   "dependencies": {
     "@keyvhq/memoize": "~2.3.0",
-    "@kikobeats/got": "~11.8.9",
     "@metascraper/helpers": "workspace:*",
     "css-urls": "~2.0.55",
+    "got": "~16.3.2",
     "p-reflect": "~3.1.0"
   },
   "devDependencies": {
@@ -55,7 +55,7 @@
     "metascraper": ">= 6"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   },
   "files": [
     "src"

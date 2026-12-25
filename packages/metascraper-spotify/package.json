@@ -32,9 +32,9 @@
   ],
   "dependencies": {
     "@keyvhq/memoize": "~2.3.0",
-    "@kikobeats/got": "~11.8.9",
     "@metascraper/helpers": "workspace:*",
     "async-memoize-one": "~1.2.1",
+    "got": "~16.3.2",
     "spotify-url-info": "~3.3.3"
   },
   "devDependencies": {
@@ -55,7 +55,7 @@
     "metascraper": ">= 6"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   },
   "files": [
     "src"
