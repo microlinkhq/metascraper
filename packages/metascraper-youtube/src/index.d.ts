@@ -1,7 +1,7 @@
 type Options = {
   /**
    * Options passed to https://github.com/Kikobeats/reachable-url, which
-   * forwards them to got 11: https://github.com/sindresorhus/got/tree/v11.8.6#options
+   * forwards them to got 16: https://github.com/sindresorhus/got#documentation
    */
   gotOpts?: object,
 }

@@ -38,9 +38,11 @@
     "reachable-url": "~3.0.0"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "async-listen": "latest",
     "ava": "8",
-    "metascraper": "workspace:*"
+    "metascraper": "workspace:*",
+    "tsd": "latest"
   },
   "peerDependencies": {
     "metascraper": ">= 6"
@@ -52,6 +54,8 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
@@ -60,5 +64,11 @@
       "test/**/*.js",
       "!test/helpers.js"
     ]
+  },
+  "tsd": {
+    "compilerOptions": {
+      "module": "node16"
+    },
+    "directory": "test/types"
   }
 }

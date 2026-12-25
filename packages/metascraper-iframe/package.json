@@ -38,10 +38,12 @@
     "p-reflect": "~3.1.0"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "ava": "8",
     "cacheable-lookup": "6",
     "cheerio": "latest",
-    "metascraper": "workspace:*"
+    "metascraper": "workspace:*",
+    "tsd": "latest"
   },
   "peerDependencies": {
     "metascraper": ">= 6"
@@ -53,6 +55,8 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
@@ -61,5 +65,11 @@
       "test/**/*.js",
       "!test/helpers.js"
     ]
+  },
+  "tsd": {
+    "compilerOptions": {
+      "module": "node16"
+    },
+    "directory": "test/types"
   }
 }

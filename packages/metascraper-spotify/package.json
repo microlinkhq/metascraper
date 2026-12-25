@@ -38,6 +38,7 @@
     "spotify-url-info": "~3.3.3"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "ava": "8",
     "kind-of": "latest",
     "lodash": "latest",
@@ -49,7 +50,8 @@
     "metascraper-lang": "workspace:*",
     "metascraper-publisher": "workspace:*",
     "metascraper-title": "workspace:*",
-    "metascraper-url": "workspace:*"
+    "metascraper-url": "workspace:*",
+    "tsd": "latest"
   },
   "peerDependencies": {
     "metascraper": ">= 6"
@@ -61,6 +63,8 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
@@ -69,5 +73,11 @@
       "test/**/*.js",
       "!test/helpers.js"
     ]
+  },
+  "tsd": {
+    "compilerOptions": {
+      "module": "node16"
+    },
+    "directory": "test/types"
   }
 }

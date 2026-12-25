@@ -1,8 +1,8 @@
 type Options = {
   /**
-   * https://github.com/sindresorhus/got#options
+   * https://github.com/sindresorhus/got#documentation
    */
-  gotOpts?: import('got').OptionsInit,
+  gotOpts?: import('got', { with: { 'resolution-mode': 'import' } }).OptionsInit,
 }
 
 declare function rules(options?: Options): import('metascraper').Rules;

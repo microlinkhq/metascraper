@@ -38,6 +38,7 @@
     "p-reflect": "~3.1.0"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "ava": "8",
     "metascraper": "workspace:*",
     "metascraper-author": "workspace:*",
@@ -49,7 +50,8 @@
     "metascraper-logo-favicon": "workspace:*",
     "metascraper-publisher": "workspace:*",
     "metascraper-title": "workspace:*",
-    "metascraper-url": "workspace:*"
+    "metascraper-url": "workspace:*",
+    "tsd": "latest"
   },
   "peerDependencies": {
     "metascraper": ">= 6"
@@ -61,7 +63,15 @@
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "TZ=UTC ava --timeout 15s --serial --no-worker-threads"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "tsd": {
+    "compilerOptions": {
+      "module": "node16"
+    },
+    "directory": "test/types"
+  }
 }
