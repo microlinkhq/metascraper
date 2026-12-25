@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [7.0.0](https://github.com/microlinkhq/metascraper/compare/v6.0.12...v7.0.0) (2026-12-25)
+
+* feat!: move to got 16 (#985) ([91b5dfc](https://github.com/microlinkhq/metascraper/commit/91b5dfc2ab012fd7be2eebf03c4b16a596dd751c)), references [#985](https://github.com/microlinkhq/metascraper/issues/985)
+
+### BREAKING CHANGES
+
+* `gotOpts` follows got 16. `lookup` is now `dnsLookup`, `timeout` and `retry` are objects where the package calls got itself, and the packages need Node.js 22.12 or later. `metascraper-logo-bimi` declares Node.js 24.
+
 ## [6.0.11](https://github.com/microlinkhq/metascraper/compare/v6.0.10...v6.0.11) (2026-12-22)
 
 **Note:** Version bump only for package metascraper-telegram
