@@ -32,12 +32,13 @@
   ],
   "dependencies": {
     "@keyvhq/memoize": "~2.3.0",
-    "@kikobeats/got": "~11.8.9",
     "@metascraper/helpers": "workspace:*",
     "css-urls": "~2.0.55",
+    "got": "~16.3.2",
     "p-reflect": "~3.1.0"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "ava": "8",
     "metascraper": "workspace:*",
     "metascraper-author": "workspace:*",
@@ -49,19 +50,28 @@
     "metascraper-logo-favicon": "workspace:*",
     "metascraper-publisher": "workspace:*",
     "metascraper-title": "workspace:*",
-    "metascraper-url": "workspace:*"
+    "metascraper-url": "workspace:*",
+    "tsd": "latest"
   },
   "peerDependencies": {
     "metascraper": ">= 6"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   },
   "files": [
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "TZ=UTC ava --timeout 15s --serial --no-worker-threads"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "tsd": {
+    "compilerOptions": {
+      "module": "node16"
+    },
+    "directory": "test/types"
+  }
 }

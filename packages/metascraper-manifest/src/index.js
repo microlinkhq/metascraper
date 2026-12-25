@@ -11,7 +11,7 @@ const asyncMemoizeOne = require('async-memoize-one')
 const { chain, toLower } = require('lodash')
 const memoize = require('@keyvhq/memoize')
 
-const got = require('@kikobeats/got')
+const got = require('got').default
 
 // `sizes` is a space separated list, so an icon is as big as its biggest size
 const parseSize = sizes =>

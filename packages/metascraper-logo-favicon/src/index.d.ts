@@ -3,12 +3,19 @@ type FaviconSize = Record<string, any> & {
   size: { width: number, height: number, square: boolean, priority: number }
 }
 
-type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: import('@kikobeats/got').Options) => Promise<import('@kikobeats/got').Response<string> | undefined>
+type OptionsInit = import('got', { with: { 'resolution-mode': 'import' } }).OptionsInit
+
+type GotOptions = Omit<OptionsInit, 'timeout' | 'retry'> & {
+  timeout?: OptionsInit['timeout'] | number,
+  retry?: OptionsInit['retry'] | number
+}
+
+type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: GotOptions) => Promise<import('got', { with: { 'resolution-mode': 'import' } }).Response<Buffer | string> | undefined>
 
 type PickFnOptions = {
   resolveFaviconUrl: ResolveFaviconUrl,
-  gotOpts?: import('@kikobeats/got').Options,
-  pickBiggerSize: (sizes: FaviconSize[], options?: { resolveFaviconUrl?: ResolveFaviconUrl, gotOpts?: import('@kikobeats/got').Options }) => Promise<string | undefined>
+  gotOpts?: GotOptions,
+  pickBiggerSize: (sizes: FaviconSize[], options?: { resolveFaviconUrl?: ResolveFaviconUrl, gotOpts?: GotOptions }) => Promise<string | undefined>
 }
 
 type Options = {
@@ -25,9 +32,9 @@ type Options = {
   google?: boolean,
 
   /**
-   * https://github.com/sindresorhus/got#options
+   * https://github.com/Kikobeats/reachable-url#options
    */
-  gotOpts?: import('@kikobeats/got').Options,
+  gotOpts?: GotOptions,
 
   /**
    * https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions

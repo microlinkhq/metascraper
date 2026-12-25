@@ -24,7 +24,7 @@ $ npm install metascraper-telegram --save
 
 Type: `object`
 
-Any option provided here will passed to [got#options](https://github.com/sindresorhus/got#options).
+Any option provided here will be passed to [got 16](https://github.com/sindresorhus/got#documentation). `timeout` and `retry` are objects there, and got refuses an option it does not know, which leaves the fields that need the request empty.
 
 ##### keyvOpts
 

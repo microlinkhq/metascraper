@@ -3,7 +3,7 @@
 const { normalizeUrl, memoizeOne } = require('@metascraper/helpers')
 const { forEach, get } = require('lodash')
 const pReflect = require('p-reflect').default
-const got = require('@kikobeats/got')
+const got = require('got').default
 
 const OEMBED_LINK_TYPES = ['application/json+oembed', 'text/xml+oembed']
 

@@ -1,7 +1,7 @@
 'use strict'
 
 const test = require('ava').default
-const got = require('@kikobeats/got')
+const got = require('got').default
 
 const { google } = require('..')
 

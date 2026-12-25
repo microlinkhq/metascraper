@@ -32,26 +32,30 @@
   ],
   "dependencies": {
     "@keyvhq/memoize": "~2.3.0",
-    "@kikobeats/got": "~11.8.9",
     "@metascraper/helpers": "workspace:*",
+    "got": "~16.3.2",
     "lodash": "~4.18.1",
-    "reachable-url": "~2.1.4"
+    "reachable-url": "~3.0.0"
   },
   "devDependencies": {
+    "@types/node": "latest",
     "async-listen": "latest",
     "ava": "8",
-    "metascraper": "workspace:*"
+    "metascraper": "workspace:*",
+    "tsd": "latest"
   },
   "peerDependencies": {
     "metascraper": ">= 6"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   },
   "files": [
     "src"
   ],
   "scripts": {
+    "lint": "tsd",
+    "pretest": "npm run lint",
     "test": "TZ=UTC ava --timeout 15s"
   },
   "license": "MIT",
@@ -60,5 +64,11 @@
       "test/**/*.js",
       "!test/helpers.js"
     ]
+  },
+  "tsd": {
+    "compilerOptions": {
+      "module": "node16"
+    },
+    "directory": "test/types"
   }
 }

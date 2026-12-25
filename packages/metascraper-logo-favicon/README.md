@@ -38,7 +38,7 @@ It enables logo resolution using Google API.
 
 Type: `object`
 
-Any option provided here will passed to [got#options](https://github.com/sindresorhus/got#options).
+Any option provided here will be passed to [reachable-url](https://github.com/Kikobeats/reachable-url), which forwards it to [got 16](https://github.com/sindresorhus/got#documentation). got refuses an option it does not know, and the URL then counts as not reachable.
 
 ##### keyvOpts
 
