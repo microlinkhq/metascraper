@@ -11,6 +11,9 @@ const {
 
 const REGEX_STRICT = /^\S+\s+\S+/
 
+// `date` needs more than a time, but a byline with a time isn't an author.
+const REGEX_TIME = /\d:\d{2}|\d\s?[ap]\.?m\b/i
+
 const toAuthor = toRule(author)
 
 /**
@@ -44,7 +47,7 @@ module.exports = () => {
         toAuthor($ =>
           $filter($, $('[class*="byline" i]'), el => {
             const value = $filter.fn(el)
-            return !date(value) && value
+            return !REGEX_TIME.test(value) && !date(value) && value
           })
         )
       ),

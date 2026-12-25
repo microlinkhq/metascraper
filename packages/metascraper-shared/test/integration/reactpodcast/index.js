@@ -17,7 +17,8 @@ const { url, input } = getCase('reactpodcast')
 test('reactpodcast', async t => {
   const html = await readFile(resolve(__dirname, '..', input))
   const { date, logo, ...metadata } = await metascraper({ html, url })
-  t.is(typeof date, 'string')
+  // the only time on the page is the clock of the player
+  t.is(date, null)
   t.true(logo === null || typeof logo === 'string')
   t.snapshot(metadata)
 })

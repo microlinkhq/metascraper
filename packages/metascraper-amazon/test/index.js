@@ -38,7 +38,8 @@ test('ansi url for amazon.com', async t => {
   const url = 'https://www.amazon.com/gp/product/B0057OC5O8/'
   const { date, ...metadata } = await metascraper({ html, url })
 
-  t.is(typeof date, 'string')
+  // "Current Time 0:00" of the video player isn't a date
+  t.is(date, null)
   t.snapshot(metadata)
 })
 
@@ -62,7 +63,8 @@ test('product url for amazon.es', async t => {
     'https://www.amazon.es/aspirador-Excellence-Programable-limpieza-Silencioso/dp/B01MUGXRT9'
   const { date, ...metadata } = await metascraper({ html, url })
 
-  t.is(typeof date, 'string')
+  // "Current Time 0:00" of the video player isn't a date
+  t.is(date, null)
   t.snapshot(metadata)
 })
 

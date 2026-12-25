@@ -59,3 +59,13 @@ test('a non-matching strict rule falls through to the next rule', async t => {
   })
   t.is(metadata.author, 'banksy')
 })
+
+test('a byline with a time is not an author', async t => {
+  for (const byline of ['6 de mayo de 2022 05:30', 'May 6, 2022', '5:30 PM']) {
+    const metadata = await metascraperAuthor({
+      html: `<div class="byline">${byline}</div>`,
+      url: 'https://example.com/'
+    })
+    t.is(metadata.author, null, byline)
+  }
+})

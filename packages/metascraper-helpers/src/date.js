@@ -28,6 +28,14 @@ const MICROSECONDS_PER_MILLISECOND = 1e3
 
 const MILLISECONDS_PER_SECOND = 1e3
 
+const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
+
+// chrono-node fills what a text doesn't say from the clock, so a time on its
+// own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
+const isTimeOnly = ({ start }) =>
+  start.isCertain('hour') &&
+  !DATE_COMPONENTS.some(component => start.isCertain(component))
+
 const parseFirstDate = text => {
   for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
     const chunkStart = Math.max(0, start - CHRONO_WINDOW)
@@ -35,8 +43,10 @@ const parseFirstDate = text => {
     const result = chrono
       .parse(text.slice(chunkStart, start + CHRONO_WINDOW + CHRONO_OVERLAP))
       .find(
-        ({ index }) =>
-          index >= windowStart && index < windowStart + CHRONO_WINDOW
+        result =>
+          result.index >= windowStart &&
+          result.index < windowStart + CHRONO_WINDOW &&
+          !isTimeOnly(result)
       )
     if (result) return result.start.date()
   }

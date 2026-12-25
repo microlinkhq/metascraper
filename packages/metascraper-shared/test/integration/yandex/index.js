@@ -14,7 +14,8 @@ const { url, input } = getCase('yandex')
 test('yandex', async t => {
   const html = await readFile(resolve(__dirname, '..', input))
   const { date, logo, ...metadata } = await metascraper({ html, url })
-  t.is(typeof date, 'string')
+  // "3 января, пятница 10:40" is read as 10:40 only
+  t.is(date, null)
   t.true(logo === null || typeof logo === 'string')
   t.snapshot(metadata)
 })

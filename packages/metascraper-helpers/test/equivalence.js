@@ -291,9 +291,14 @@ const generateLongLine = () => {
   return line + ' x'
 }
 
+// a time without a date isn't a date for `date`
+const hasDate = ({ start }) =>
+  !start.isCertain('hour') ||
+  ['day', 'weekday', 'month', 'year'].some(name => start.isCertain(name))
+
 const wholeLineDate = line => {
-  const parsed = chrono.parseDate(line)
-  return parsed ? parsed.toISOString() : undefined
+  const parsed = chrono.parse(line).find(hasDate)
+  return parsed ? parsed.start.date().toISOString() : undefined
 }
 
 test('date finds the same first date as chrono over the whole line', t => {

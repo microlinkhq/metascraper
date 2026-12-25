@@ -657,6 +657,26 @@ test('.date', t => {
   t.is(date(now), now.toISOString())
 })
 
+test('.date ignores a time without a date', t => {
+  t.is(date('5:11 AM'), undefined)
+  t.is(date('29. Juni 2017, 23:39'), undefined)
+  t.is(date('Mo - Fr 9:00 - 18:00'), undefined)
+  t.is(date('20201123T17:03:00Z'), undefined)
+  // the date after the time is still read
+  t.is(date('10:42 AM | Dec 25, 2018'), '2018-12-25T12:00:00.000Z')
+  t.is(date('5:11 AM\nMay 3, 2019'), '2019-05-03T12:00:00.000Z')
+  t.is(date('14:05, 5 June 2019'), '2019-06-05T14:05:00.000Z')
+})
+
+test('.date keeps a time next to a relative date', t => {
+  // 2026-12-25 is a Friday
+  const dateAt = value => withNow('2026-12-25T08:00:00.000Z', () => date(value))
+  t.is(dateAt('Today, 14:37'), '2026-12-25T14:37:00.000Z')
+  t.is(dateAt('yesterday at 5pm'), '2026-12-24T17:00:00.000Z')
+  t.is(dateAt('Monday 10:00'), '2026-12-28T10:00:00.000Z')
+  t.is(dateAt('2 hours ago'), '2026-12-25T06:00:00.000Z')
+})
+
 test('author and description accept null options for non-string input', t => {
   t.is(author(1, null), undefined)
   t.is(description(1, null), undefined)
