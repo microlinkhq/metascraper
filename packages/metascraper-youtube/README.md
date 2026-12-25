@@ -24,7 +24,7 @@ $ npm install metascraper-youtube --save
 
 Type: `object`
 
-Any option provided here will be passed to [reachable-url](https://github.com/Kikobeats/reachable-url), which forwards it to [got 11](https://github.com/sindresorhus/got/tree/v11.8.6#options), when checking which thumbnail resolution exists.
+Any option provided here will be passed to [reachable-url](https://github.com/Kikobeats/reachable-url), which forwards it to [got 16](https://github.com/sindresorhus/got#documentation) when checking which thumbnail resolution exists. got refuses an option it does not know, and the URL then counts as not reachable.
 
 ## License
 
