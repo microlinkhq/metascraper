@@ -1,4 +1,4 @@
-import { expectError, expectType } from 'tsd'
+import { expectAssignable, expectError, expectType } from 'tsd'
 import metascraperLogoFavicon = require('../../src')
 
 metascraperLogoFavicon()
@@ -7,8 +7,16 @@ metascraperLogoFavicon({ gotOpts: { timeout: { request: 5000 }, retry: { limit: 
 metascraperLogoFavicon({ gotOpts: { timeout: 5000, retry: 0 } })
 metascraperLogoFavicon({
   resolveFaviconUrl: async (faviconUrl, contentTypes, gotOpts) => {
-    expectType<number | undefined>(typeof gotOpts?.retry === 'number' ? gotOpts.retry : undefined)
+    expectAssignable<typeof gotOpts>({ timeout: 5000, retry: 0 })
     return undefined
+  }
+})
+metascraperLogoFavicon({
+  pickFn: async (sizes, { gotOpts, resolveFaviconUrl, pickBiggerSize }) => {
+    expectAssignable<typeof gotOpts>({ timeout: 5000, retry: 0 })
+    const response = await resolveFaviconUrl(sizes[0].url, undefined, gotOpts)
+    expectType<Buffer | string | undefined>(response?.body)
+    return pickBiggerSize(sizes, { gotOpts: { timeout: 5000, retry: 0 } })
   }
 })
 expectError(metascraperLogoFavicon({ gotOpts: { lookup: undefined } }))

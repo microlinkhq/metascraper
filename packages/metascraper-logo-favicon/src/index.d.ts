@@ -10,7 +10,7 @@ type GotOptions = Omit<OptionsInit, 'timeout' | 'retry'> & {
   retry?: OptionsInit['retry'] | number
 }
 
-type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: GotOptions) => Promise<import('got', { with: { 'resolution-mode': 'import' } }).Response<string> | undefined>
+type ResolveFaviconUrl = (faviconUrl: string, contentTypes: readonly string[] | undefined, gotOpts?: GotOptions) => Promise<import('got', { with: { 'resolution-mode': 'import' } }).Response<Buffer | string> | undefined>
 
 type PickFnOptions = {
   resolveFaviconUrl: ResolveFaviconUrl,
