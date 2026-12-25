@@ -12,7 +12,8 @@ const {
 const REGEX_STRICT = /^\S+\s+\S+/
 
 // `date` needs more than a time, but a byline with a time isn't an author.
-const REGEX_TIME = /\d:\d{2}|\d\s?[ap]\.?m\b/i
+const REGEX_TIME =
+  /\d:\d{2}|\d\s?[ap]\.?m\b|\b(?:12|at)\s(?:noon|midnight)\b/i
 
 const toAuthor = toRule(author)
 
