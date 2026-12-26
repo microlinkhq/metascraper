@@ -662,7 +662,6 @@ test('.date ignores a time without a date', t => {
   t.is(date('29. Juni 2017, 23:39'), undefined)
   t.is(date('Mo - Fr 9:00 - 18:00'), undefined)
   t.is(date('20201123T17:03:00Z'), undefined)
-  // the date after the time is still read
   t.is(date('10:42 AM | Dec 25, 2018'), '2018-12-25T12:00:00.000Z')
   t.is(date('5:11 AM\nMay 3, 2019'), '2019-05-03T12:00:00.000Z')
   t.is(date('14:05, 5 June 2019'), '2019-06-05T14:05:00.000Z')
