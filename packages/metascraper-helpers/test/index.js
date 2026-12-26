@@ -657,6 +657,24 @@ test('.date', t => {
   t.is(date(now), now.toISOString())
 })
 
+test('.date reads a day written with a dot', t => {
+  t.is(date('6. August 2009'), '2009-08-06T12:00:00.000Z')
+  t.is(date('02. November 2021'), '2021-11-02T12:00:00.000Z')
+  t.is(date('21. Jan 2022'), '2022-01-21T12:00:00.000Z')
+  t.is(date('8. Nov. 2021'), '2021-11-08T12:00:00.000Z')
+  t.is(date('5. November 2021, 10:39 Uhr'), '2021-11-05T10:39:00.000Z')
+  t.is(date('Dienstag, 28. April 2020'), '2020-04-28T12:00:00.000Z')
+  t.is(date('kl. 14:05 den 6. august 2019'), '2019-08-06T12:00:00.000Z')
+  t.is(date('News\n6. August 2009'), '2009-08-06T12:00:00.000Z')
+  t.is(
+    date('x '.repeat(10000) + '6. August 2009'),
+    '2009-08-06T12:00:00.000Z'
+  )
+  // a list number is not a day
+  t.is(date('2. May I ask'), undefined)
+  t.is(date('2. Marketing 2019'), undefined)
+})
+
 test('.date ignores a time without a date', t => {
   t.is(date('5:11 AM'), undefined)
   t.is(date('29. Juni 2017, 23:39'), undefined)

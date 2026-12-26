@@ -32,6 +32,12 @@ const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
 const REGEX_THIS = /\bthis\b/i
 
+// "6. August 2009" is how the 6th is written in German, Danish or Norwegian.
+// chrono-node doesn't expect the dot and reads just "August 2009", so the day
+// became the 1st. A space takes the place of the dot to keep the text length.
+const REGEX_DAY_DOT =
+  /\b(\d{1,2})\.(?=\s?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?\s?\d{4})/gi
+
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
 const isTimeOnly = ({ start, end, text }) =>
@@ -76,7 +82,8 @@ const timestampToMilliseconds = value => {
 }
 
 const parseFirstDateByLine = (value, allowTimeOnly) => {
-  for (const line of value.split('\n').filter(Boolean)) {
+  const text = value.replace(REGEX_DAY_DOT, '$1 ')
+  for (const line of text.split('\n').filter(Boolean)) {
     const isoDate = getISODate(parseFirstDate(line, allowTimeOnly))
     if (isoDate) return isoDate
   }
