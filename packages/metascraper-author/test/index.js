@@ -83,3 +83,11 @@ test('a byline with a time is not an author', async t => {
     t.is(metadata.author, null, byline)
   }
 })
+
+test('a byline with a number that is not a time is an author', async t => {
+  const metadata = await metascraperAuthor({
+    html: '<div class="byline">Team 3.14</div>',
+    url: 'https://example.com/'
+  })
+  t.is(metadata.author, 'Team 3.14')
+})
