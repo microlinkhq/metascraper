@@ -30,13 +30,13 @@ const MILLISECONDS_PER_SECOND = 1e3
 
 const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
-const REGEX_THIS_PART_OF_DAY = /\bthis (?:morning|afternoon|evening)\b/i
+const REGEX_THIS = /\bthis\b/i
 
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
 const isTimeOnly = ({ start, end, text }) =>
   start.isCertain('hour') &&
-  !REGEX_THIS_PART_OF_DAY.test(text) &&
+  !REGEX_THIS.test(text) &&
   !DATE_COMPONENTS.some(
     component => start.isCertain(component) || end?.isCertain(component)
   )

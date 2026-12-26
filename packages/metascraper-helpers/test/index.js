@@ -682,6 +682,11 @@ test('.date keeps a time next to a relative date', t => {
   t.is(dateAt('This morning at 9:12'), '2026-12-25T09:12:00.000Z')
   t.is(dateAt('this afternoon at 3pm'), '2026-12-25T15:00:00.000Z')
   t.is(dateAt('this evening at 7'), '2026-12-25T19:00:00.000Z')
+  t.is(dateAt('this night at 9'), '2026-12-25T21:00:00.000Z')
+  t.is(dateAt('this noon'), '2026-12-25T12:00:00.000Z')
+  t.is(dateAt('this midday'), '2026-12-25T12:00:00.000Z')
+  t.truthy(dateAt('this midnight'))
+  t.is(dateAt('this day at 5pm'), '2026-12-25T17:00:00.000Z')
   t.is(dateAt('at 9:12 this morning'), '2026-12-25T09:12:00.000Z')
 })
 

@@ -294,7 +294,7 @@ const generateLongLine = () => {
 // a time without a date isn't a date for `date`
 const hasDate = ({ start, end, text }) =>
   !start.isCertain('hour') ||
-  /\bthis (?:morning|afternoon|evening)\b/i.test(text) ||
+  /\bthis\b/i.test(text) ||
   ['day', 'weekday', 'month', 'year'].some(
     name => start.isCertain(name) || end?.isCertain(name)
   )
