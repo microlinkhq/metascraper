@@ -668,6 +668,8 @@ test('.date ignores a time without a date', t => {
   t.is(date('14:05, 5 June 2019'), '2019-06-05T14:05:00.000Z')
   t.is(date('5pm to May 3 2019'), '2019-05-03T17:00:00.000Z')
   t.is(date('10pm - 2am'), undefined)
+  t.is(date('5:11 AM', null), undefined)
+  t.is(date('morning at 9:12'), undefined)
 })
 
 test('.date keeps a time next to a relative date', t => {
@@ -677,6 +679,16 @@ test('.date keeps a time next to a relative date', t => {
   t.is(dateAt('yesterday at 5pm'), '2026-12-24T17:00:00.000Z')
   t.is(dateAt('Monday 10:00'), '2026-12-28T10:00:00.000Z')
   t.is(dateAt('2 hours ago'), '2026-12-25T06:00:00.000Z')
+  t.is(dateAt('This morning at 9:12'), '2026-12-25T09:12:00.000Z')
+  t.is(dateAt('this afternoon at 3pm'), '2026-12-25T15:00:00.000Z')
+  t.is(dateAt('this evening at 7'), '2026-12-25T19:00:00.000Z')
+  t.is(dateAt('at 9:12 this morning'), '2026-12-25T09:12:00.000Z')
+})
+
+test('.date reads a time without a date as today with `allowTimeOnly`', t => {
+  withNow('2026-12-25T08:00:00.000Z', () =>
+    t.is(date('5:11 AM', { allowTimeOnly: true }), '2026-12-25T05:11:00.000Z')
+  )
 })
 
 test('author and description accept null options for non-string input', t => {

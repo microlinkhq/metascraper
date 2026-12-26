@@ -30,15 +30,18 @@ const MILLISECONDS_PER_SECOND = 1e3
 
 const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
+const REGEX_THIS_PART_OF_DAY = /\bthis (?:morning|afternoon|evening)\b/i
+
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
-const isTimeOnly = ({ start, end }) =>
+const isTimeOnly = ({ start, end, text }) =>
   start.isCertain('hour') &&
+  !REGEX_THIS_PART_OF_DAY.test(text) &&
   !DATE_COMPONENTS.some(
     component => start.isCertain(component) || end?.isCertain(component)
   )
 
-const parseFirstDate = text => {
+const parseFirstDate = (text, allowTimeOnly) => {
   for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
     const chunkStart = Math.max(0, start - CHRONO_WINDOW)
     const windowStart = start - chunkStart
@@ -48,7 +51,7 @@ const parseFirstDate = text => {
         result =>
           result.index >= windowStart &&
           result.index < windowStart + CHRONO_WINDOW &&
-          !isTimeOnly(result)
+          (allowTimeOnly || !isTimeOnly(result))
       )
     if (result) return result.start.date()
   }
@@ -72,14 +75,14 @@ const timestampToMilliseconds = value => {
   return value
 }
 
-const parseFirstDateByLine = value => {
+const parseFirstDateByLine = (value, allowTimeOnly) => {
   for (const line of value.split('\n').filter(Boolean)) {
-    const isoDate = getISODate(parseFirstDate(line))
+    const isoDate = getISODate(parseFirstDate(line, allowTimeOnly))
     if (isoDate) return isoDate
   }
 }
 
-const date = value => {
+const date = (value, opts) => {
   if (isDate(value)) return value.toISOString()
   if (!(isString(value) || isNumber(value))) return
   if (isString(value)) value = condenseWhitespace(value)
@@ -90,7 +93,7 @@ const date = value => {
   if (/^\d{4}$/.test(value)) return new Date(toString(value)).toISOString()
 
   return isString(value)
-    ? parseFirstDateByLine(value)
+    ? parseFirstDateByLine(value, opts?.allowTimeOnly)
     : getISODate(new Date(timestampToMilliseconds(value)))
 }
 

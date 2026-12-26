@@ -69,7 +69,12 @@ test('a byline with a time is not an author', async t => {
     'Posted at 10.30',
     'Updated 17.30 GMT',
     '12 noon',
-    'Updated at midnight'
+    'Updated at midnight',
+    'noon',
+    'midday',
+    '5 o’clock',
+    'from 9 to 5',
+    '5 in the morning'
   ]) {
     const metadata = await metascraperAuthor({
       html: `<div class="byline">${byline}</div>`,
