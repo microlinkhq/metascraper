@@ -666,6 +666,8 @@ test('.date ignores a time without a date', t => {
   t.is(date('10:42 AM | Dec 25, 2018'), '2018-12-25T12:00:00.000Z')
   t.is(date('5:11 AM\nMay 3, 2019'), '2019-05-03T12:00:00.000Z')
   t.is(date('14:05, 5 June 2019'), '2019-06-05T14:05:00.000Z')
+  t.is(date('5pm to May 3 2019'), '2019-05-03T17:00:00.000Z')
+  t.is(date('10pm - 2am'), undefined)
 })
 
 test('.date keeps a time next to a relative date', t => {

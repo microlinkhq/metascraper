@@ -65,6 +65,9 @@ test('a byline with a time is not an author', async t => {
     '6 de mayo de 2022 05:30',
     'May 6, 2022',
     'Updated 5:30 PM',
+    'Updated at 5',
+    'Posted at 10.30',
+    'Updated 17.30 GMT',
     '12 noon',
     'Updated at midnight'
   ]) {

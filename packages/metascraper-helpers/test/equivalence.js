@@ -292,9 +292,11 @@ const generateLongLine = () => {
 }
 
 // a time without a date isn't a date for `date`
-const hasDate = ({ start }) =>
+const hasDate = ({ start, end }) =>
   !start.isCertain('hour') ||
-  ['day', 'weekday', 'month', 'year'].some(name => start.isCertain(name))
+  ['day', 'weekday', 'month', 'year'].some(
+    name => start.isCertain(name) || end?.isCertain(name)
+  )
 
 const wholeLineDate = line => {
   const parsed = chrono.parse(line).find(hasDate)

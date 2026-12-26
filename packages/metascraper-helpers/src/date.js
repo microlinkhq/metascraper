@@ -32,9 +32,11 @@ const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
-const isTimeOnly = ({ start }) =>
+const isTimeOnly = ({ start, end }) =>
   start.isCertain('hour') &&
-  !DATE_COMPONENTS.some(component => start.isCertain(component))
+  !DATE_COMPONENTS.some(
+    component => start.isCertain(component) || end?.isCertain(component)
+  )
 
 const parseFirstDate = text => {
   for (let start = 0; start < text.length; start += CHRONO_WINDOW) {
