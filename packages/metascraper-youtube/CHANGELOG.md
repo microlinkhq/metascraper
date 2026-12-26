@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.1](https://github.com/microlinkhq/metascraper/compare/v7.0.0...v7.0.1) (2026-12-26)
+
+**Note:** Version bump only for package metascraper-youtube
+
 # [7.0.0](https://github.com/microlinkhq/metascraper/compare/v6.0.12...v7.0.0) (2026-12-25)
 
 * feat!: move to got 16 (#985) ([91b5dfc](https://github.com/microlinkhq/metascraper/commit/91b5dfc2ab012fd7be2eebf03c4b16a596dd751c)), references [#985](https://github.com/microlinkhq/metascraper/issues/985)

@@ -1,7 +1,7 @@
 {
   "name": "metascraper-shared",
   "description": "Integration tests and the shared plugin bundle for metascraper.",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "devDependencies": {
     "ava": "8",
     "metascraper": "workspace:*",
