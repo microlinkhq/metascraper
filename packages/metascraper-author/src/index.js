@@ -44,7 +44,7 @@ module.exports = () => {
         toAuthor($ =>
           $filter($, $('[class*="byline" i]'), el => {
             const value = $filter.fn(el)
-            return !date(value) && value
+            return !date(value, { allowTimeOnly: true }) && value
           })
         )
       ),

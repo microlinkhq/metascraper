@@ -35,3 +35,15 @@ test('`dateModified` adds the modified date', async t => {
   t.is(metadata.dateModified, '2021-06-15T00:00:00.000Z')
   t.false('datePublished' in metadata)
 })
+
+test('a time without a date falls through to the next rule', async t => {
+  const metadata = await createMetascraper({ datePublished: true })({
+    html: `
+      <h2 class="date-header"><span>Friday, December 23, 2016</span></h2>
+      <a href="/2016/12/release.html"><abbr class="published">5:11 AM</abbr></a>
+    `,
+    url
+  })
+  t.is(metadata.date, '2016-12-23T12:00:00.000Z')
+  t.is(metadata.datePublished, null)
+})
