@@ -1,6 +1,7 @@
 'use strict'
 
 const { Worker } = require('worker_threads')
+const { getHeapStatistics } = require('v8')
 const path = require('path')
 
 const SCRIPT_PATH = path.resolve(__dirname, 'worker.js')
@@ -9,13 +10,25 @@ const WORKER_REPLY_GRACE_MS = 1000
 
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1
 
+const WORKER_HEAP_MB = Math.min(
+  512,
+  Math.floor(getHeapStatistics().heap_size_limit / 2 ** 20)
+)
+
+const isInTemplate = ({ parent }) =>
+  Boolean(parent) && (parent.name === 'template' || isInTemplate(parent))
+
+const findIframeContext = $ =>
+  $('base, iframe, noscript').filter((_, el) => !isInTemplate(el))
+
 module.exports = (url, $, { timeout: requestedTimeout = 5000 } = {}) => {
   const timeout = Math.min(
     requestedTimeout,
     MAX_TIMER_DELAY_MS - WORKER_REPLY_GRACE_MS
   )
   const worker = new Worker(SCRIPT_PATH, {
-    workerData: { url, html: $.html(), timeout }
+    resourceLimits: { maxOldGenerationSizeMb: WORKER_HEAP_MB },
+    workerData: { url, html: $.html(findIframeContext($)), timeout }
   })
   const { promise, resolve, reject } = Promise.withResolvers()
 
@@ -29,7 +42,8 @@ module.exports = (url, $, { timeout: requestedTimeout = 5000 } = {}) => {
   }
 
   const onError = error => {
-    reject(error)
+    if (error.code === 'ERR_WORKER_OUT_OF_MEMORY') resolve($.load(''))
+    else reject(error)
     worker.terminate().catch(() => {})
   }
 

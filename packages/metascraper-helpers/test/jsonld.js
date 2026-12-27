@@ -504,3 +504,135 @@ test('$jsonldValues reads an array longer than the argument limit', t => {
   )
   t.deepEqual($jsonldValues('contentUrl')($), urls)
 })
+
+const toFields = (length, value = 0) =>
+  Object.fromEntries(
+    Array.from({ length }, (_, index) => [`field${index}`, value])
+  )
+
+const toGraph = (props, items) =>
+  JSON.stringify({
+    ...props,
+    headline: 'shared',
+    '@graph': [...Array.from({ length: items }, () => ({})), { name: 'last' }]
+  })
+
+const toHtml = (json, scripts = 1) =>
+  `<script type="application/ld+json">${json}</script>`.repeat(scripts)
+
+const countCopies = $ =>
+  jsonld($).filter(({ headline }) => headline === 'shared').length
+
+const LARGE_GRAPHS = {
+  'many fields': toHtml(toGraph(toFields(2000), 60000)),
+  'one large field': toHtml(toGraph({ large: Array(10000).fill({}) }, 10000)),
+  'a key that is an integer': toHtml(toGraph({ 1000: 0 }, 1000))
+}
+
+for (const [name, html] of Object.entries(LARGE_GRAPHS)) {
+  test(`shared fields are not copied into every item of a large @graph: ${name}`, t => {
+    const $ = cheerio.load(html)
+    t.true(countCopies($) <= 2)
+    t.is($jsonld('headline')($), 'shared')
+    t.is($jsonld('name')($), 'last')
+  })
+}
+
+test('shared fields are not copied into items with an integer key', t => {
+  const graph = Array(1000).fill({ 1000: 0 })
+  const json = JSON.stringify({ headline: 'shared', '@graph': graph })
+  const $ = cheerio.load(toHtml(json))
+  t.is(countCopies($), 1)
+  t.is($jsonld('headline')($), 'shared')
+})
+
+for (const [name, item] of Object.entries({
+  string: 'x'.repeat(200000),
+  array: Array(200000).fill(0)
+})) {
+  test(`shared fields are not copied into an item that is a long ${name}`, t => {
+    for (const graph of [[item], [{}, item]]) {
+      const json = JSON.stringify({ headline: 'shared', '@graph': graph })
+      const $ = cheerio.load(toHtml(json))
+      t.true(jsonld($).includes(item) || jsonld($).some(Array.isArray))
+      t.is($jsonld('headline')($), 'shared')
+    }
+  })
+}
+
+test('shared fields are copied into short strings and lists', t => {
+  const graph = ['ab', ['c'], null, 1]
+  const json = JSON.stringify({ headline: 'shared', '@graph': graph })
+  t.deepEqual(jsonld(cheerio.load(toHtml(json))), [
+    { headline: 'shared', 0: 'a', 1: 'b' },
+    { headline: 'shared', 0: 'c' },
+    { headline: 'shared' },
+    { headline: 'shared' }
+  ])
+})
+
+test('the characters copied are limited for the whole page', t => {
+  const props = { large: 'x'.repeat(870) }
+  const itemsPerScript = 101
+  const $ = cheerio.load(toHtml(toGraph(props, itemsPerScript - 1), 3))
+  t.is(countCopies($), itemsPerScript + 2 * 2)
+})
+
+test('a shared field nested too deeply to measure is still read', t => {
+  const levels = 100000
+  const nested = '{"a":'.repeat(levels) + '0' + '}'.repeat(levels)
+  const json = `{"headline":"shared","nested":${nested},"@graph":[{},{}]}`
+  t.is($jsonld('headline')(cheerio.load(toHtml(json))), 'shared')
+})
+
+test('broken JSON-LD is repaired up to a size for the whole page', t => {
+  const broken = name => `{name:'${name}',text:'${'x'.repeat(60000)}'}`
+  const $ = cheerio.load(toHtml(broken('first')) + toHtml(broken('second')))
+  t.deepEqual(
+    jsonld($).map(({ name }) => name),
+    ['first']
+  )
+})
+
+test('valid JSON-LD is read whatever its size', t => {
+  const json = JSON.stringify({ name: 'ok', text: 'x'.repeat(300000) })
+  t.is($jsonld('name')(cheerio.load(toHtml(json))), 'ok')
+})
+
+const LARGE_PROPS = { ...toFields(1000), headline: 'shared' }
+
+test('a shared field wins over a later item of a large @graph', t => {
+  const graph = [{}, ...Array(1000).fill({ headline: 'item' })]
+  const $ = cheerio.load(
+    toHtml(JSON.stringify({ ...LARGE_PROPS, '@graph': graph }))
+  )
+  t.is($jsonld('headline')($), 'shared')
+})
+
+test('a shared field is found when the first item of a large @graph blanks it', t => {
+  const graph = [{ headline: '' }, ...Array(1000).fill({})]
+  const $ = cheerio.load(
+    toHtml(JSON.stringify({ ...LARGE_PROPS, '@graph': graph }))
+  )
+  t.is($jsonld('headline')($), 'shared')
+})
+
+test('an empty @graph has no items after a large one', t => {
+  const $ = cheerio.load(
+    toHtml(toGraph(toFields(1000), 1000)) + toHtml('{"name":"hidden","@graph":[]}')
+  )
+  t.false(jsonld($).some(({ name }) => name === 'hidden'))
+})
+
+test('$jsonldValues reads a value shared by every item once', t => {
+  const { $jsonldValues } = require('../src/jsonld')
+  const contentUrl = Array.from({ length: 200 }, (_, index) => `/${index}.mp4`)
+  const $ = cheerio.load(toHtml(toGraph({ contentUrl }, 30)))
+  t.deepEqual($jsonldValues('contentUrl')($), contentUrl)
+})
+
+test('shared fields are copied into every item of an ordinary @graph', t => {
+  const items = jsonld(cheerio.load(toHtml(toGraph(toFields(10), 100))))
+  t.is(items.length, 101)
+  t.true(items.every(({ headline }) => headline === 'shared'))
+})

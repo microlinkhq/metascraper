@@ -30,13 +30,16 @@
     "utils"
   ],
   "dependencies": {
+    "@exodus/bytes": "~1.16.0",
     "audio-extensions": "0.0.0",
+    "cheerio": "~1.2.0",
     "chrono-node": "~2.10.2",
     "condense-whitespace": "~3.0.0",
     "data-uri-utils": "~1.0.15",
     "debug-logfmt": "~1.4.15",
     "entities": "~9.0.0",
     "has-values": "~2.0.1",
+    "html-encoding-sniffer": "~7.0.0",
     "image-extensions": "~1.1.0",
     "ip-regex": "4.3.0",
     "is-relative-url": "~4.1.1",
@@ -57,7 +60,6 @@
   },
   "devDependencies": {
     "ava": "8",
-    "cheerio": "latest",
     "file-extension": "~4.0.5",
     "smartquotes": "~2.3.2",
     "url-regex-safe": "~4.0.0"

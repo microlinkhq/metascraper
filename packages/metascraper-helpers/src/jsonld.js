@@ -6,37 +6,77 @@ const { decodeHTML } = require('entities')
 
 const { memoizeOne } = require('./memoize')
 
-const parseJSON = text => {
-  try {
-    return JSON.parse(text)
-  } catch {
+const MAX_REPAIRED_CHARACTERS = 100000
+
+const createParseJSON = () => {
+  let repairedCharacters = 0
+  return text => {
     try {
-      return JSON.parse(jsonrepair(text))
+      return JSON.parse(text)
     } catch {
-      return undefined
+      repairedCharacters += text.length
+      if (repairedCharacters > MAX_REPAIRED_CHARACTERS) return
+      try {
+        return JSON.parse(jsonrepair(text))
+      } catch {}
     }
   }
 }
 
-const jsonld = memoizeOne(
-  $ =>
-    $('script[type="application/ld+json"]')
-      .map((_, element) => {
-        const el = $(element)
-        const text = $(el).contents().text()
-        const json = parseJSON(text)
-        if (!json) return false
-        const { '@graph': graph, ...props } = json
-        return Array.isArray(graph)
-          ? graph.map(item => ({ ...props, ...item }))
-          : graph
-            ? props
-            : json
-      })
-      .get()
-      .filter(Boolean),
-  memoizeOne.EqualityFirstArgument
-)
+const MAX_COPIED_CHARACTERS = 100000
+
+const INTEGER_KEY = /^\d+$/
+
+const sizeOf = props => {
+  try {
+    return JSON.stringify(props).length
+  } catch {
+    return Infinity
+  }
+}
+
+const isList = item => isString(item) || Array.isArray(item)
+
+// V8 reserves thousands of slots for every copy of an object with a key
+// like "1000". Integer keys always come first.
+const hasIntegerKey = item =>
+  !isList(item) && INTEGER_KEY.test(Object.keys(item ?? {})[0])
+
+const countCopied = (props, graph) =>
+  graph.reduce(
+    (total, item) => total + (isList(item) ? item.length : 0),
+    sizeOf(props) * graph.length
+  )
+
+const createMergeGraph = () => {
+  let copiedCharacters = 0
+  return (props, graph) => {
+    if (graph.length === 0) return []
+    if ([props, ...graph].some(hasIntegerKey)) return [...graph, props]
+    copiedCharacters += countCopied(props, graph)
+    if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
+      return graph.map(item => ({ ...props, ...item }))
+    }
+    const [first, ...rest] = graph
+    if (isList(first)) return [...graph, props]
+    return [{ ...props, ...first }, ...rest, props]
+  }
+}
+
+const jsonld = memoizeOne($ => {
+  const parseJSON = createParseJSON()
+  const mergeGraph = createMergeGraph()
+  return $('script[type="application/ld+json"]')
+    .toArray()
+    .flatMap(element => {
+      const json = parseJSON($(element).contents().text())
+      const graph = json?.['@graph']
+      if (!graph) return json || []
+      delete json['@graph']
+      return Array.isArray(graph) ? mergeGraph(json, graph) : json
+    })
+    .filter(Boolean)
+}, memoizeOne.EqualityFirstArgument)
 
 function searchSchemaResults (data, props, isExact) {
   if (data === null || data === undefined) return []
@@ -118,13 +158,14 @@ const $jsonld = propName => $ => {
 }
 
 const valuesOf = (root, prop) => {
-  const values = []
+  const values = new Set()
   const pending = [root]
   while (pending.length > 0) {
     const data = pending.pop()
     if (data === null || typeof data !== 'object') continue
-    for (const value of [data[prop]].flat()) {
-      if (isString(value)) values.push(value)
+    const value = data[prop]
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (isString(item)) values.add(item)
     }
     const children = Object.entries(data)
     for (let index = children.length - 1; index >= 0; index--) {
@@ -132,7 +173,7 @@ const valuesOf = (root, prop) => {
       if (key !== '@context') pending.push(child)
     }
   }
-  return values
+  return [...values]
 }
 
 const $jsonldValues = prop => $ =>
