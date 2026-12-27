@@ -667,13 +667,13 @@ test('.date reads a day written with a dot', t => {
   t.is(date('kl. 14:05 den 6. august 2019'), '2019-08-06T12:00:00.000Z')
   t.is(date('News\n6. August 2009'), '2009-08-06T12:00:00.000Z')
   t.is(date('x '.repeat(10000) + '6. August 2009'), '2009-08-06T12:00:00.000Z')
-  // a list number is not a day
-  t.is(date('2. May I ask'), undefined)
-  t.is(date('2. Marketing 2019'), undefined)
+  t.is(date('Datum:6. August 2009'), '2009-08-06T12:00:00.000Z')
 })
 
-test('.date reads a day written with a dot after a label or a range', t => {
-  t.is(date('Datum:6. August 2009'), '2009-08-06T12:00:00.000Z')
+test('.date does not read a list number as a day', t => {
+  t.is(date('2. May I ask'), undefined)
+  t.is(date('2. Marketing 2019'), undefined)
+  t.is(date('News 1.\n- 2. May 2019'), '2019-05-02T12:00:00.000Z')
 })
 
 test('.date reads the first day of days written with a dot', t => {
@@ -687,6 +687,11 @@ test('.date reads the first day of days written with a dot', t => {
   t.is(date('1., 2. und 3. August 2009'), '2009-08-01T12:00:00.000Z')
   t.is(date('30. July - 2. August 2009'), '2009-07-30T12:00:00.000Z')
   t.is(date('30. Nov. bis 2. Dec. 2009'), '2009-11-30T12:00:00.000Z')
+  t.is(date('30./July - 2. August 2009'), '2009-07-30T12:00:00.000Z')
+  t.is(
+    date('30. July, 31. July und 1. August 2009'),
+    '2009-07-30T12:00:00.000Z'
+  )
 })
 
 test('.date reads a day with a dot next to any date separator', t => {
