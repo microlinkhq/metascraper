@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.4](https://github.com/microlinkhq/metascraper/compare/v7.0.3...v7.0.4) (2026-12-27)
+
+### Bug Fixes
+
+* **metascraper:** look rules up by own property ([#988](https://github.com/microlinkhq/metascraper/issues/988)) ([ba9ef27](https://github.com/microlinkhq/metascraper/commit/ba9ef27e7613e7da197c8be7f02a2bf548c94a80))
+
 ## [7.0.3](https://github.com/microlinkhq/metascraper/compare/v7.0.2...v7.0.3) (2026-12-27)
 
 ### Bug Fixes
