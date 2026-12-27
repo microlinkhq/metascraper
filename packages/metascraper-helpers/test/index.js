@@ -752,6 +752,7 @@ test('.date reads only a day of the month as a day with a dot', t => {
   t.is(date('31. May 2019'), '2019-05-31T12:00:00.000Z')
   t.is(date('0. May 2019'), '2019-05-01T12:00:00.000Z')
   t.is(date('32. May 2019'), '2019-05-01T12:00:00.000Z')
+  t.is(date('1.-39. May 2019'), '2019-05-01T12:00:00.000Z')
   t.is(date('1,5. May 2019'), '2019-05-01T12:00:00.000Z')
   t.is(date('2. May 10, 2019'), '2019-05-10T12:00:00.000Z')
 })
