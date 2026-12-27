@@ -32,20 +32,20 @@ const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
 const REGEX_THIS = /\bthis\b/i
 
-const DAY = '(?:0?[1-9]|[12]\\d|3[01])'
+const DAY = '(?:0?[1-9]|[1-9]\\d)'
 
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?'
 
 const DAY_CONNECTOR =
   '\\s{0,3}(?:[-–—/+&,]|to|until|through|till|and|bis|und|til|og)\\s{0,3}'
 
-const MAX_DAYS_BETWEEN = 10
+const MAX_DAYS_IN_MONTH = 31
 
 // chrono-node reads "6. August 2009" as "August 2009", dropping the day.
 const REGEX_DAY_DOT = new RegExp(
   `(?<!\\d[:.,：])\\b(${DAY})\\.` +
     `(?:((?:\\s?${MONTH})?)` +
-    `(?:${DAY_CONNECTOR}${DAY}\\.){0,${MAX_DAYS_BETWEEN}}?` +
+    `(?:${DAY_CONNECTOR}${DAY}\\.){0,${MAX_DAYS_IN_MONTH}}?` +
     `${DAY_CONNECTOR}(${DAY})\\.)?` +
     '(?=(?:-|/|\\s{0,3}(?:of)?\\s{0,3})' +
     `${MONTH}(?:-|/|,?\\s{0,3})\\d{4}(?!\\d))`,

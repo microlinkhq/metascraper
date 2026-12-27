@@ -139,6 +139,11 @@ const cases = [
     expected: undefined
   },
   {
+    name: 'date of days written with a dot that never reach a month',
+    size: 40000,
+    fn: n => date('1. und '.repeat(n / 7))
+  },
+  {
     name: 'description of leading whitespace',
     fn: () => description(' '.repeat(LONG)),
     expected: ''

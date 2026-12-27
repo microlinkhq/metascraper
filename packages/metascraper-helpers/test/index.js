@@ -704,6 +704,22 @@ test('.date reads a day with a dot next to any date separator', t => {
   }
 })
 
+test('.date reads a day with a dot before every month', t => {
+  for (let month = 0; month < 12; month++) {
+    const expected = new Date(Date.UTC(2009, month, 6, 12))
+    for (const format of ['long', 'short']) {
+      const name = expected.toLocaleString('en', { month: format })
+      t.is(date(`6. ${name} 2009`), expected.toISOString(), name)
+    }
+  }
+})
+
+test('.date reads a long list of days written with a dot', t => {
+  const days = Array.from({ length: 30 }, (_, index) => `${index + 1}.`)
+  t.is(date(`${days.join(', ')} August 2009`), '2009-08-01T12:00:00.000Z')
+  t.is(date('31. June 2019, 6. August 2009'), '2009-08-06T12:00:00.000Z')
+})
+
 test('.date reads only a day of the month as a day with a dot', t => {
   t.is(date('01. May 2019'), '2019-05-01T12:00:00.000Z')
   t.is(date('10. May 2019'), '2019-05-10T12:00:00.000Z')
