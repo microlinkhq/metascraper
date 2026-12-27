@@ -91,6 +91,7 @@ const composeRule =
     ({ from, to = from, ...opts }) =>
       async ({ htmlDom, url }) => {
         const data = await rule(htmlDom, url)
+        if (!Object.hasOwn(validator, to)) return
         const value = get(data, from)
         return invoke(validator, to, value, { url, ...opts })
       }
