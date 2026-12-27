@@ -681,9 +681,22 @@ test('.date does not read a list number as a day', t => {
 })
 
 test('.date reads the first day of days written with a dot', t => {
-  const connectors = ['-', '–', '—', '/', '+', '&', ',', 'to', 'until']
-  connectors.push('through', 'till', 'and', 'bis', 'und', 'til', 'og')
-  connectors.push('bis zum', 'und am', 'til den', 'og den')
+  const connectors = [
+    ...'-–—/+&,',
+    'to',
+    'until',
+    'through',
+    'till',
+    'and',
+    'bis',
+    'und',
+    'til',
+    'og',
+    'bis zum',
+    'und am',
+    'til den',
+    'og den'
+  ]
   for (const connector of connectors) {
     const value = `1. ${connector} 3. August 2009`
     t.is(date(value), '2009-08-01T12:00:00.000Z', value)
