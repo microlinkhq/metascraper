@@ -674,6 +674,7 @@ test('.date does not read a list number as a day', t => {
   t.is(date('2. May I ask'), undefined)
   t.is(date('2. Marketing 2019'), undefined)
   t.is(date('News 1.\n- 2. May 2019'), '2019-05-02T12:00:00.000Z')
+  t.is(date('1. -\n2. May 2019'), '2019-05-02T12:00:00.000Z')
 })
 
 test('.date reads the first day of days written with a dot', t => {
