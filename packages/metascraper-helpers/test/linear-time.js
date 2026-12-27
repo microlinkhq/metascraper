@@ -140,7 +140,7 @@ const cases = [
   },
   {
     name: 'date of days written with a dot that never reach a month',
-    size: 40000,
+    size: 160000,
     fn: n => date('1. und '.repeat(n / 7))
   },
   {
