@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.3](https://github.com/microlinkhq/metascraper/compare/v7.0.2...v7.0.3) (2026-12-27)
+
+### Bug Fixes
+
+* **helpers:** read the day of dates like "6. August 2009" ([#986](https://github.com/microlinkhq/metascraper/issues/986)) ([54a348d](https://github.com/microlinkhq/metascraper/commit/54a348d0deb4afa9e1b9b3873e4a0d033f47a90b))
+
 ## [7.0.2](https://github.com/microlinkhq/metascraper/compare/v7.0.1...v7.0.2) (2026-12-27)
 
 **Note:** Version bump only for package metascraper
