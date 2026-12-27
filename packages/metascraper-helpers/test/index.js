@@ -666,13 +666,25 @@ test('.date reads a day written with a dot', t => {
   t.is(date('Dienstag, 28. April 2020'), '2020-04-28T12:00:00.000Z')
   t.is(date('kl. 14:05 den 6. august 2019'), '2019-08-06T12:00:00.000Z')
   t.is(date('News\n6. August 2009'), '2009-08-06T12:00:00.000Z')
-  t.is(
-    date('x '.repeat(10000) + '6. August 2009'),
-    '2009-08-06T12:00:00.000Z'
-  )
+  t.is(date('x '.repeat(10000) + '6. August 2009'), '2009-08-06T12:00:00.000Z')
   // a list number is not a day
   t.is(date('2. May I ask'), undefined)
   t.is(date('2. Marketing 2019'), undefined)
+})
+
+test('.date reads a day written with a dot after a label or a range', t => {
+  t.is(date('Datum:6. August 2009'), '2009-08-06T12:00:00.000Z')
+  t.is(date('1.-3. August 2009'), '2009-08-03T12:00:00.000Z')
+})
+
+test('.date does not read the end of a time as a day', t => {
+  t.is(date('12:06. August 2009'), '2009-08-01T12:06:00.000Z')
+  t.is(date('14.05. May 2021'), '2021-05-01T14:05:00.000Z')
+  t.is(date('14:05:06. May 2021'), '2021-05-01T14:05:06.000Z')
+})
+
+test('.date ignores a day with a dot before a five digit number', t => {
+  t.is(date('6. August 20090'), undefined)
 })
 
 test('.date ignores a time without a date', t => {

@@ -36,7 +36,7 @@ const REGEX_THIS = /\bthis\b/i
 // chrono-node doesn't expect the dot and reads just "August 2009", so the day
 // became the 1st. A space takes the place of the dot to keep the text length.
 const REGEX_DAY_DOT =
-  /\b(\d{1,2})\.(?=\s?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?\s?\d{4})/gi
+  /(?<!\d[:.])\b(\d{1,2})\.(?=\s?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?\s?\d{4}(?!\d))/gi
 
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
