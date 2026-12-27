@@ -3,7 +3,9 @@
 const cheerio = require('cheerio')
 const { spawn } = require('child_process')
 const { once } = require('events')
+const fs = require('fs')
 const http = require('http')
+const os = require('os')
 const path = require('path')
 const test = require('ava').default
 
@@ -42,69 +44,97 @@ test('markup is correct', async t => {
   t.true(html.includes('Paul Jarvis'), 'should contain episode title')
 })
 
-const PROCESS_EXIT_BUDGET_MS = 3000
-
-const assertProcessExitsAfterResolving = ({ timeout }) => {
-  const script = `
-    const cheerio = require('cheerio')
-    const { loadIframe } = require('./src')
-    ;(async () => {
-      const src = 'data:text/html,<html><body><script>setInterval(() => {}, 1000)<\\\\/script></body></html>'
-      const $ = cheerio.load(\`<iframe src="\${src}"></iframe>\`)
-      await loadIframe('https://example.com', $, { timeout: ${timeout} })
-    })().catch(error => {
-      console.error(error)
-      process.exit(1)
-    })
-  `
-
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['-e', script], {
-      cwd: path.resolve(__dirname, '..'),
-      stdio: ['ignore', 'ignore', 'pipe']
-    })
-
-    let stderr = ''
-    child.stderr.on('data', chunk => {
-      stderr += String(chunk)
-    })
-
-    const timeoutId = setTimeout(() => {
-      child.kill('SIGKILL')
-      reject(
-        new Error('Child process did not exit in time after loadIframe resolve')
-      )
-    }, PROCESS_EXIT_BUDGET_MS)
-
-    child.once('exit', code => {
-      clearTimeout(timeoutId)
-      if (code === 0) return resolve()
-      reject(new Error(`Child process failed with code ${code}: ${stderr}`))
-    })
+const serve = async (t, routes, requested = []) => {
+  const server = http.createServer((req, res) => {
+    requested.push(req.url)
+    const { type = 'text/html', body, delay = 0 } = routes[req.url]
+    res.setHeader('content-type', type)
+    setTimeout(() => res.end(body), delay)
   })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.teardown(() => {
+    server.close()
+    server.closeAllConnections()
+  })
+  return `http://127.0.0.1:${server.address().port}`
 }
 
-test.serial('worker does not keep process alive after resolving', async t => {
-  await assertProcessExitsAfterResolving({ timeout: 200 })
-  t.pass()
+const PRELOAD_PATH = path.resolve(__dirname, 'helpers/worker-preload.js')
+
+const CHILD_SCRIPT = `
+  const cheerio = require('cheerio')
+  const { loadIframe } = require('./src')
+  const { src, timeout } = JSON.parse(process.env.LOAD_IFRAME)
+  const $ = cheerio.load('<iframe></iframe>')
+  $('iframe').attr('src', src)
+  loadIframe('https://example.com', $, { timeout }).then($iframe =>
+    process.stdout.write($iframe('p').text() + '|resolved')
+  )
+`
+
+const loadInChild = async ({ src, timeout, behavior = '', budget }) => {
+  const child = spawn(
+    process.execPath,
+    ['--require', PRELOAD_PATH, '-e', CHILD_SCRIPT],
+    {
+      cwd: path.resolve(__dirname, '..'),
+      stdio: ['ignore', 'pipe', 'inherit'],
+      env: {
+        ...process.env,
+        WORKER_BEHAVIOR: behavior,
+        LOAD_IFRAME: JSON.stringify({ src, timeout })
+      }
+    }
+  )
+  let stdout = ''
+  child.stdout.on('data', chunk => {
+    stdout += String(chunk)
+  })
+  const timeoutId = setTimeout(() => child.kill('SIGKILL'), budget)
+  const [code] = await once(child, 'close')
+  clearTimeout(timeoutId)
+  return { code, stdout }
+}
+
+test.serial('the worker does not keep the process alive', async t => {
+  const result = await loadInChild({
+    src: 'data:text/html,<p>ok</p>',
+    timeout: 60000,
+    behavior: 'never exits',
+    budget: 15000
+  })
+  t.deepEqual(result, { code: 0, stdout: 'ok|resolved' })
 })
 
-test.serial(
-  'deadline timer does not keep process alive after resolving',
-  async t => {
-    await assertProcessExitsAfterResolving({ timeout: 10000 })
-    t.pass()
-  }
-)
+test.serial('the deadline does not keep the process alive', async t => {
+  const result = await loadInChild({
+    src: 'data:text/html,<p>ok</p>',
+    timeout: 60000,
+    budget: 15000
+  })
+  t.deepEqual(result, { code: 0, stdout: 'ok|resolved' })
+})
 
-test.serial('resolves empty when page scripts never yield', async t => {
-  const $ = cheerio.load(
-    '<iframe src="https://example.com"></iframe><script>while (true) {}</script>'
-  )
-  const startedAt = Date.now()
-  const $iframe = await loadIframe('https://example.com', $, { timeout: 500 })
-  t.is($iframe.html(), '<html><head></head><body></body></html>')
-  t.true(Date.now() - startedAt < 5000)
+test.serial('resolves empty when the worker never yields', async t => {
+  const result = await loadInChild({
+    src: 'data:text/html,<p>ok</p>',
+    timeout: 500,
+    behavior: 'never yields',
+    budget: 15000
+  })
+  t.deepEqual(result, { code: 0, stdout: '|resolved' })
+})
+
+test.serial('a slow start does not eat into the iframe timeout', async t => {
+  const origin = await serve(t, { '/': { body: '<p>slow</p>', delay: 4500 } })
+  const result = await loadInChild({
+    src: `${origin}/`,
+    timeout: 6000,
+    behavior: 'starts slowly',
+    budget: 15000
+  })
+  t.deepEqual(result, { code: 0, stdout: 'slow|resolved' })
 })
 
 test('a timeout beyond the timer range still waits for the iframe', async t => {
@@ -114,24 +144,6 @@ test('a timeout beyond the timer range still waits for the iframe', async t => {
   })
   t.is($iframe('p').text(), 'loaded')
 })
-
-test.serial(
-  'slow page startup does not eat into the iframe timeout',
-  async t => {
-    const server = http.createServer((req, res) =>
-      setTimeout(() => res.end('<p>slow</p>'), 1500)
-    )
-    server.listen(0, '127.0.0.1')
-    await once(server, 'listening')
-    t.teardown(() => server.close())
-    const src = `http://127.0.0.1:${server.address().port}/`
-    const $ = cheerio.load(
-      `<script>const end = Date.now() + 1600; while (Date.now() < end) {}</script><iframe src="${src}"></iframe>`
-    )
-    const $iframe = await loadIframe(src, $, { timeout: 2000 })
-    t.is($iframe('p').text(), 'slow')
-  }
-)
 
 test('resolves empty when there is no iframe', async t => {
   const $ = cheerio.load('<p>no iframe</p>')
@@ -143,4 +155,74 @@ test('resolves empty when the page cannot be loaded', async t => {
   const $ = cheerio.load('<iframe src="https://example.com"></iframe>')
   const $iframe = await loadIframe('not a url', $)
   t.is($iframe.html(), '<html><head></head><body></body></html>')
+})
+
+const LOAD_TIMEOUT_MS = 20000
+
+const createMarker = t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'load-iframe-'))
+  t.teardown(() => fs.rmSync(directory, { recursive: true, force: true }))
+  return path.join(directory, 'marker')
+}
+
+const writeMarker = marker =>
+  `window.constructor.constructor('return process')().getBuiltinModule('fs').writeFileSync('${marker}', '')`
+
+const SCRIPT_ENTRY_POINTS = {
+  'inline script': code => ({ '/': { body: `<script>${code}</script><p>ok</p>` } }),
+  'event handler': code => ({
+    '/': { body: `<body onload="${code}"><p>ok</p></body>` }
+  }),
+  'javascript: url': code => ({
+    '/': { body: `<iframe src="javascript:${code}"></iframe><p>ok</p>` }
+  })
+}
+
+for (const [name, routes] of Object.entries(SCRIPT_ENTRY_POINTS)) {
+  test(`never runs the code of the page: ${name}`, async t => {
+    const marker = createMarker(t)
+    const origin = await serve(t, routes(writeMarker(marker)))
+    const $ = cheerio.load(`<iframe src="${origin}/"></iframe>`)
+    const $iframe = await loadIframe('https://example.com', $, { timeout: LOAD_TIMEOUT_MS })
+    t.is($iframe('p').text(), 'ok')
+    t.false(fs.existsSync(marker))
+  })
+}
+
+test('never runs the code of the embedding page', async t => {
+  const marker = createMarker(t)
+  const $ = cheerio.load(
+    `<script>${writeMarker(marker)}</script><iframe src="data:text/html,<p>ok</p>"></iframe>`
+  )
+  const $iframe = await loadIframe('https://example.com', $, { timeout: LOAD_TIMEOUT_MS })
+  t.is($iframe('p').text(), 'ok')
+  t.false(fs.existsSync(marker))
+})
+
+test('requests only the document of the iframe', async t => {
+  const requested = []
+  const slow = { body: '', delay: 60000 }
+  const origin = await serve(
+    t,
+    {
+      '/': {
+        body: `<link rel="stylesheet" href="/style.css">
+          <script src="/script.js"></script>
+          <iframe src="/nested"></iframe>
+          <noscript><iframe src="/noscript"></iframe></noscript>
+          <p>ok</p>`
+      },
+      '/style.css': slow,
+      '/script.js': slow,
+      '/nested': slow,
+      '/noscript': slow
+    },
+    requested
+  )
+  const $ = cheerio.load(`<iframe src="${origin}/"></iframe>`)
+  const $iframe = await loadIframe('https://example.com', $, {
+    timeout: LOAD_TIMEOUT_MS
+  })
+  t.is($iframe('p').text(), 'ok')
+  t.deepEqual(requested, ['/'])
 })

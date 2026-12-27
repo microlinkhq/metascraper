@@ -23,7 +23,9 @@ $ npm install metascraper-video --save
 ##### getIframe
 
 Type: `function`<br>
-Default: loads the iframe in a worker with [jsdom](https://github.com/jsdom/jsdom)
+Default: loads the iframe in a worker with [jsdom](https://github.com/jsdom/jsdom), without running its scripts
+
+A player that sets its media address by script gives no result with the default. To support one, pass a `getIframe` that renders the page in an isolated browser. Never run the scripts of a page with jsdom: it is not a sandbox, so they can reach Node.js.
 
 It will be called as `getIframe(url, $, { src })` to load the document behind an iframe or `twitter:player` URL present into the HTML, where `src` is that absolute URL. It returns a cheerio instance, or a `Promise` of one. Each `src` is loaded once per page by this plugin instance and shared by the `image` and `video` rules; when the load fails, the other rule tries it again. Another plugin, such as metascraper-audio, loads it again.
 

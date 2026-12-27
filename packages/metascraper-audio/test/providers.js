@@ -113,7 +113,7 @@ test('transistor.fm (twitter:player:stream)', async t => {
   )
 })
 
-test('transistor.fm (twitter:player)', async t => {
+test('transistor.fm (twitter:player) needs scripts, so it has no audio', async t => {
   const html = (
     await readFile(resolve(__dirname, 'fixtures/providers/transistor.fm.html'))
   )
@@ -133,8 +133,5 @@ test('transistor.fm (twitter:player)', async t => {
   const metascraper = createMetascraper()
   const metadata = await metascraper({ html, url })
 
-  t.is(
-    metadata.audio,
-    'https://2.gum.fm/op3.dev/e/dts.podtrac.com/redirect.mp3/media.transistor.fm/e83b42d0/9e93424b.mp3?src=player'
-  )
+  t.is(metadata.audio, null)
 })
