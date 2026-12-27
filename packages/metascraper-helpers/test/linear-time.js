@@ -144,6 +144,13 @@ const cases = [
     expected: undefined
   },
   {
+    name: 'date of a month long list of days with a dot without a year',
+    fn: () => {
+      date('1.' + ' 2. may -'.repeat(31) + ' x')
+    },
+    expected: undefined
+  },
+  {
     name: 'description of leading whitespace',
     fn: () => description(' '.repeat(LONG)),
     expected: ''

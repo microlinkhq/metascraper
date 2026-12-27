@@ -32,32 +32,37 @@ const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
 const REGEX_THIS = /\bthis\b/i
 
-const DAY = '(?:0?[1-9]|[1-9]\\d)'
+const DAY = '(?:0?[1-9]|[12]\\d|3[01])'
 
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?'
 
-const MONTH_AFTER_DAY = `(?:-|/|\\s{0,3}(?:of)?\\s{0,3})${MONTH}`
+const SPACE = '[^\\S\\n]?'
+
+const MONTH_AFTER_DAY = `(?:-|/|${SPACE}(?:of${SPACE})?)${MONTH}`
 
 const DAY_CONNECTOR =
-  '[^\\S\\n]{0,3}' +
-  '(?:[-–—/+&,]|to|until|through|till|and|' +
-  '(?:bis|und|til|og)(?:[^\\S\\n]{1,3}(?:zum|am|den))?)' +
-  '[^\\S\\n]{0,3}'
+  `${SPACE}(?:[-–—/+&,]|to|until|through|till|and|` +
+  `(?:bis|und|til|og)(?:[^\\S\\n](?:zum|am|den))?)${SPACE}`
 
 const MAX_DAYS_IN_MONTH = 31
+
+const REGEX_MONTH_AFTER_DAY = new RegExp(MONTH_AFTER_DAY, 'i')
 
 // chrono-node reads "6. August 2009" as "August 2009", dropping the day.
 const REGEX_DAY_DOT = new RegExp(
   `(?<!\\d[:.,：])\\b(${DAY})\\.` +
-    `(?:((?:${MONTH_AFTER_DAY})?)` +
+    `(?:(?:${MONTH_AFTER_DAY})?` +
     `(?:${DAY_CONNECTOR}${DAY}\\.(?:${MONTH_AFTER_DAY})?){0,${MAX_DAYS_IN_MONTH}}?` +
     `${DAY_CONNECTOR}(${DAY})\\.)?` +
-    `(?=${MONTH_AFTER_DAY}(?:-|/|,?\\s{0,3})\\d{4}(?!\\d))`,
+    `(?=${MONTH_AFTER_DAY}(?:-|/|,?${SPACE})\\d{4}(?!\\d))`,
   'gi'
 )
 
-const removeDayDot = (match, firstDay, firstMonth, lastDay) =>
-  lastDay ? `${firstDay}${firstMonth} - ${lastDay}` : firstDay
+const removeDayDot = (match, firstDay, lastDay) => {
+  if (!lastDay) return firstDay
+  const [firstMonth = ''] = match.match(REGEX_MONTH_AFTER_DAY) ?? []
+  return `${firstDay}${firstMonth} - ${lastDay}`
+}
 
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.

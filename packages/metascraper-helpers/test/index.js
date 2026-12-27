@@ -678,6 +678,7 @@ test('.date does not read a list number as a day', t => {
   t.is(date('News 1.\n- 2. May 2019'), '2019-05-02T12:00:00.000Z')
   t.is(date('1. -\n2. May 2019'), '2019-05-02T12:00:00.000Z')
   t.is(date('1. und\nam 2. May 2019'), '2019-05-02T12:00:00.000Z')
+  t.is(date('1. - 2.\nMay - 3. May 2019'), '2019-05-03T12:00:00.000Z')
 })
 
 test('.date reads the first day of days written with a dot', t => {
@@ -710,6 +711,7 @@ test('.date reads the first day of days written with a dot', t => {
     date('30. July, 31. July und 1. August 2009'),
     '2009-07-30T12:00:00.000Z'
   )
+  t.is(date('1., 2. June und 3. July 2009'), '2009-06-01T12:00:00.000Z')
 })
 
 test('.date reads a day with a dot next to any date separator', t => {
