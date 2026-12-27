@@ -3,8 +3,12 @@
 const { workerData, parentPort } = require('node:worker_threads')
 const { JSDOM, VirtualConsole, requestInterceptor } = require('jsdom')
 
+const isPlayerIframe = element =>
+  element?.localName === 'iframe' &&
+  !element.ownerDocument.defaultView.frameElement
+
 const iframeInterceptor = requestInterceptor(async (request, { element }) => {
-  if (element?.localName !== 'iframe') return
+  if (!isPlayerIframe(element)) return new Response('')
 
   const response = await fetch(request)
   if (!response.ok) return new Response('', { status: response.status })
@@ -23,7 +27,6 @@ async function main ({ url, html, timeout }) {
   const dom = new JSDOM(html, {
     url,
     virtualConsole: new VirtualConsole(),
-    runScripts: 'dangerously',
     resources: { interceptors: [iframeInterceptor] }
   })
 
