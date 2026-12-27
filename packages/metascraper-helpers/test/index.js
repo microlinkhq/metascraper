@@ -657,6 +657,117 @@ test('.date', t => {
   t.is(date(now), now.toISOString())
 })
 
+test('.date reads a day written with a dot', t => {
+  t.is(date('6. August 2009'), '2009-08-06T12:00:00.000Z')
+  t.is(date('02. November 2021'), '2021-11-02T12:00:00.000Z')
+  t.is(date('21. Jan 2022'), '2022-01-21T12:00:00.000Z')
+  t.is(date('8. Nov. 2021'), '2021-11-08T12:00:00.000Z')
+  t.is(date('5. November 2021, 10:39 Uhr'), '2021-11-05T10:39:00.000Z')
+  t.is(date('Dienstag, 28. April 2020'), '2020-04-28T12:00:00.000Z')
+  t.is(date('kl. 14:05 den 6. august 2019'), '2019-08-06T12:00:00.000Z')
+  t.is(date('News\n6. August 2009'), '2009-08-06T12:00:00.000Z')
+  t.is(date('x '.repeat(10000) + '6. August 2009'), '2009-08-06T12:00:00.000Z')
+  t.is(date('Datum:6. August 2009'), '2009-08-06T12:00:00.000Z')
+})
+
+test('.date does not read a list number as a day', t => {
+  t.is(date('2. May I ask'), undefined)
+  t.is(date('12. - 5 May 2019'), '2019-05-05T12:00:00.000Z')
+  t.is(date('12. - Recap of 5. May 2019'), '2019-05-05T12:00:00.000Z')
+  t.is(date('2. Marketing 2019'), undefined)
+  t.is(date('News 1.\n- 2. May 2019'), '2019-05-02T12:00:00.000Z')
+  t.is(date('1. -\n2. May 2019'), '2019-05-02T12:00:00.000Z')
+  t.is(date('1. und\nam 2. May 2019'), '2019-05-02T12:00:00.000Z')
+  t.is(date('1. - 2.\nMay - 3. May 2019'), '2019-05-03T12:00:00.000Z')
+})
+
+test('.date reads the first day of days written with a dot', t => {
+  const connectors = [
+    ...'-–—/+&,',
+    'to',
+    'until',
+    'through',
+    'till',
+    'and',
+    'bis',
+    'und',
+    'til',
+    'og',
+    'bis zum',
+    'und am',
+    'til den',
+    'og den'
+  ]
+  for (const connector of connectors) {
+    const value = `1. ${connector} 3. August 2009`
+    t.is(date(value), '2009-08-01T12:00:00.000Z', value)
+  }
+  t.is(date('1.-3. August 2009'), '2009-08-01T12:00:00.000Z')
+  t.is(date('1., 2. und 3. August 2009'), '2009-08-01T12:00:00.000Z')
+  t.is(date('30. July - 2. August 2009'), '2009-07-30T12:00:00.000Z')
+  t.is(date('30. Nov. bis 2. Dec. 2009'), '2009-11-30T12:00:00.000Z')
+  t.is(date('30./July - 2. August 2009'), '2009-07-30T12:00:00.000Z')
+  t.is(
+    date('30. July, 31. July und 1. August 2009'),
+    '2009-07-30T12:00:00.000Z'
+  )
+  t.is(date('1., 2. June und 3. July 2009'), '2009-06-01T12:00:00.000Z')
+})
+
+test('.date reads a day with a dot next to any date separator', t => {
+  for (const value of [
+    '6.August 2009',
+    '6.-August 2009',
+    '6./August 2009',
+    '6. of August 2009',
+    '6. August-2009',
+    '6. August/2009',
+    '6. August, 2009',
+    '6. August2009'
+  ]) {
+    t.is(date(value), '2009-08-06T12:00:00.000Z', value)
+  }
+})
+
+test('.date reads a day with a dot before every month', t => {
+  for (let month = 0; month < 12; month++) {
+    const expected = new Date(Date.UTC(2009, month, 6, 12))
+    for (const format of ['long', 'short']) {
+      const name = expected.toLocaleString('en', { month: format })
+      t.is(date(`6. ${name} 2009`), expected.toISOString(), name)
+    }
+  }
+})
+
+test('.date reads a long list of days written with a dot', t => {
+  const days = Array.from({ length: 30 }, (_, index) => `${index + 1}.`)
+  t.is(date(`${days.join(', ')} August 2009`), '2009-08-01T12:00:00.000Z')
+  t.is(date('31. June 2019, 6. August 2009'), '2009-08-06T12:00:00.000Z')
+})
+
+test('.date reads only a day of the month as a day with a dot', t => {
+  t.is(date('01. May 2019'), '2019-05-01T12:00:00.000Z')
+  t.is(date('10. May 2019'), '2019-05-10T12:00:00.000Z')
+  t.is(date('29. May 2019'), '2019-05-29T12:00:00.000Z')
+  t.is(date('31. May 2019'), '2019-05-31T12:00:00.000Z')
+  t.is(date('0. May 2019'), '2019-05-01T12:00:00.000Z')
+  t.is(date('32. May 2019'), '2019-05-01T12:00:00.000Z')
+  t.is(date('1.-39. May 2019'), '2019-05-01T12:00:00.000Z')
+  t.is(date('1,5. May 2019'), '2019-05-01T12:00:00.000Z')
+  t.is(date('2. May 10, 2019'), '2019-05-10T12:00:00.000Z')
+})
+
+test('.date does not read the end of a time as a day', t => {
+  t.is(date('12:06. August 2009'), '2009-08-01T12:06:00.000Z')
+  t.is(date('14.05. May 2021'), '2021-05-01T14:05:00.000Z')
+  t.is(date('14:05:06. May 2021'), '2021-05-01T14:05:06.000Z')
+  t.is(date('12：06. August 2009'), '2009-08-01T12:06:00.000Z')
+})
+
+test('.date ignores a day with a dot before a five digit number', t => {
+  t.is(date('6. August 20090'), undefined)
+})
+
 test('.date ignores a time without a date', t => {
   t.is(date('5:11 AM'), undefined)
   t.is(date('29. Juni 2017, 23:39'), undefined)
