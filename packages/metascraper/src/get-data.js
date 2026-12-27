@@ -9,7 +9,7 @@ const formatValue = value =>
   value === null || PRINTABLE_TYPES.has(typeof value) ? value : typeof value
 
 const getData = async ({ rules, ...props }) => {
-  const data = {}
+  const entries = []
 
   await Promise.all(
     rules.map(async ([propName, innerRules]) => {
@@ -19,11 +19,11 @@ const getData = async ({ rules, ...props }) => {
       duration(
         `${propName}=${formatValue(normalizedValue)} rules=${innerRules.length}`
       )
-      data[propName] = normalizedValue
+      entries.push([propName, normalizedValue])
     })
   )
 
-  return data
+  return Object.fromEntries(entries)
 }
 
 module.exports = getData

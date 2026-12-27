@@ -20,7 +20,7 @@ const bundleEntries = ({ test, pkgName, ...props }) => {
 }
 
 const loadRules = bundles => {
-  const rulesByProp = {}
+  const rulesByProp = Object.create(null)
   for (const bundle of bundles) {
     for (const [propName, rules] of bundleEntries(bundle)) {
       rulesByProp[propName] = (rulesByProp[propName] ?? []).concat(rules)
@@ -48,7 +48,7 @@ const mergeRules = (
     ? propName => pickPropNames.has(propName)
     : propName => !omitPropNames.has(propName)
 
-  const rulesByProp = {}
+  const rulesByProp = Object.create(null)
   for (const [propName, rules] of baseRules) {
     if (isIncluded(propName)) rulesByProp[propName] = rules
   }
