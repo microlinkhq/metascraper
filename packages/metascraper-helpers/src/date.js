@@ -39,7 +39,10 @@ const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?'
 const MONTH_AFTER_DAY = `(?:-|/|\\s{0,3}(?:of)?\\s{0,3})${MONTH}`
 
 const DAY_CONNECTOR =
-  '[^\\S\\n]{0,3}(?:[-–—/+&,]|to|until|through|till|and|bis|und|til|og)[^\\S\\n]{0,3}'
+  '[^\\S\\n]{0,3}' +
+  '(?:[-–—/+&,]|to|until|through|till|and|' +
+  '(?:bis|und|til|og)(?:[^\\S\\n]{1,3}(?:zum|am|den))?)' +
+  '[^\\S\\n]{0,3}'
 
 const MAX_DAYS_IN_MONTH = 31
 
