@@ -32,11 +32,28 @@ const DATE_COMPONENTS = ['day', 'weekday', 'month', 'year']
 
 const REGEX_THIS = /\bthis\b/i
 
-// "6. August 2009" is how the 6th is written in German, Danish or Norwegian.
-// chrono-node doesn't expect the dot and reads just "August 2009", so the day
-// became the 1st. A space takes the place of the dot to keep the text length.
-const REGEX_DAY_DOT =
-  /(?<!\d[:.])\b(\d{1,2})\.(?=\s?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[.,]?\s?\d{4}(?!\d))/gi
+const DAY = '(?:0?[1-9]|[12]\\d|3[01])'
+
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?'
+
+const DAY_CONNECTOR =
+  '\\s{0,3}(?:[-–—/+&,]|to|until|through|till|and|bis|und|til|og)\\s{0,3}'
+
+const MAX_DAYS_BETWEEN = 10
+
+// chrono-node reads "6. August 2009" as "August 2009", dropping the day.
+const REGEX_DAY_DOT = new RegExp(
+  `(?<!\\d[:.,：])\\b(${DAY})\\.` +
+    `(?:((?:\\s?${MONTH})?)` +
+    `(?:${DAY_CONNECTOR}${DAY}\\.){0,${MAX_DAYS_BETWEEN}}?` +
+    `${DAY_CONNECTOR}(${DAY})\\.)?` +
+    '(?=(?:-|/|\\s{0,3}(?:of)?\\s{0,3})' +
+    `${MONTH}(?:-|/|,?\\s{0,3})\\d{4}(?!\\d))`,
+  'gi'
+)
+
+const removeDayDot = (match, firstDay, firstMonth, lastDay) =>
+  lastDay ? `${firstDay}${firstMonth} - ${lastDay}` : firstDay
 
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
@@ -82,7 +99,7 @@ const timestampToMilliseconds = value => {
 }
 
 const parseFirstDateByLine = (value, allowTimeOnly) => {
-  const text = value.replace(REGEX_DAY_DOT, '$1 ')
+  const text = value.replace(REGEX_DAY_DOT, removeDayDot)
   for (const line of text.split('\n').filter(Boolean)) {
     const isoDate = getISODate(parseFirstDate(line, allowTimeOnly))
     if (isoDate) return isoDate
