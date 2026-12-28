@@ -1,6 +1,7 @@
 'use strict'
 
 const {
+  $withinMeta,
   author,
   date,
   memoizeOne,
@@ -14,12 +15,13 @@ const toDate = toRule(date)
 const toPublisher = toRule(publisher)
 const toTitle = toRule(title)
 
-const meta = name => $ => $(`meta[name="${name}" i]`).attr('content')
+const meta = name => $ =>
+  $withinMeta($, `meta[name="${name}" i]`).attr('content')
 
 const MARKUP =
   'meta[name^="citation_" i], meta[name^="dc." i], meta[name^="dcterms." i]'
 
-const test = memoizeOne($ => $(MARKUP).length > 0)
+const test = memoizeOne($ => $withinMeta($, MARKUP).length > 0)
 
 module.exports = () => {
   const rules = {

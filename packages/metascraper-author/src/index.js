@@ -4,6 +4,7 @@ const {
   $jsonld,
   $filter,
   $meta,
+  $withinItemprop,
   toRule,
   date,
   author
@@ -32,8 +33,13 @@ module.exports = () => {
       toAuthor($jsonld('brand.name')),
       toAuthor($meta('author')),
       toAuthor($meta('article:author')),
-      toAuthor($ => $filter($, $('[itemprop*="author" i] [itemprop="name"]'))),
-      toAuthor($ => $filter($, $('[itemprop*="author" i]'))),
+      toAuthor($ =>
+        $filter(
+          $,
+          $withinItemprop($, '[itemprop*="author" i] [itemprop="name"]')
+        )
+      ),
+      toAuthor($ => $filter($, $withinItemprop($, '[itemprop*="author" i]'))),
       toAuthor($ => $filter($, $('[rel="author"]'))),
       strict(toAuthor($ => $filter($, $('a[class*="author" i]')))),
       strict(toAuthor($ => $filter($, $('[class*="author" i] a')))),

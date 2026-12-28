@@ -1,6 +1,13 @@
 'use strict'
 
-const { $jsonld, $meta, logo: logoFn, toRule } = require('@metascraper/helpers')
+const {
+  $jsonld,
+  $meta,
+  $withinItemprop,
+  $withinMeta,
+  logo: logoFn,
+  toRule
+} = require('@metascraper/helpers')
 const { eq, get } = require('lodash')
 
 const toLogoUrl = ($, propName) => {
@@ -29,8 +36,8 @@ module.exports = ({ filter } = {}) => {
   const rules = {
     logo: [
       toLogo($meta('og:logo')),
-      toLogo($ => $('meta[itemprop="logo"]').attr('content')),
-      toLogo($ => $('img[itemprop="logo"]').attr('src')),
+      toLogo($ => $withinMeta($, 'meta[itemprop="logo"]').attr('content')),
+      toLogo($ => $withinItemprop($, 'img[itemprop="logo"]').attr('src')),
       toLogo($ => $('[itemprop="logo"] img').attr('src')),
       toLogo($ => toLogoUrl($, 'brand.logo')),
       toLogo($ => toLogoUrl($, 'organization.logo')),
