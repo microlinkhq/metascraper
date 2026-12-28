@@ -848,3 +848,23 @@ test('shared fields are not copied when only a later @graph item has an integer 
   const json = JSON.stringify({ headline: 'shared', '@graph': graph })
   t.is(countCopies(cheerio.load(toHtml(json))), 2)
 })
+
+for (const [shape, first] of Object.entries({
+  string: 'first-is-a-string',
+  list: ['first-is-a-list'],
+  object: {}
+})) {
+  test(`an empty shared field stays empty next to an integer key when the first @graph item is a ${shape}`, t => {
+    const $ = toIntegerKeyBlock('d', { name: '', 1000: 0 }, [
+      first,
+      { about: { name: 'Nested' } }
+    ])
+    t.is($jsonld('name')($), '')
+  })
+}
+
+test('a value nested in a first @graph list wins over a shared nested one next to an integer key', t => {
+  const about = { sku: 'shared' }
+  const $ = toIntegerKeyBlock('d', { about, 1000: 0 }, [[{ sku: 'first' }], {}])
+  t.is($jsonld('sku')($), 'first')
+})
