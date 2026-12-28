@@ -550,10 +550,10 @@ test.serial('a slow document never blocks the main thread', async t => {
   })
   await new Promise(resolve => setTimeout(resolve, 50))
   histogram.disable()
+  t.is($iframe('span').length, 2000)
   const parseStart = performance.now()
   cheerio.load(body, { scriptingEnabled: false })
   const parseDuration = performance.now() - parseStart
-  t.is($iframe('span').length, 2000)
   t.true(histogram.max / 1e6 < parseDuration / 2)
 })
 
