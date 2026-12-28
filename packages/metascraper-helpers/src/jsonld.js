@@ -56,9 +56,10 @@ const countCopied = (props, graph) =>
   )
 
 // A non-configurable index stays in dictionary mode and reserves no slots.
-const addMissing = (item, props) => {
-  for (const [key, value] of Object.entries(props)) {
-    if (Object.hasOwn(item, key)) continue
+const mergeInto = (item, props) => {
+  const own = Object.entries(item)
+  for (const [key] of own) delete item[key]
+  for (const [key, value] of [...Object.entries(props), ...own]) {
     Object.defineProperty(item, key, {
       value,
       enumerable: true,
@@ -69,25 +70,21 @@ const addMissing = (item, props) => {
   return item
 }
 
-const mergeFirst = (props, first, isIndexed) => {
-  if (isIndexed && isPlainObject(first)) return [addMissing(first, props)]
-  if (isIndexed || isList(first)) return [first, props]
-  return [{ ...props, ...first }]
-}
-
 const createMergeGraph = () => {
   let copiedCharacters = 0
   return (props, graph) => {
     if (graph.length === 0) return []
-    const isIndexed = [props, ...graph].some(hasIntegerKey)
-    if (!isIndexed) {
+    if (![props, ...graph].some(hasIntegerKey)) {
       copiedCharacters += countCopied(props, graph)
       if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
         return graph.map(item => ({ ...props, ...item }))
       }
     }
     const [first, ...rest] = graph
-    return [...mergeFirst(props, first, isIndexed), ...rest, props]
+    const head = isPlainObject(first)
+      ? [mergeInto(first, props)]
+      : [first, props]
+    return [...head, ...rest, props]
   }
 }
 

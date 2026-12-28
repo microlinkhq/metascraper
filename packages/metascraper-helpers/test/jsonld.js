@@ -831,14 +831,16 @@ test('a shared field written into a first @graph object is an ordinary property'
   })
 })
 
-test('a shared nested value wins over one of a first @graph object in a large block', t => {
+test('a shared nested value wins over one of a first @graph object at any size', t => {
   for (const length of [10, 200000]) {
-    const about = { sku: 'shared', text: 'x'.repeat(length) }
-    const json = JSON.stringify({
-      about,
-      '@graph': [{ offers: { sku: 'first' } }]
-    })
-    t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'shared')
+    for (const shared of [{}, { 1000: 0 }]) {
+      const about = { sku: 'shared', text: 'x'.repeat(length) }
+      const $ = toSharedBlock('d', [{ offers: { sku: 'first' } }], {
+        about,
+        ...shared
+      })
+      t.is($jsonld('sku')($), 'shared')
+    }
   }
 })
 
@@ -866,4 +868,12 @@ test('a value nested in a first @graph list wins over a shared nested one next t
   const about = { sku: 'shared' }
   const $ = toSharedBlock('d', [[{ sku: 'first' }], {}], { about, 1000: 0 })
   t.is($jsonld('sku')($), 'first')
+})
+
+test('a first @graph object keeps the key order and values of a copy', t => {
+  const shared = { name: 'Shared', url: 'shared', 1000: 0 }
+  const first = { offers: 'first', url: 'first', 5: 0 }
+  const json = JSON.stringify({ ...shared, '@graph': [first] })
+  const [merged] = jsonld(cheerio.load(toHtml(json)))
+  t.deepEqual(Object.entries(merged), Object.entries({ ...shared, ...first }))
 })
