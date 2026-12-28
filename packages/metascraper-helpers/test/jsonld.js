@@ -797,15 +797,16 @@ test('a shared integer key does not reserve slots in every first @graph item', t
     collectGarbage()
     return process.memoryUsage().heapUsed
   }
-  for (const json of [
-    '{"1000":0,"@graph":[{}]}',
-    '{"name":"s","@graph":[{"1000":0}]}'
+  for (const [json, perBlock] of [
+    ['{"1000":0,"@graph":[{}]}', 2],
+    ['{"name":"s","@graph":[{"1000":0}]}', 2],
+    ['{"1000":0,"@graph":[1]}', 3]
   ]) {
     const $ = cheerio.load(toHtml(json, 10000))
     const before = heapUsed()
     const items = jsonld($)
     t.true(heapUsed() - before < 60e6)
-    t.is(items.length, 20000)
+    t.is(items.length, 10000 * perBlock)
   }
 })
 
@@ -832,7 +833,7 @@ test('a shared field written into a first @graph object is an ordinary property'
 })
 
 test('a shared nested value wins over one of a first @graph object in a large block', t => {
-  for (const length of [10, 60000]) {
+  for (const length of [10, 200000]) {
     const about = { sku: 'shared', text: 'x'.repeat(length) }
     const json = JSON.stringify({
       about,
@@ -840,4 +841,10 @@ test('a shared nested value wins over one of a first @graph object in a large bl
     })
     t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'shared')
   }
+})
+
+test('shared fields are not copied when only a later @graph item has an integer key', t => {
+  const graph = [{}, {}, { 1000: 0 }]
+  const json = JSON.stringify({ headline: 'shared', '@graph': graph })
+  t.is(countCopies(cheerio.load(toHtml(json))), 2)
 })
