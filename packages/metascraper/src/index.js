@@ -1,6 +1,6 @@
 'use strict'
 
-const { isUrl } = require('@metascraper/helpers')
+const { isUrl, reuseSearches } = require('@metascraper/helpers')
 const { load } = require('cheerio')
 const whoops = require('whoops')
 
@@ -28,11 +28,20 @@ module.exports = rules => {
       })
     }
 
-    return getData({
-      url,
-      htmlDom: htmlDom ?? load(html, { baseURI: url }),
-      rules: mergeRules(inlineRules, loadedRules, omitPropNames, pickPropNames),
-      ...props
-    })
+    const dom = htmlDom ?? load(html, { baseURI: url })
+
+    return reuseSearches(dom, () =>
+      getData({
+        url,
+        htmlDom: dom,
+        rules: mergeRules(
+          inlineRules,
+          loadedRules,
+          omitPropNames,
+          pickPropNames
+        ),
+        ...props
+      })
+    )
   }
 }

@@ -6,7 +6,7 @@ const { findRule, has } = require('./rule')
 const { normalizeUrl, protocol } = require('./url')
 const { documentSize } = require('./load-iframe/document-size')
 const loadIframe = require('./load-iframe')
-const { $meta } = require('./dom')
+const { $meta, reuseSearches } = require('./dom')
 
 const PROBEABLE_PROTOCOLS = ['http', 'https']
 
@@ -59,10 +59,9 @@ const defaultGetIframe = (url, $, { src }) => loadOnce(url, $, src)
 const withIframe = (rules, getIframe, propName) => {
   const probe = async (src, args) => {
     try {
-      return await findRule(
-        rules,
-        { ...args, htmlDom: await getIframe(args.url, args.htmlDom, src) },
-        propName
+      const htmlDom = await getIframe(args.url, args.htmlDom, src)
+      return await reuseSearches(htmlDom, () =>
+        findRule(rules, { ...args, htmlDom }, propName)
       )
     } catch (_) {}
   }

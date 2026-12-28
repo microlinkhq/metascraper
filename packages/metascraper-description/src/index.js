@@ -1,6 +1,12 @@
 'use strict'
 
-const { $jsonld, $meta, toRule, description } = require('@metascraper/helpers')
+const {
+  $jsonld,
+  $meta,
+  $withinMeta,
+  toRule,
+  description
+} = require('@metascraper/helpers')
 
 module.exports = opts => {
   const toDescription = toRule(description, opts)
@@ -10,7 +16,9 @@ module.exports = opts => {
       toDescription($meta('og:description')),
       toDescription($meta('twitter:description')),
       toDescription($meta('description')),
-      toDescription($ => $('meta[itemprop="description"]').attr('content')),
+      toDescription($ =>
+        $withinMeta($, 'meta[itemprop="description"]').attr('content')
+      ),
       toDescription($jsonld('articleBody')),
       toDescription($jsonld('description'))
     ]

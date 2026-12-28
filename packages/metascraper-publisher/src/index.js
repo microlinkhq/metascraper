@@ -4,6 +4,7 @@ const {
   $filter,
   $jsonld,
   $meta,
+  $withinMeta,
   publisher,
   toRule
 } = require('@metascraper/helpers')
@@ -25,9 +26,15 @@ module.exports = () => {
     publisher: [
       toPublisher($jsonld('publisher.name')),
       toPublisher($meta('og:site_name')),
-      toPublisher($ => $('meta[name*="application-name" i]').attr('content')),
-      toPublisher($ => $('meta[name*="app-title" i]').attr('content')),
-      toPublisher($ => $('meta[property*="app_name" i]').attr('content')),
+      toPublisher($ =>
+        $withinMeta($, 'meta[name*="application-name" i]').attr('content')
+      ),
+      toPublisher($ =>
+        $withinMeta($, 'meta[name*="app-title" i]').attr('content')
+      ),
+      toPublisher($ =>
+        $withinMeta($, 'meta[property*="app_name" i]').attr('content')
+      ),
       toPublisher($meta('publisher')),
       toPublisher($meta('twitter:app:name:iphone')),
       toPublisher($meta('twitter:app:name:ipad')),

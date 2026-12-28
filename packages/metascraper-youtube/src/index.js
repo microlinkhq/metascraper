@@ -6,6 +6,7 @@ const pLocate = require('p-locate').default
 
 const {
   $filter,
+  $withinItemprop,
   author,
   date,
   isUrlOnDomains,
@@ -54,9 +55,17 @@ module.exports = ({ gotOpts } = {}) => {
     title: [toTitle($ => $('title:first').text().replace(' - YouTube', ''))],
     author: [
       toAuthor($ => $filter($, $('[class*="user-info" i]'))),
-      toAuthor($ => $('[itemprop="author"] [itemprop="name"]').attr('content'))
+      toAuthor($ =>
+        $withinItemprop($, '[itemprop="author"] [itemprop="name"]').attr(
+          'content'
+        )
+      )
     ],
-    date: [toDate($ => $('[itemprop="uploadDate" i]').attr('content'))],
+    date: [
+      toDate($ =>
+        $withinItemprop($, '[itemprop="uploadDate" i]').attr('content')
+      )
+    ],
     publisher: () => 'YouTube',
     image: [
       ({ url }) => {

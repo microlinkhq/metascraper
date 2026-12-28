@@ -37,7 +37,14 @@ const {
 const { date } = require('./date')
 const { memoizeOne } = require('./memoize')
 const { $jsonld } = require('./jsonld')
-const { $filter, $meta, getHtml } = require('./dom')
+const {
+  $filter,
+  $meta,
+  $withinItemprop,
+  $withinMeta,
+  getHtml,
+  reuseSearches
+} = require('./dom')
 const { composeRule, findRule, has, toRule, validator } = require('./rule')
 const { mediaRules } = require('./media-rules')
 const {
@@ -52,6 +59,8 @@ module.exports = {
   $filter,
   $jsonld,
   $meta,
+  $withinItemprop,
+  $withinMeta,
   audio,
   audioExtensions,
   author,
@@ -86,6 +95,7 @@ module.exports = {
   parseUrl,
   protocol,
   publisher,
+  reuseSearches,
   sanetizeUrl,
   title,
   toRule,

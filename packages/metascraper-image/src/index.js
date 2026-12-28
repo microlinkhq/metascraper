@@ -1,6 +1,12 @@
 'use strict'
 
-const { $jsonld, $meta, image, toRule } = require('@metascraper/helpers')
+const {
+  $jsonld,
+  $meta,
+  $withinMeta,
+  image,
+  toRule
+} = require('@metascraper/helpers')
 
 const { isBeaconUrl, isGuessedPlaceholderUrl } = require('./placeholder')
 const { createImageValidator } = require('./validate')
@@ -88,7 +94,7 @@ module.exports = () => {
       toImage($meta('og:image')),
       toImage($meta('twitter:image:src')),
       toImage($meta('twitter:image')),
-      toImage($ => $('meta[itemprop="image"]').attr('content')),
+      toImage($ => $withinMeta($, 'meta[itemprop="image"]').attr('content')),
       toImage($jsonld('image.0.url')),
       toImage($jsonld('image.url')),
       toImage($jsonld('image')),
