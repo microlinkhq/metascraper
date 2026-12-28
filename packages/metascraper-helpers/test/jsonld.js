@@ -640,8 +640,17 @@ test('shared fields are copied into every item of an ordinary @graph', t => {
   t.true(items.every(({ headline }) => headline === 'shared'))
 })
 
-const toSharedBlock = (description, graph, name = 'Shared') =>
-  cheerio.load(toHtml(JSON.stringify({ name, description, '@graph': graph })))
+const toSharedBlock = (description, graph, shared) =>
+  cheerio.load(
+    toHtml(
+      JSON.stringify({
+        name: 'Shared',
+        description,
+        ...shared,
+        '@graph': graph
+      })
+    )
+  )
 
 for (const [name, first] of Object.entries({
   string: 'first-is-a-string',
@@ -663,7 +672,7 @@ for (const [name, first] of Object.entries({
       const $ = toSharedBlock(
         'd'.repeat(length),
         [first, { about: { name: 'Nested' } }],
-        ''
+        { name: '' }
       )
       t.is($jsonld('name')($), '')
     }
@@ -698,18 +707,6 @@ test('a shared field blanked by a first @graph object stays hidden in it at any 
   }
 })
 
-const toIntegerKeyBlock = (description, shared, graph) =>
-  cheerio.load(
-    toHtml(
-      JSON.stringify({
-        name: 'Shared',
-        description,
-        ...shared,
-        '@graph': graph
-      })
-    )
-  )
-
 for (const [shape, { first, shared }] of Object.entries({
   'a string, with an integer key in the shared block': {
     first: 'first-is-a-string',
@@ -730,10 +727,11 @@ for (const [shape, { first, shared }] of Object.entries({
 })) {
   test(`a shared field wins over a later item when the first @graph item is ${shape}`, t => {
     for (const length of [10, 60000]) {
-      const $ = toIntegerKeyBlock('d'.repeat(length), shared, [
-        first,
-        { name: 'Later item', sku: 'later' }
-      ])
+      const $ = toSharedBlock(
+        'd'.repeat(length),
+        [first, { name: 'Later item', sku: 'later' }],
+        shared
+      )
       t.is($jsonld('name')($), 'Shared')
       t.is($jsonld('sku')($), 'later')
     }
@@ -742,7 +740,7 @@ for (const [shape, { first, shared }] of Object.entries({
 
 test('a shared field wins when only a later @graph item has an integer key', t => {
   for (const length of [10, 60000]) {
-    const $ = toIntegerKeyBlock('d'.repeat(length), {}, [
+    const $ = toSharedBlock('d'.repeat(length), [
       'first-is-a-string',
       { 1000: 0, name: 'Later item' }
     ])
@@ -752,10 +750,11 @@ test('a shared field wins when only a later @graph item has an integer key', t =
 
 test('the own field of a first @graph object wins over a shared one next to an integer key', t => {
   for (const length of [10, 60000]) {
-    const $ = toIntegerKeyBlock('d'.repeat(length), { 1000: 0 }, [
-      { name: 'First item' },
-      { name: 'Later item' }
-    ])
+    const $ = toSharedBlock(
+      'd'.repeat(length),
+      [{ name: 'First item' }, { name: 'Later item' }],
+      { 1000: 0 }
+    )
     t.is($jsonld('name')($), 'First item')
   }
 })
@@ -769,14 +768,14 @@ for (const [name, blank] of Object.entries({
       [{ name: blank }, { 1000: 0 }],
       [{ name: blank, 1000: 0 }, {}]
     ]) {
-      const $ = toIntegerKeyBlock('d', shared, [first, { name: 'Later item' }])
+      const $ = toSharedBlock('d', [first, { name: 'Later item' }], shared)
       t.is($jsonld('name')($), 'Later item')
     }
   })
 }
 
 test('a shared integer key wins over a later item', t => {
-  const $ = toIntegerKeyBlock('d', { 1000: 'shared' }, [{}, { 1000: 'later' }])
+  const $ = toSharedBlock('d', [{}, { 1000: 'later' }], { 1000: 'shared' })
   t.is($jsonld('1000')($), 'shared')
 })
 
@@ -812,13 +811,13 @@ test('a shared integer key does not reserve slots in every first @graph item', t
 
 test('a shared field is found when the first @graph item is not an object, next to an integer key', t => {
   for (const first of [null, 1, true]) {
-    const $ = toIntegerKeyBlock('d', { 1000: 0 }, [first, { name: 'Later' }])
+    const $ = toSharedBlock('d', [first, { name: 'Later' }], { 1000: 0 })
     t.is($jsonld('name')($), 'Shared')
   }
 })
 
 test('a shared field written into a first @graph object is an ordinary property', t => {
-  const $ = toIntegerKeyBlock('d', { 1000: 0 }, [{}])
+  const $ = toSharedBlock('d', [{}], { 1000: 0 })
   const [first] = jsonld($)
   const ordinary = { writable: true, enumerable: true, configurable: true }
   t.deepEqual(Object.getOwnPropertyDescriptor(first, 'name'), {
@@ -855,16 +854,16 @@ for (const [shape, first] of Object.entries({
   object: {}
 })) {
   test(`an empty shared field stays empty next to an integer key when the first @graph item is a ${shape}`, t => {
-    const $ = toIntegerKeyBlock('d', { name: '', 1000: 0 }, [
-      first,
-      { about: { name: 'Nested' } }
-    ])
+    const $ = toSharedBlock('d', [first, { about: { name: 'Nested' } }], {
+      name: '',
+      1000: 0
+    })
     t.is($jsonld('name')($), '')
   })
 }
 
 test('a value nested in a first @graph list wins over a shared nested one next to an integer key', t => {
   const about = { sku: 'shared' }
-  const $ = toIntegerKeyBlock('d', { about, 1000: 0 }, [[{ sku: 'first' }], {}])
+  const $ = toSharedBlock('d', [[{ sku: 'first' }], {}], { about, 1000: 0 })
   t.is($jsonld('sku')($), 'first')
 })
