@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.8](https://github.com/microlinkhq/metascraper/compare/v7.0.7...v7.0.8) (2026-12-28)
+
+### Bug Fixes
+
+* **helpers:** keep shared JSON-LD fields ahead of later [@graph](https://github.com/graph) items ([#992](https://github.com/microlinkhq/metascraper/issues/992)) ([c692cba](https://github.com/microlinkhq/metascraper/commit/c692cba34272dc8fc566d738da66beda2794ffd0))
+
 ## [7.0.7](https://github.com/microlinkhq/metascraper/compare/v7.0.6...v7.0.7) (2026-12-28)
 
 ### Performance Improvements
