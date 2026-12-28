@@ -1,6 +1,13 @@
 'use strict'
 
-const { get, isBoolean, isEmpty, isNumber, isString } = require('lodash')
+const {
+  get,
+  isBoolean,
+  isEmpty,
+  isNumber,
+  isPlainObject,
+  isString
+} = require('lodash')
 const { jsonrepair } = require('jsonrepair')
 const { decodeHTML } = require('entities')
 
@@ -48,18 +55,39 @@ const countCopied = (props, graph) =>
     sizeOf(props) * graph.length
   )
 
+// A non-configurable index stays in dictionary mode and reserves no slots.
+const addMissing = (item, props) => {
+  for (const [key, value] of Object.entries(props)) {
+    if (Object.hasOwn(item, key)) continue
+    Object.defineProperty(item, key, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: !INTEGER_KEY.test(key)
+    })
+  }
+  return item
+}
+
+const mergeFirst = (props, first, isIndexed) => {
+  if (isIndexed && isPlainObject(first)) return [addMissing(first, props)]
+  if (isIndexed || isList(first)) return [first, props]
+  return [{ ...props, ...first }]
+}
+
 const createMergeGraph = () => {
   let copiedCharacters = 0
   return (props, graph) => {
     if (graph.length === 0) return []
-    const [first, ...rest] = graph
-    if ([props, ...graph].some(hasIntegerKey)) return [first, props, ...rest]
-    copiedCharacters += countCopied(props, graph)
-    if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
-      return graph.map(item => ({ ...props, ...item }))
+    const isIndexed = [props, ...graph].some(hasIntegerKey)
+    if (!isIndexed) {
+      copiedCharacters += countCopied(props, graph)
+      if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
+        return graph.map(item => ({ ...props, ...item }))
+      }
     }
-    const head = isList(first) ? [first, props] : [{ ...props, ...first }]
-    return [...head, ...rest, props]
+    const [first, ...rest] = graph
+    return [...mergeFirst(props, first, isIndexed), ...rest, props]
   }
 }
 

@@ -2,6 +2,8 @@
 
 const cheerio = require('cheerio')
 const test = require('ava').default
+const v8 = require('v8')
+const vm = require('vm')
 
 const { $jsonld } = require('..')
 const { jsonld } = require('../src/jsonld')
@@ -542,7 +544,7 @@ test('shared fields are not copied into items with an integer key', t => {
   const graph = Array(1000).fill({ 1000: 0 })
   const json = JSON.stringify({ headline: 'shared', '@graph': graph })
   const $ = cheerio.load(toHtml(json))
-  t.is(countCopies($), 1)
+  t.is(countCopies($), 2)
   t.is($jsonld('headline')($), 'shared')
 })
 
@@ -755,5 +757,54 @@ test('the own field of a first @graph object wins over a shared one next to an i
       { name: 'Later item' }
     ])
     t.is($jsonld('name')($), 'First item')
+  }
+})
+
+for (const [name, blank] of Object.entries({
+  'an empty string': '',
+  null: null
+})) {
+  test(`a shared field blanked by ${name} in a first @graph object stays hidden next to an integer key`, t => {
+    for (const [first, shared] of [
+      [{ name: blank }, { 1000: 0 }],
+      [{ name: blank, 1000: 0 }, {}]
+    ]) {
+      const $ = toIntegerKeyBlock('d', shared, [first, { name: 'Later item' }])
+      t.is($jsonld('name')($), 'Later item')
+    }
+  })
+}
+
+test('a shared integer key wins over a later item', t => {
+  const $ = toIntegerKeyBlock('d', { 1000: 'shared' }, [{}, { 1000: 'later' }])
+  t.is($jsonld('1000')($), 'shared')
+})
+
+test('a shared __proto__ key stays data in a first @graph object', t => {
+  const json =
+    '{"1000":0,"__proto__":{"name":"Injected"},"@graph":[{},{"name":"Later"}]}'
+  const $ = cheerio.load(toHtml(json))
+  const [first] = jsonld($)
+  t.is(Object.getPrototypeOf(first), Object.prototype)
+  t.true(Object.hasOwn(first, '__proto__'))
+})
+
+test('a shared integer key does not reserve slots in every first @graph item', t => {
+  v8.setFlagsFromString('--expose-gc')
+  const collectGarbage = vm.runInNewContext('gc')
+  const heapUsed = () => {
+    collectGarbage()
+    collectGarbage()
+    return process.memoryUsage().heapUsed
+  }
+  for (const json of [
+    '{"1000":0,"@graph":[{}]}',
+    '{"name":"s","@graph":[{"1000":0}]}'
+  ]) {
+    const $ = cheerio.load(toHtml(json, 10000))
+    const before = heapUsed()
+    const items = jsonld($)
+    t.true(heapUsed() - before < 60e6)
+    t.is(items.length, 20000)
   }
 })
