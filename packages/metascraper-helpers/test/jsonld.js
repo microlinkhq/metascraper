@@ -2,6 +2,8 @@
 
 const cheerio = require('cheerio')
 const test = require('ava').default
+const v8 = require('v8')
+const vm = require('vm')
 
 const { $jsonld } = require('..')
 const { jsonld } = require('../src/jsonld')
@@ -542,7 +544,7 @@ test('shared fields are not copied into items with an integer key', t => {
   const graph = Array(1000).fill({ 1000: 0 })
   const json = JSON.stringify({ headline: 'shared', '@graph': graph })
   const $ = cheerio.load(toHtml(json))
-  t.is(countCopies($), 1)
+  t.is(countCopies($), 2)
   t.is($jsonld('headline')($), 'shared')
 })
 
@@ -638,8 +640,17 @@ test('shared fields are copied into every item of an ordinary @graph', t => {
   t.true(items.every(({ headline }) => headline === 'shared'))
 })
 
-const toSharedBlock = (description, graph, name = 'Shared') =>
-  cheerio.load(toHtml(JSON.stringify({ name, description, '@graph': graph })))
+const toSharedBlock = (description, graph, shared) =>
+  cheerio.load(
+    toHtml(
+      JSON.stringify({
+        name: 'Shared',
+        description,
+        ...shared,
+        '@graph': graph
+      })
+    )
+  )
 
 for (const [name, first] of Object.entries({
   string: 'first-is-a-string',
@@ -661,7 +672,7 @@ for (const [name, first] of Object.entries({
       const $ = toSharedBlock(
         'd'.repeat(length),
         [first, { about: { name: 'Nested' } }],
-        ''
+        { name: '' }
       )
       t.is($jsonld('name')($), '')
     }
@@ -694,4 +705,195 @@ test('a shared field blanked by a first @graph object stays hidden in it at any 
     ])
     t.is($jsonld('name')($), 'Later item')
   }
+})
+
+for (const [shape, { first, shared }] of Object.entries({
+  'a string, with an integer key in the shared block': {
+    first: 'first-is-a-string',
+    shared: { 1000: 0 }
+  },
+  'a list, with an integer key in the shared block': {
+    first: ['first-is-a-list'],
+    shared: { 1000: 0 }
+  },
+  'an object, with an integer key in the shared block': {
+    first: { url: 'https://example.com/first' },
+    shared: { 1000: 0 }
+  },
+  'an object with an integer key': {
+    first: { 1000: 0 },
+    shared: {}
+  }
+})) {
+  test(`a shared field wins over a later item when the first @graph item is ${shape}`, t => {
+    for (const length of [10, 60000]) {
+      const $ = toSharedBlock(
+        'd'.repeat(length),
+        [first, { name: 'Later item', sku: 'later' }],
+        shared
+      )
+      t.is($jsonld('name')($), 'Shared')
+      t.is($jsonld('sku')($), 'later')
+    }
+  })
+}
+
+test('a shared field wins when only a later @graph item has an integer key', t => {
+  for (const length of [10, 60000]) {
+    const $ = toSharedBlock('d'.repeat(length), [
+      'first-is-a-string',
+      { 1000: 0, name: 'Later item' }
+    ])
+    t.is($jsonld('name')($), 'Shared')
+  }
+})
+
+test('the own field of a first @graph object wins over a shared one next to an integer key', t => {
+  for (const length of [10, 60000]) {
+    const $ = toSharedBlock(
+      'd'.repeat(length),
+      [{ name: 'First item' }, { name: 'Later item' }],
+      { 1000: 0 }
+    )
+    t.is($jsonld('name')($), 'First item')
+  }
+})
+
+for (const [name, blank] of Object.entries({
+  'an empty string': '',
+  null: null
+})) {
+  test(`a shared field blanked by ${name} in a first @graph object stays hidden next to an integer key`, t => {
+    for (const [first, shared] of [
+      [{ name: blank }, { 1000: 0 }],
+      [{ name: blank, 1000: 0 }, {}]
+    ]) {
+      const $ = toSharedBlock('d', [first, { name: 'Later item' }], shared)
+      t.is($jsonld('name')($), 'Later item')
+    }
+  })
+}
+
+test('a shared integer key wins over a later item', t => {
+  const $ = toSharedBlock('d', [{}, { 1000: 'later' }], { 1000: 'shared' })
+  t.is($jsonld('1000')($), 'shared')
+})
+
+test('a shared __proto__ key stays data in a first @graph object', t => {
+  const json =
+    '{"1000":0,"__proto__":{"name":"Injected"},"@graph":[{},{"name":"Later"}]}'
+  const $ = cheerio.load(toHtml(json))
+  const [first] = jsonld($)
+  t.is(Object.getPrototypeOf(first), Object.prototype)
+  t.true(Object.hasOwn(first, '__proto__'))
+})
+
+test('a shared integer key does not reserve slots in every first @graph item', t => {
+  v8.setFlagsFromString('--expose-gc')
+  const collectGarbage = vm.runInNewContext('gc')
+  const heapUsed = () => {
+    collectGarbage()
+    collectGarbage()
+    return process.memoryUsage().heapUsed
+  }
+  for (const [json, perBlock] of [
+    ['{"1000":0,"@graph":[{}]}', 2],
+    ['{"name":"s","@graph":[{"1000":0}]}', 2],
+    ['{"1000":0,"@graph":[1]}', 3]
+  ]) {
+    const $ = cheerio.load(toHtml(json, 10000))
+    const before = heapUsed()
+    const items = jsonld($)
+    t.true(heapUsed() - before < 60e6)
+    t.is(items.length, 10000 * perBlock)
+  }
+})
+
+test('a shared field is found when the first @graph item is not an object, next to an integer key', t => {
+  for (const first of [null, 1, true]) {
+    const $ = toSharedBlock('d', [first, { name: 'Later' }], { 1000: 0 })
+    t.is($jsonld('name')($), 'Shared')
+  }
+})
+
+test('a shared field written into a first @graph object is an ordinary property', t => {
+  const $ = toSharedBlock('d', [{}], { 1000: 0 })
+  const [first] = jsonld($)
+  const ordinary = { writable: true, enumerable: true, configurable: true }
+  t.deepEqual(Object.getOwnPropertyDescriptor(first, 'name'), {
+    value: 'Shared',
+    ...ordinary
+  })
+  t.deepEqual(Object.getOwnPropertyDescriptor(first, '1000'), {
+    value: 0,
+    ...ordinary,
+    configurable: false
+  })
+})
+
+test('a shared nested value wins over one of a first @graph object at any size', t => {
+  for (const length of [10, 200000]) {
+    for (const shared of [{}, { 1000: 0 }]) {
+      const about = { sku: 'shared', text: 'x'.repeat(length) }
+      const $ = toSharedBlock('d', [{ offers: { sku: 'first' } }], {
+        about,
+        ...shared
+      })
+      t.is($jsonld('sku')($), 'shared')
+    }
+  }
+})
+
+test('shared fields are not copied when only a later @graph item has an integer key', t => {
+  const graph = [{}, {}, { 1000: 0 }]
+  const json = JSON.stringify({ headline: 'shared', '@graph': graph })
+  t.is(countCopies(cheerio.load(toHtml(json))), 2)
+})
+
+for (const [shape, first] of Object.entries({
+  string: 'first-is-a-string',
+  list: ['first-is-a-list'],
+  object: {}
+})) {
+  test(`an empty shared field stays empty next to an integer key when the first @graph item is a ${shape}`, t => {
+    const $ = toSharedBlock('d', [first, { about: { name: 'Nested' } }], {
+      name: '',
+      1000: 0
+    })
+    t.is($jsonld('name')($), '')
+  })
+}
+
+test('a value nested in a first @graph list wins over a shared nested one next to an integer key', t => {
+  const about = { sku: 'shared' }
+  const $ = toSharedBlock('d', [[{ sku: 'first' }], {}], { about, 1000: 0 })
+  t.is($jsonld('sku')($), 'first')
+})
+
+test('a first @graph object keeps the key order and values of a copy', t => {
+  const shared = { name: 'Shared', url: 'shared', 1000: 0 }
+  const first = { offers: 'first', url: 'first', 5: 0 }
+  const json = JSON.stringify({ ...shared, '@graph': [first] })
+  const [merged] = jsonld(cheerio.load(toHtml(json)))
+  t.deepEqual(Object.entries(merged), Object.entries({ ...shared, ...first }))
+})
+
+const DEEPLY_NESTED = {
+  objects: '{"a":'.repeat(20000) + '1' + '}'.repeat(20000),
+  lists: '['.repeat(20000) + ']'.repeat(20000)
+}
+
+for (const [shape, deep] of Object.entries(DEEPLY_NESTED)) {
+  for (const [kind, key] of Object.entries({ plain: 'a', integer: '1000' })) {
+    test(`a later item is found past deeply nested shared ${shape} of a ${kind}-key block`, t => {
+      const json = `{"${key}":0,"deep":${deep},"@graph":[{},{"sku":"later"}]}`
+      t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'later')
+    })
+  }
+}
+
+test('a shared value with more matches than a call takes arguments is searched', t => {
+  const list = Array.from({ length: 300000 }, () => ({ sku: 'wide' }))
+  const $ = toSharedBlock('d', [{}], { list, 1000: 0 })
+  t.is($jsonld('sku')($), 'wide')
 })

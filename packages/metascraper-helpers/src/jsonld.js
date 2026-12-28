@@ -1,6 +1,13 @@
 'use strict'
 
-const { get, isBoolean, isEmpty, isNumber, isString } = require('lodash')
+const {
+  get,
+  isBoolean,
+  isEmpty,
+  isNumber,
+  isPlainObject,
+  isString
+} = require('lodash')
 const { jsonrepair } = require('jsonrepair')
 const { decodeHTML } = require('entities')
 
@@ -27,6 +34,8 @@ const MAX_COPIED_CHARACTERS = 100000
 
 const INTEGER_KEY = /^\d+$/
 
+const MAX_SEARCH_DEPTH = 1000
+
 const sizeOf = props => {
   try {
     return JSON.stringify(props).length
@@ -48,17 +57,35 @@ const countCopied = (props, graph) =>
     sizeOf(props) * graph.length
   )
 
+// A non-configurable index stays in dictionary mode and reserves no slots.
+const mergeInto = (item, props) => {
+  const own = Object.entries(item)
+  for (const [key] of own) delete item[key]
+  for (const [key, value] of [...Object.entries(props), ...own]) {
+    Object.defineProperty(item, key, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: !INTEGER_KEY.test(key)
+    })
+  }
+  return item
+}
+
 const createMergeGraph = () => {
   let copiedCharacters = 0
   return (props, graph) => {
     if (graph.length === 0) return []
-    if ([props, ...graph].some(hasIntegerKey)) return [...graph, props]
-    copiedCharacters += countCopied(props, graph)
-    if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
-      return graph.map(item => ({ ...props, ...item }))
+    if (![props, ...graph].some(hasIntegerKey)) {
+      copiedCharacters += countCopied(props, graph)
+      if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
+        return graph.map(item => ({ ...props, ...item }))
+      }
     }
     const [first, ...rest] = graph
-    const head = isList(first) ? [first, props] : [{ ...props, ...first }]
+    const head = isPlainObject(first)
+      ? [mergeInto(first, props)]
+      : [first, props]
     return [...head, ...rest, props]
   }
 }
@@ -78,8 +105,8 @@ const jsonld = memoizeOne($ => {
     .filter(Boolean)
 }, memoizeOne.EqualityFirstArgument)
 
-function searchSchemaResults (data, props, isExact) {
-  if (data === null || data === undefined) return []
+function searchSchemaResults (data, props, isExact, depth = 0) {
+  if (data === null || data === undefined || depth > MAX_SEARCH_DEPTH) return []
   if (
     typeof data === 'string' ||
     typeof data === 'number' ||
@@ -92,7 +119,7 @@ function searchSchemaResults (data, props, isExact) {
     if (current && /^\[\d+\]$/.test(current)) {
       const index = parseInt(current.slice(1, -1), 10)
       if (data[index] !== undefined) {
-        return searchSchemaResults(data[index], props.slice(1), isExact)
+        return searchSchemaResults(data[index], props.slice(1), isExact, depth)
       }
       return []
     }
@@ -102,7 +129,9 @@ function searchSchemaResults (data, props, isExact) {
     ) {
       return data.map(String)
     }
-    return data.flatMap(item => searchSchemaResults(item, props, isExact))
+    return data.flatMap(item =>
+      searchSchemaResults(item, props, isExact, depth + 1)
+    )
   }
   if (typeof data === 'object') {
     const [currentProp, ...rest] = props
@@ -111,16 +140,18 @@ function searchSchemaResults (data, props, isExact) {
       return []
     }
     if (Object.prototype.hasOwnProperty.call(data, currentProp)) {
-      const result = searchSchemaResults(data[currentProp], rest, isExact)
+      const result = searchSchemaResults(
+        data[currentProp],
+        rest,
+        isExact,
+        depth
+      )
       if (result.length > 0) return result
     }
     if (!isExact) {
-      const nested = []
-      for (const key of Object.keys(data)) {
-        if (key.startsWith('@')) continue
-        nested.push(...searchSchemaResults(data[key], props, false))
-      }
-      return nested
+      return Object.keys(data)
+        .filter(key => !key.startsWith('@'))
+        .flatMap(key => searchSchemaResults(data[key], props, false, depth + 1))
     }
     return []
   }
