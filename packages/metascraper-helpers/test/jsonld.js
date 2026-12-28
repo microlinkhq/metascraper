@@ -657,6 +657,17 @@ for (const [name, first] of Object.entries({
       t.is($jsonld('url')($), 'https://example.com')
     }
   })
+
+  test(`an empty shared field stays empty at any size when the first @graph item is a ${name}`, t => {
+    for (const length of [10, 60000]) {
+      const json = JSON.stringify({
+        name: '',
+        description: 'd'.repeat(length),
+        '@graph': [first, { about: { name: 'Nested' } }]
+      })
+      t.is($jsonld('name')(cheerio.load(toHtml(json))), '')
+    }
+  })
 }
 
 test('the own field of a first @graph object wins over a shared one at any size', t => {
