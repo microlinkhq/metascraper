@@ -482,3 +482,33 @@ test('favicon.png detected in HTML markup can be `image/png` content-type', asyn
   const metadata = await metascraper({ url, html })
   t.is(metadata.logo, `${url}favicon.png`)
 })
+
+test('msapplication meta selectors reuse the meta search', async t => {
+  const url = await runImageServer(t)
+  const searches = []
+  let dom
+  await require('metascraper')([
+    { capture: [({ htmlDom }) => (dom = htmlDom) && undefined] }
+  ])({
+    url,
+    html: createHtml([
+      '<meta name="msapplication-TileImage" content="assets/eng-e-458x170.png">'
+    ])
+  })
+
+  const htmlDom = new Proxy(dom, {
+    apply (target, thisArg, args) {
+      if (typeof args[0] === 'string') searches.push(args[0])
+      return Reflect.apply(target, thisArg, args)
+    }
+  })
+
+  const metascraper = createMetascraper({ favicon: false, google: false })
+  const metadata = await metascraper({ url, htmlDom })
+
+  t.is(metadata.logo, `${url}assets/eng-e-458x170.png`)
+  t.deepEqual(
+    searches.filter(selector => selector.includes('meta')),
+    ['meta']
+  )
+})

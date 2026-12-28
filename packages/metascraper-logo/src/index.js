@@ -38,7 +38,9 @@ module.exports = ({ filter } = {}) => {
       toLogo($meta('og:logo')),
       toLogo($ => $withinMeta($, 'meta[itemprop="logo"]').attr('content')),
       toLogo($ => $withinItemprop($, 'img[itemprop="logo"]').attr('src')),
-      toLogo($ => $('[itemprop="logo"] img').attr('src')),
+      toLogo($ =>
+        $withinItemprop($, '[itemprop="logo"]').find('img').attr('src')
+      ),
       toLogo($ => toLogoUrl($, 'brand.logo')),
       toLogo($ => toLogoUrl($, 'organization.logo')),
       toLogo($ => toLogoUrl($, 'place.logo')),

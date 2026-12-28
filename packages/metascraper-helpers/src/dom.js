@@ -7,8 +7,9 @@ const htmlCache = new WeakMap()
 const searchesByDom = new WeakMap()
 
 const $within = ($, scope, selector) => {
-  const searches = searchesByDom.get($)
-  if (searches === undefined) return $(selector)
+  const entry = searchesByDom.get($)
+  if (entry === undefined) return $(selector)
+  const { searches } = entry
   if (!searches.has(scope)) searches.set(scope, $(scope))
   return searches.get(scope).filter(selector)
 }
@@ -18,12 +19,17 @@ const $withinMeta = ($, selector) => $within($, 'meta', selector)
 const $withinItemprop = ($, selector) => $within($, '[itemprop]', selector)
 
 const reuseSearches = async ($, fn) => {
-  const searches = new Map()
-  searchesByDom.set($, searches)
+  let entry = searchesByDom.get($)
+  if (entry === undefined) {
+    entry = { searches: new Map(), depth: 0 }
+    searchesByDom.set($, entry)
+  }
+  entry.depth += 1
   try {
     return await fn()
   } finally {
-    if (searchesByDom.get($) === searches) searchesByDom.delete($)
+    entry.depth -= 1
+    if (entry.depth === 0) searchesByDom.delete($)
   }
 }
 

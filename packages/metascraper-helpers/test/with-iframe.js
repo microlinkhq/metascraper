@@ -337,3 +337,29 @@ test('an iframe whose rules end on an empty value does not stop probing', async 
   )
   t.deepEqual(probed, [`${url}/empty`, `${url}/ok`])
 })
+
+test('probing an iframe searches its meta tags once', async t => {
+  const searches = []
+  const rules = withIframe(
+    mediaRules('video'),
+    async () =>
+      new Proxy(
+        cheerio.load(
+          '<meta name="twitter:player:stream" content="https://example.com/clip.mp4">'
+        ),
+        {
+          apply (target, thisArg, args) {
+            if (typeof args[0] === 'string') searches.push(args[0])
+            return Reflect.apply(target, thisArg, args)
+          }
+        }
+      ),
+    'video'
+  )
+
+  t.is(
+    await scrape('<iframe src="/player"></iframe>', rules),
+    'https://example.com/clip.mp4'
+  )
+  t.deepEqual(searches, ['meta'])
+})

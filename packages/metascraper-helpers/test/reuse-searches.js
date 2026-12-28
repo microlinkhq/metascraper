@@ -3,7 +3,14 @@
 const test = require('ava').default
 const { load } = require('cheerio')
 
-const { $meta, $withinItemprop, $withinMeta, reuseSearches } = require('..')
+const {
+  $meta,
+  $withinItemprop,
+  $withinMeta,
+  findRule,
+  mediaRules,
+  reuseSearches
+} = require('..')
 
 const HTML = `
   <meta name="title" content="first">
@@ -113,4 +120,84 @@ test('a selector matches the same elements with and without reuse', async t => {
 
   t.deepEqual(await reuseSearches($, find), find())
   t.deepEqual(find()[0], $('meta').toArray())
+})
+
+test('mediaRules with playlists disabled searches meta tags once', async t => {
+  const { $, searches } = countSearches(
+    load(`
+      <meta property="og:video" content="https://example.com/stream.m3u8">
+      <meta property="og:video" content="https://example.com/clip.mp4">
+    `)
+  )
+
+  const value = await reuseSearches($, () =>
+    findRule(
+      mediaRules('video', { playlists: false }),
+      { htmlDom: $, url: 'https://example.com' },
+      'video'
+    )
+  )
+
+  t.is(value, 'https://example.com/clip.mp4')
+  t.deepEqual(searches, ['meta'])
+})
+
+test('an empty meta or itemprop search is still reused', async t => {
+  const { $, searches } = countSearches(load('<p>nothing here</p>'))
+
+  const values = await reuseSearches($, () => [
+    $meta('title')($),
+    $meta('og:title')($),
+    $withinItemprop($, '[itemprop="author"]').text(),
+    $withinItemprop($, '[itemprop="date"]').text()
+  ])
+
+  t.deepEqual(values, [undefined, undefined, '', ''])
+  t.deepEqual(searches, ['meta', '[itemprop]'])
+})
+
+test('overlapping extractions share one search whichever ends first', async t => {
+  const { $, searches } = countSearches(load(HTML))
+  let finishFirst
+  const firstDone = new Promise(resolve => (finishFirst = resolve))
+
+  const first = reuseSearches($, async () => {
+    const title = $meta('title')($)
+    await firstDone
+    return [title, $meta('og:title')($)]
+  })
+
+  const second = await reuseSearches($, () => $meta('title')($))
+  await t.throwsAsync(
+    reuseSearches($, async () => {
+      $meta('og:title')($)
+      throw new Error('second failed')
+    }),
+    { message: 'second failed' }
+  )
+
+  finishFirst()
+  t.deepEqual(await first, ['first', 'open graph'])
+  t.is(second, 'first')
+  t.deepEqual(searches, ['meta'])
+
+  $('head').append('<meta name="description" content="after">')
+  t.is($meta('description')($), 'after')
+})
+
+test('nested reuseSearches shares one search and cleans up on exit', async t => {
+  const { $, searches } = countSearches(load(HTML))
+
+  const values = await reuseSearches($, async () => {
+    const first = $meta('title')($)
+    const nested = await reuseSearches($, () => $meta('og:title')($))
+    const after = $meta('missing')($)
+    return [first, nested, after]
+  })
+
+  t.deepEqual(values, ['first', 'open graph', undefined])
+  t.deepEqual(searches, ['meta'])
+
+  $('head').append('<meta name="missing" content="now present">')
+  t.is($meta('missing')($), 'now present')
 })

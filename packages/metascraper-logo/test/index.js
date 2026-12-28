@@ -76,3 +76,32 @@ test('a filter is not called with a candidate that is not a url', async t => {
   t.deepEqual(seen, ['https://example.com/a/fallback.png'])
   t.is(logo, 'https://example.com/a/fallback.png')
 })
+
+test('itemprop logo img reuses the itemprop search', async t => {
+  const searches = []
+  let dom
+  await require('metascraper')([
+    { capture: [({ htmlDom }) => (dom = htmlDom) && undefined] }
+  ])({
+    url: PAGE_URL,
+    html: '<div itemprop="logo"><img src="nested.png"></div>'
+  })
+
+  const htmlDom = new Proxy(dom, {
+    apply (target, thisArg, args) {
+      if (typeof args[0] === 'string') searches.push(args[0])
+      return Reflect.apply(target, thisArg, args)
+    }
+  })
+
+  const { logo } = await require('metascraper')([metascraperLogo()])({
+    url: PAGE_URL,
+    htmlDom
+  })
+
+  t.is(logo, 'https://example.com/a/nested.png')
+  t.deepEqual(
+    searches.filter(selector => selector.includes('itemprop')),
+    ['[itemprop]']
+  )
+})

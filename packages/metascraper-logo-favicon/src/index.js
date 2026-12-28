@@ -5,6 +5,7 @@ const reachableUrl = require('reachable-url')
 const memoize = require('@keyvhq/memoize')
 
 const {
+  $withinMeta,
   logo,
   parseUrl,
   normalizeUrl,
@@ -90,8 +91,8 @@ const getDomNodeSizes = (domNodes, attr, url) =>
   }, [])
 
 const getSizes = ($, collection, url) =>
-  collection.reduce((acc, { tag, attr }) => {
-    const domNodes = $(tag).get()
+  collection.reduce((acc, { select, attr }) => {
+    const domNodes = select($).get()
     const domNodeSizes = getDomNodeSizes(domNodes, attr, url)
 
     for (const size of domNodeSizes) acc.push(size)
@@ -100,10 +101,14 @@ const getSizes = ($, collection, url) =>
   }, [])
 
 const sizeSelectors = [
-  { tag: 'link[rel*="icon" i]', attr: 'href' }, // apple-icon, // fluid-icon
+  { select: $ => $('link[rel*="icon" i]'), attr: 'href' }, // apple-icon, // fluid-icon
   // TileImage / *logo — not TileColor, navbutton-color, or browserconfig.
   {
-    tag: 'meta[name="msapplication-TileImage" i], meta[name*="msapplication-" i][name*="logo" i]',
+    select: $ =>
+      $withinMeta(
+        $,
+        'meta[name="msapplication-TileImage" i], meta[name*="msapplication-" i][name*="logo" i]'
+      ),
     attr: 'content'
   }
 ]
