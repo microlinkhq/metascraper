@@ -638,10 +638,8 @@ test('shared fields are copied into every item of an ordinary @graph', t => {
   t.true(items.every(({ headline }) => headline === 'shared'))
 })
 
-const toSharedBlock = (description, graph) =>
-  cheerio.load(
-    toHtml(JSON.stringify({ name: 'Shared', description, '@graph': graph }))
-  )
+const toSharedBlock = (description, graph, name = 'Shared') =>
+  cheerio.load(toHtml(JSON.stringify({ name, description, '@graph': graph })))
 
 for (const [name, first] of Object.entries({
   string: 'first-is-a-string',
@@ -660,12 +658,12 @@ for (const [name, first] of Object.entries({
 
   test(`an empty shared field stays empty at any size when the first @graph item is a ${name}`, t => {
     for (const length of [10, 60000]) {
-      const json = JSON.stringify({
-        name: '',
-        description: 'd'.repeat(length),
-        '@graph': [first, { about: { name: 'Nested' } }]
-      })
-      t.is($jsonld('name')(cheerio.load(toHtml(json))), '')
+      const $ = toSharedBlock(
+        'd'.repeat(length),
+        [first, { about: { name: 'Nested' } }],
+        ''
+      )
+      t.is($jsonld('name')($), '')
     }
   })
 }
