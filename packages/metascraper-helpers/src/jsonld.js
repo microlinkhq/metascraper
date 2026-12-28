@@ -34,6 +34,8 @@ const MAX_COPIED_CHARACTERS = 100000
 
 const INTEGER_KEY = /^\d+$/
 
+const MAX_SEARCH_DEPTH = 1000
+
 const sizeOf = props => {
   try {
     return JSON.stringify(props).length
@@ -103,8 +105,8 @@ const jsonld = memoizeOne($ => {
     .filter(Boolean)
 }, memoizeOne.EqualityFirstArgument)
 
-function searchSchemaResults (data, props, isExact) {
-  if (data === null || data === undefined) return []
+function searchSchemaResults (data, props, isExact, depth = 0) {
+  if (data === null || data === undefined || depth > MAX_SEARCH_DEPTH) return []
   if (
     typeof data === 'string' ||
     typeof data === 'number' ||
@@ -117,7 +119,7 @@ function searchSchemaResults (data, props, isExact) {
     if (current && /^\[\d+\]$/.test(current)) {
       const index = parseInt(current.slice(1, -1), 10)
       if (data[index] !== undefined) {
-        return searchSchemaResults(data[index], props.slice(1), isExact)
+        return searchSchemaResults(data[index], props.slice(1), isExact, depth)
       }
       return []
     }
@@ -127,7 +129,9 @@ function searchSchemaResults (data, props, isExact) {
     ) {
       return data.map(String)
     }
-    return data.flatMap(item => searchSchemaResults(item, props, isExact))
+    return data.flatMap(item =>
+      searchSchemaResults(item, props, isExact, depth + 1)
+    )
   }
   if (typeof data === 'object') {
     const [currentProp, ...rest] = props
@@ -136,14 +140,19 @@ function searchSchemaResults (data, props, isExact) {
       return []
     }
     if (Object.prototype.hasOwnProperty.call(data, currentProp)) {
-      const result = searchSchemaResults(data[currentProp], rest, isExact)
+      const result = searchSchemaResults(
+        data[currentProp],
+        rest,
+        isExact,
+        depth
+      )
       if (result.length > 0) return result
     }
     if (!isExact) {
       const nested = []
       for (const key of Object.keys(data)) {
         if (key.startsWith('@')) continue
-        nested.push(...searchSchemaResults(data[key], props, false))
+        nested.push(...searchSchemaResults(data[key], props, false, depth + 1))
       }
       return nested
     }

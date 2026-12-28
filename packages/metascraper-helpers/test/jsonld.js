@@ -877,3 +877,17 @@ test('a first @graph object keeps the key order and values of a copy', t => {
   const [merged] = jsonld(cheerio.load(toHtml(json)))
   t.deepEqual(Object.entries(merged), Object.entries({ ...shared, ...first }))
 })
+
+const DEEPLY_NESTED = {
+  objects: '{"a":'.repeat(20000) + '1' + '}'.repeat(20000),
+  lists: '['.repeat(20000) + ']'.repeat(20000)
+}
+
+for (const [shape, deep] of Object.entries(DEEPLY_NESTED)) {
+  for (const [kind, key] of Object.entries({ plain: 'a', integer: '1000' })) {
+    test(`a later item is found past deeply nested shared ${shape} of a ${kind}-key block`, t => {
+      const json = `{"${key}":0,"deep":${deep},"@graph":[{},{"sku":"later"}]}`
+      t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'later')
+    })
+  }
+}
