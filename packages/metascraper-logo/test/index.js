@@ -81,7 +81,13 @@ test('itemprop logo img reuses the itemprop search', async t => {
   const searches = []
   let dom
   await require('metascraper')([
-    { capture: [({ htmlDom }) => (dom = htmlDom) && undefined] }
+    {
+      capture: [
+        ({ htmlDom }) => {
+          dom = htmlDom
+        }
+      ]
+    }
   ])({
     url: PAGE_URL,
     html: '<div itemprop="logo"><img src="nested.png"></div>'

@@ -488,7 +488,13 @@ test('msapplication meta selectors reuse the meta search', async t => {
   const searches = []
   let dom
   await require('metascraper')([
-    { capture: [({ htmlDom }) => (dom = htmlDom) && undefined] }
+    {
+      capture: [
+        ({ htmlDom }) => {
+          dom = htmlDom
+        }
+      ]
+    }
   ])({
     url,
     html: createHtml([
