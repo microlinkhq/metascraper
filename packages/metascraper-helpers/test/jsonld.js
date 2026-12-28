@@ -808,3 +808,36 @@ test('a shared integer key does not reserve slots in every first @graph item', t
     t.is(items.length, 20000)
   }
 })
+
+test('a shared field is found when the first @graph item is not an object, next to an integer key', t => {
+  for (const first of [null, 1, true]) {
+    const $ = toIntegerKeyBlock('d', { 1000: 0 }, [first, { name: 'Later' }])
+    t.is($jsonld('name')($), 'Shared')
+  }
+})
+
+test('a shared field written into a first @graph object is an ordinary property', t => {
+  const $ = toIntegerKeyBlock('d', { 1000: 0 }, [{}])
+  const [first] = jsonld($)
+  const ordinary = { writable: true, enumerable: true, configurable: true }
+  t.deepEqual(Object.getOwnPropertyDescriptor(first, 'name'), {
+    value: 'Shared',
+    ...ordinary
+  })
+  t.deepEqual(Object.getOwnPropertyDescriptor(first, '1000'), {
+    value: 0,
+    ...ordinary,
+    configurable: false
+  })
+})
+
+test('a shared nested value wins over one of a first @graph object in a large block', t => {
+  for (const length of [10, 60000]) {
+    const about = { sku: 'shared', text: 'x'.repeat(length) }
+    const json = JSON.stringify({
+      about,
+      '@graph': [{ offers: { sku: 'first' } }]
+    })
+    t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'shared')
+  }
+})
