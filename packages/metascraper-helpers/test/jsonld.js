@@ -891,3 +891,9 @@ for (const [shape, deep] of Object.entries(DEEPLY_NESTED)) {
     })
   }
 }
+
+test('a shared value with more matches than a call takes arguments is searched', t => {
+  const list = Array.from({ length: 300000 }, () => ({ sku: 'wide' }))
+  const $ = toSharedBlock('d', [{}], { list, 1000: 0 })
+  t.is($jsonld('sku')($), 'wide')
+})

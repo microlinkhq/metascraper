@@ -149,12 +149,9 @@ function searchSchemaResults (data, props, isExact, depth = 0) {
       if (result.length > 0) return result
     }
     if (!isExact) {
-      const nested = []
-      for (const key of Object.keys(data)) {
-        if (key.startsWith('@')) continue
-        nested.push(...searchSchemaResults(data[key], props, false, depth + 1))
-      }
-      return nested
+      return Object.keys(data)
+        .filter(key => !key.startsWith('@'))
+        .flatMap(key => searchSchemaResults(data[key], props, false, depth + 1))
     }
     return []
   }
