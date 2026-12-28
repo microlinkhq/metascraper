@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.7](https://github.com/microlinkhq/metascraper/packages/metascraper-author/compare/v7.0.6...v7.0.7) (2026-12-28)
+
+### Performance Improvements
+
+* search the document once for its meta and itemprop tags ([#989](https://github.com/microlinkhq/metascraper/packages/metascraper-author/issues/989)) ([f988758](https://github.com/microlinkhq/metascraper/packages/metascraper-author/commit/f988758d850d01c002d7c9bc6df61725f3bbd386))
+
 ## [7.0.6](https://github.com/microlinkhq/metascraper/packages/metascraper-author/compare/v7.0.5...v7.0.6) (2026-12-28)
 
 **Note:** Version bump only for package metascraper-author
