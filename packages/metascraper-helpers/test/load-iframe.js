@@ -522,7 +522,7 @@ test.serial('never picks an iframe or a base inside a template', async t => {
 })
 
 test.serial('a slow document never blocks the main thread', async t => {
-  const body = '<span>'.repeat(3000) + '</x>'.repeat(150000)
+  const body = '<span>'.repeat(3000) + '</x>'.repeat(50000)
   const origin = await serve(t, { '/': { body } })
   const $ = cheerio.load(`<iframe src="${origin}/"></iframe>`)
   const histogram = monitorEventLoopDelay()
@@ -533,7 +533,7 @@ test.serial('a slow document never blocks the main thread', async t => {
   await new Promise(resolve => setTimeout(resolve, 50))
   histogram.disable()
   t.is($iframe('span').length, 3000)
-  t.true(histogram.max / 1e6 < 1000)
+  t.true(histogram.max / 1e6 < 500)
 })
 
 test.serial('finds the iframe of a large page', async t => {
