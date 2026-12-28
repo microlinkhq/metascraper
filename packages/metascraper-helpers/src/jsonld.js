@@ -58,8 +58,8 @@ const createMergeGraph = () => {
       return graph.map(item => ({ ...props, ...item }))
     }
     const [first, ...rest] = graph
-    if (isList(first)) return [...graph, props]
-    return [{ ...props, ...first }, ...rest, props]
+    const head = isList(first) ? [first, props] : [{ ...props, ...first }]
+    return [...head, ...rest, props]
   }
 }
 

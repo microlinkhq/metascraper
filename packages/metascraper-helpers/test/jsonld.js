@@ -619,7 +619,8 @@ test('a shared field is found when the first item of a large @graph blanks it', 
 
 test('an empty @graph has no items after a large one', t => {
   const $ = cheerio.load(
-    toHtml(toGraph(toFields(1000), 1000)) + toHtml('{"name":"hidden","@graph":[]}')
+    toHtml(toGraph(toFields(1000), 1000)) +
+      toHtml('{"name":"hidden","@graph":[]}')
   )
   t.false(jsonld($).some(({ name }) => name === 'hidden'))
 })
@@ -635,4 +636,62 @@ test('shared fields are copied into every item of an ordinary @graph', t => {
   const items = jsonld(cheerio.load(toHtml(toGraph(toFields(10), 100))))
   t.is(items.length, 101)
   t.true(items.every(({ headline }) => headline === 'shared'))
+})
+
+const toSharedBlock = (description, graph, name = 'Shared') =>
+  cheerio.load(toHtml(JSON.stringify({ name, description, '@graph': graph })))
+
+for (const [name, first] of Object.entries({
+  string: 'first-is-a-string',
+  list: ['first-is-a-list']
+})) {
+  test(`a shared field wins at any size when the first @graph item is a ${name}`, t => {
+    for (const length of [10, 60000]) {
+      const $ = toSharedBlock('d'.repeat(length), [
+        first,
+        { name: 'Later item', url: 'https://example.com' }
+      ])
+      t.is($jsonld('name')($), 'Shared')
+      t.is($jsonld('url')($), 'https://example.com')
+    }
+  })
+
+  test(`an empty shared field stays empty at any size when the first @graph item is a ${name}`, t => {
+    for (const length of [10, 60000]) {
+      const $ = toSharedBlock(
+        'd'.repeat(length),
+        [first, { about: { name: 'Nested' } }],
+        ''
+      )
+      t.is($jsonld('name')($), '')
+    }
+  })
+}
+
+test('the own field of a first @graph object wins over a shared one at any size', t => {
+  for (const length of [10, 60000]) {
+    const $ = toSharedBlock('d'.repeat(length), [
+      { name: 'First item' },
+      { name: 'Later item' }
+    ])
+    t.is($jsonld('name')($), 'First item')
+  }
+})
+
+test('a value nested in a first @graph list wins over a shared nested one at any size', t => {
+  for (const length of [10, 60000]) {
+    const about = { sku: 'shared', text: 'x'.repeat(length) }
+    const json = JSON.stringify({ about, '@graph': [[{ sku: 'first' }], {}] })
+    t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'first')
+  }
+})
+
+test('a shared field blanked by a first @graph object stays hidden in it at any size', t => {
+  for (const length of [10, 60000]) {
+    const $ = toSharedBlock('d'.repeat(length), [
+      { name: '' },
+      { name: 'Later item' }
+    ])
+    t.is($jsonld('name')($), 'Later item')
+  }
 })
