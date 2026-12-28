@@ -687,3 +687,13 @@ test('a value nested in a first @graph list wins over a shared nested one at any
     t.is($jsonld('sku')(cheerio.load(toHtml(json))), 'first')
   }
 })
+
+test('a shared field blanked by a first @graph object stays hidden in it at any size', t => {
+  for (const length of [10, 60000]) {
+    const $ = toSharedBlock('d'.repeat(length), [
+      { name: '' },
+      { name: 'Later item' }
+    ])
+    t.is($jsonld('name')($), 'Later item')
+  }
+})
