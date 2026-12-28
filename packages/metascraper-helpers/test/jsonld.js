@@ -695,3 +695,65 @@ test('a shared field blanked by a first @graph object stays hidden in it at any 
     t.is($jsonld('name')($), 'Later item')
   }
 })
+
+const toIntegerKeyBlock = (description, shared, graph) =>
+  cheerio.load(
+    toHtml(
+      JSON.stringify({
+        name: 'Shared',
+        description,
+        ...shared,
+        '@graph': graph
+      })
+    )
+  )
+
+for (const [shape, { first, shared }] of Object.entries({
+  'a string, with an integer key in the shared block': {
+    first: 'first-is-a-string',
+    shared: { 1000: 0 }
+  },
+  'a list, with an integer key in the shared block': {
+    first: ['first-is-a-list'],
+    shared: { 1000: 0 }
+  },
+  'an object, with an integer key in the shared block': {
+    first: { url: 'https://example.com/first' },
+    shared: { 1000: 0 }
+  },
+  'an object with an integer key': {
+    first: { 1000: 0 },
+    shared: {}
+  }
+})) {
+  test(`a shared field wins over a later item when the first @graph item is ${shape}`, t => {
+    for (const length of [10, 60000]) {
+      const $ = toIntegerKeyBlock('d'.repeat(length), shared, [
+        first,
+        { name: 'Later item', sku: 'later' }
+      ])
+      t.is($jsonld('name')($), 'Shared')
+      t.is($jsonld('sku')($), 'later')
+    }
+  })
+}
+
+test('a shared field wins when only a later @graph item has an integer key', t => {
+  for (const length of [10, 60000]) {
+    const $ = toIntegerKeyBlock('d'.repeat(length), {}, [
+      'first-is-a-string',
+      { 1000: 0, name: 'Later item' }
+    ])
+    t.is($jsonld('name')($), 'Shared')
+  }
+})
+
+test('the own field of a first @graph object wins over a shared one next to an integer key', t => {
+  for (const length of [10, 60000]) {
+    const $ = toIntegerKeyBlock('d'.repeat(length), { 1000: 0 }, [
+      { name: 'First item' },
+      { name: 'Later item' }
+    ])
+    t.is($jsonld('name')($), 'First item')
+  }
+})

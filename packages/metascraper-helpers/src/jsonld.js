@@ -52,12 +52,12 @@ const createMergeGraph = () => {
   let copiedCharacters = 0
   return (props, graph) => {
     if (graph.length === 0) return []
-    if ([props, ...graph].some(hasIntegerKey)) return [...graph, props]
+    const [first, ...rest] = graph
+    if ([props, ...graph].some(hasIntegerKey)) return [first, props, ...rest]
     copiedCharacters += countCopied(props, graph)
     if (copiedCharacters <= MAX_COPIED_CHARACTERS) {
       return graph.map(item => ({ ...props, ...item }))
     }
-    const [first, ...rest] = graph
     const head = isList(first) ? [first, props] : [{ ...props, ...first }]
     return [...head, ...rest, props]
   }
