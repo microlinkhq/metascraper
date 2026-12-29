@@ -26,6 +26,8 @@ Type: `object`
 
 Any option provided here will be passed to [got 16](https://github.com/sindresorhus/got#documentation). `timeout` and `retry` are objects there, and got refuses an option it does not know, which leaves the fields that need the request empty.
 
+A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. Pass an `agent` or a `dnsLookup` of your own to decide which addresses are allowed; it then replaces this check.
+
 ##### keyvOpts
 
 Type: `object`

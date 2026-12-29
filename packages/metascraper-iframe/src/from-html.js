@@ -1,6 +1,10 @@
 'use strict'
 
-const { normalizeUrl, memoizeOne } = require('@metascraper/helpers')
+const {
+  normalizeUrl,
+  memoizeOne,
+  publicGotOptions
+} = require('@metascraper/helpers')
 const { forEach, get } = require('lodash')
 const pReflect = require('p-reflect').default
 const got = require('got').default
@@ -40,7 +44,9 @@ const fromHTML =
     async ({ htmlDom, url, iframe }) => {
       const oembedUrl = getOembedUrl(url, htmlDom, iframe)
       if (!oembedUrl) return
-      const { value } = await pReflect(got(oembedUrl, gotOpts).json())
+      const { value } = await pReflect(
+        got(oembedUrl, publicGotOptions(gotOpts)).json()
+      )
       return get(value, 'html')
     }
 

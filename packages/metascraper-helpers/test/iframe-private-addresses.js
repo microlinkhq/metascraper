@@ -1,28 +1,14 @@
 'use strict'
 
 const cheerio = require('cheerio')
-const { once } = require('events')
-const http = require('http')
 const test = require('ava').default
 
 const { defaultGetIframe, loadIframe } = require('..')
+const listen = require('./helpers/listen')
 
 const PAGE_URL = 'https://example.com'
 const ALLOWED_ADDRESS = '127.0.0.1'
 const REFUSED_ADDRESS = '::1'
-
-const listen = async (t, address, handler) => {
-  const server = http.createServer(handler)
-  let connections = 0
-  server.on('connection', () => connections++)
-  server.listen(0, address)
-  await once(server, 'listening')
-  t.teardown(() => {
-    server.close()
-    server.closeAllConnections()
-  })
-  return { port: server.address().port, connections: () => connections }
-}
 
 const servePage = (_, res) => {
   res.setHeader('content-type', 'text/html')

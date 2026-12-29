@@ -73,5 +73,10 @@
       "module": "node16"
     },
     "directory": "test/types"
+  },
+  "ava": {
+    "nodeArguments": [
+      "--require=../metascraper-helpers/test/helpers/allow-loopback.js"
+    ]
   }
 }

@@ -43,6 +43,7 @@ const PUBLIC_EXPORTS = [
   'normalizeUrl',
   'parseUrl',
   'protocol',
+  'publicGotOptions',
   'publisher',
   'reuseSearches',
   'sanetizeUrl',
