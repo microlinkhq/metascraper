@@ -81,6 +81,10 @@ const run = async (url, flags, opts) => {
 }
 ```
 
+## Private addresses
+
+yt-dlp makes its own requests. It follows redirects and embedded players to any address, including private and loopback ones, and this package does not check them. If you run it on URLs you do not trust, block private addresses in the network it runs in, or use [`args`](#args) to set `flags.proxy` to a proxy that refuses them.
+
 ## License
 
 **metascraper-media-provider** © [Microlink](https://microlink.io), released under the [MIT](https://github.com/microlinkhq/metascraper/blob/master/LICENSE.md) License.<br>
