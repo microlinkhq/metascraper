@@ -56,6 +56,9 @@
     "files": [
       "test/**/*.js",
       "!test/helpers.js"
+    ],
+    "nodeArguments": [
+      "--require=../metascraper-helpers/test/helpers/allow-loopback.js"
     ]
   }
 }

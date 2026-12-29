@@ -10,9 +10,17 @@ const {
   literalAddresses
 } = require('@kikobeats/got-guard')
 
-const agent = {
-  http: new http.Agent({ keepAlive: true }),
-  https: new https.Agent({ keepAlive: true })
+const IDLE_SOCKET_TIMEOUT = 5000
+
+const AGENT_OPTIONS = {
+  keepAlive: true,
+  scheduling: 'lifo',
+  timeout: IDLE_SOCKET_TIMEOUT
+}
+
+const publicAgent = {
+  http: new http.Agent(AGENT_OPTIONS),
+  https: new https.Agent(AGENT_OPTIONS)
 }
 
 const refusePrivateLiteral = ({ url }) => {
@@ -27,14 +35,20 @@ const toLookup = dnsCache =>
     : dns.lookup
 
 const controlsConnections = ({ agent, dnsLookup } = {}) =>
-  Boolean(agent || dnsLookup)
+  Boolean(dnsLookup || (agent?.http && agent.https))
+
+const withPublicAgent = ({ http, https, ...agent } = {}) => ({
+  ...agent,
+  http: http || publicAgent.http,
+  https: https || publicAgent.https
+})
 
 module.exports = gotOpts => {
   if (controlsConnections(gotOpts)) return gotOpts
-  const { dnsCache, hooks, ...options } = gotOpts ?? {}
+  const { agent, dnsCache, hooks, ...options } = gotOpts ?? {}
   return {
     ...options,
-    agent,
+    agent: withPublicAgent(agent || undefined),
     dnsLookup: createLookup(toLookup(dnsCache)),
     hooks: {
       ...hooks,

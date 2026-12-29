@@ -1,10 +1,15 @@
 'use strict'
 
 const dns = require('dns')
+const http = require('http')
+const https = require('https')
 const { promisify } = require('util')
+const { setTimeout } = require('timers/promises')
+const got = require('got').default
 const test = require('ava').default
 
 const { publicGotOptions } = require('..')
+const listen = require('./helpers/listen')
 
 const lookupWith = options =>
   promisify(publicGotOptions(options).dnsLookup)('example.com', { all: true })
@@ -14,9 +19,45 @@ const answering = address => ({
 })
 
 test('leaves the options of a caller that controls its connections', t => {
-  for (const options of [{ agent: {} }, { dnsLookup: dns.lookup }]) {
+  const agent = { http: new http.Agent(), https: new https.Agent() }
+  for (const options of [{ agent }, { dnsLookup: dns.lookup }]) {
     t.is(publicGotOptions(options), options)
   }
+})
+
+for (const [name, agent] of Object.entries({
+  empty: {},
+  undefined: { http: undefined, https: undefined },
+  disabled: { http: false, https: false },
+  'http2 only': { http2: undefined },
+  'https only': { https: new https.Agent() },
+  'http only': { http: new http.Agent() },
+  false: false
+})) {
+  test(`checks the address when the agent leaves a protocol out: ${name}`, async t => {
+    const server = await listen(t, 'localhost', (_, res) => res.end('internal'))
+    const options = publicGotOptions({ agent, retry: { limit: 0 } })
+    for (const host of ['localhost', '[::1]']) {
+      await t.throwsAsync(got(`http://${host}:${server.port}`, options), {
+        code: 'ERESERVEDADDRESSRANGE'
+      })
+    }
+    t.is(server.connections(), 0)
+  })
+}
+
+test('keeps the agent of the protocol the caller controls', t => {
+  const agent = { https: new https.Agent() }
+  t.is(publicGotOptions({ agent }).agent.https, agent.https)
+})
+
+test('closes a socket the server leaves idle', async t => {
+  const server = await listen(t, '127.0.0.1', (_, res) => res.end('ok'))
+  server.keepIdleConnections()
+  await got(`http://127.0.0.1:${server.port}`, publicGotOptions())
+  t.is(await server.openConnections(), 1)
+  await setTimeout(6500)
+  t.is(await server.openConnections(), 0)
 })
 
 test('keeps the other options and runs its hook last', t => {

@@ -67,6 +67,18 @@ const metascraper = require('metascraper')([
 
 The same seam takes a [DNS over HTTPS](https://datatracker.ietf.org/doc/html/rfc8484) resolver, so the lookup leaves through the same egress as the rest of your traffic. [bimi-url](https://github.com/kikobeats/bimi-url#resolvetxt) has that example.
 
+##### gotOpts
+
+Type: `object`
+
+The options of the request that checks the logo, passed to [got 16](https://github.com/sindresorhus/got#documentation).
+
+A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. To decide yourself which addresses are allowed, pass a `dnsLookup`, or an `agent` with both `http` and `https`; either replaces this check.
+
+The check needs its own `agent`, so requests use HTTP/1.1 even with `http2: true`, `NODE_USE_ENV_PROXY` is not read, and `dnsCache: true` does not cache. Behind a proxy, pass its `agent`. To cache DNS answers, pass a [cacheable-lookup](https://github.com/szmarczak/cacheable-lookup) instance as `dnsCache`.
+
+The re-exported functions below do not add this check.
+
 `createGetLogo`, `resolveLogoUrl` and `toLogoUrl` are re-exported from `bimi-url` for use outside a metascraper rule.
 
 ## License
