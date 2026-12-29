@@ -73,9 +73,9 @@ Type: `object`
 
 The options of the request that checks the logo, passed to [got 16](https://github.com/sindresorhus/got#documentation).
 
-A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. To decide yourself which addresses are allowed, pass a `dnsLookup`, a `createConnection`, or an `agent` with both `http` and `https`; any of them replaces this check.
+A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. To decide yourself which addresses are allowed, pass a `dnsLookup`, a `createConnection` or an `agent`; any of them replaces this check. An `agent` replaces it only for the protocols it holds, `http` or `https`, so do not share that agent with requests to your internal services.
 
-The check needs its own `agent`, so these requests use HTTP/1.1 even with `http2: true`, `NODE_USE_ENV_PROXY` is not read, and `dnsCache: true` does not cache. Behind a proxy, pass its `agent`: the proxy then resolves the names, so it has to refuse the private ones. Unix sockets are never requested, even with `enableUnixSockets: true`. To cache DNS answers, pass a [cacheable-lookup](https://github.com/szmarczak/cacheable-lookup) instance as `dnsCache`.
+The check needs its own `agent`, so these requests use HTTP/1.1 even with `http2: true`, `NODE_USE_ENV_PROXY` is not read, and `dnsCache: true` does not cache. Behind a proxy, pass its `agent`: the proxy then resolves the names, so it has to refuse the private ones. `enableUnixSockets: true` has no effect. To cache DNS answers, pass a [cacheable-lookup](https://github.com/szmarczak/cacheable-lookup) instance as `dnsCache`.
 
 The re-exported functions below do not add this check.
 
