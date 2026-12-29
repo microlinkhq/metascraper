@@ -75,6 +75,7 @@ const serve = async (t, routes, requested = []) => {
 }
 
 const PRELOAD_PATH = path.resolve(__dirname, 'helpers/worker-preload.js')
+const ALLOW_LOOPBACK_PATH = path.resolve(__dirname, 'helpers/allow-loopback.js')
 
 const CHILD_SCRIPT = `
   const cheerio = require('cheerio')
@@ -97,7 +98,15 @@ const loadInChild = async ({
 }) => {
   const child = spawn(
     process.execPath,
-    [...nodeOptions, '--require', PRELOAD_PATH, '-e', CHILD_SCRIPT],
+    [
+      ...nodeOptions,
+      '--require',
+      PRELOAD_PATH,
+      '--require',
+      ALLOW_LOOPBACK_PATH,
+      '-e',
+      CHILD_SCRIPT
+    ],
     {
       cwd: path.resolve(__dirname, '..'),
       stdio: ['ignore', 'pipe', 'inherit'],

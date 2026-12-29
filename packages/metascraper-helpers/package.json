@@ -31,6 +31,7 @@
   ],
   "dependencies": {
     "@exodus/bytes": "~1.16.0",
+    "@kikobeats/got-guard": "~1.0.0",
     "audio-extensions": "0.0.0",
     "cheerio": "~1.2.0",
     "chrono-node": "~2.10.2",
@@ -56,6 +57,7 @@
     "re2": "~1.27.0",
     "tlds": "~1.261.0",
     "tldts": "~7.6.1",
+    "undici": "~8.14.1",
     "video-extensions": "2"
   },
   "devDependencies": {
@@ -76,5 +78,14 @@
   "license": "MIT",
   "publishConfig": {
     "access": "public"
+  },
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/helpers/**"
+    ],
+    "nodeArguments": [
+      "--require=./test/helpers/allow-loopback.js"
+    ]
   }
 }

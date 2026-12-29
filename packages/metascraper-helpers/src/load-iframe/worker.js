@@ -7,6 +7,7 @@ const { legacyHookDecode } = require('@exodus/bytes/encoding.js')
 const sniffEncoding = require('html-encoding-sniffer')
 
 const { MAX_DOCUMENT_BYTES, documentSize } = require('./document-size')
+const publicFetch = require('./public-fetch')
 
 const MAX_SERIALIZATIONS = 4
 
@@ -67,7 +68,7 @@ const toStableHtml = text => {
 }
 
 const fetchHtml = async (url, { referrer, userAgent, signal }) => {
-  const response = await fetch(url, {
+  const response = await publicFetch(url, {
     signal,
     referrer,
     referrerPolicy: 'unsafe-url',

@@ -23,7 +23,9 @@ $ npm install metascraper-audio --save
 ##### getIframe
 
 Type: `function`<br>
-Default: loads the iframe in a worker, up to 5 MB, without running its scripts
+Default: loads the iframe in a worker, up to 5 MB, without running its scripts and only from public addresses
+
+An iframe on a private, loopback or link-local address, or one that redirects there, gives no result, so a scraped page cannot reach your internal network. To read players hosted on your own network, pass a `getIframe` that allows them.
 
 A player that sets its media address by script gives no result with the default. To support one, pass a `getIframe` that renders the page in an isolated browser. Never run the scripts of a page with jsdom: it is not a sandbox, so they can reach Node.js.
 
