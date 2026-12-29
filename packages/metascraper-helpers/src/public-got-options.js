@@ -23,10 +23,12 @@ const publicAgent = {
   https: new https.Agent(AGENT_OPTIONS)
 }
 
-const refusePrivateLiteral = ({ url }) => {
-  if (literalAddresses(url.hostname)?.some(address => isReserved(address))) {
-    throw new ReservedAddressRangeError({ url: url.hostname })
+const requirePublicAddress = dnsLookup => options => {
+  const { hostname } = options.url
+  if (literalAddresses(hostname)?.some(address => isReserved(address))) {
+    throw new ReservedAddressRangeError({ url: hostname })
   }
+  options.dnsLookup = dnsLookup
 }
 
 const toLookup = dnsCache =>
@@ -34,8 +36,12 @@ const toLookup = dnsCache =>
     ? dnsCache.lookup.bind(dnsCache)
     : dns.lookup
 
-const controlsConnections = ({ agent, dnsLookup } = {}) =>
-  Boolean(dnsLookup || (agent?.http && agent.https))
+const controlsConnections = gotOpts =>
+  Boolean(
+    gotOpts?.dnsLookup ||
+      gotOpts?.createConnection ||
+      (gotOpts?.agent?.http && gotOpts.agent.https)
+  )
 
 const withPublicAgent = ({ http, https, ...agent } = {}) => ({
   ...agent,
@@ -46,13 +52,18 @@ const withPublicAgent = ({ http, https, ...agent } = {}) => ({
 module.exports = gotOpts => {
   if (controlsConnections(gotOpts)) return gotOpts
   const { agent, dnsCache, hooks, ...options } = gotOpts ?? {}
+  const dnsLookup = createLookup(toLookup(dnsCache))
   return {
     ...options,
     agent: withPublicAgent(agent || undefined),
-    dnsLookup: createLookup(toLookup(dnsCache)),
+    dnsLookup,
+    enableUnixSockets: false,
     hooks: {
       ...hooks,
-      beforeRequest: [...(hooks?.beforeRequest ?? []), refusePrivateLiteral]
+      beforeRequest: [
+        ...(hooks?.beforeRequest ?? []),
+        requirePublicAddress(dnsLookup)
+      ]
     }
   }
 }

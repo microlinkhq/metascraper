@@ -27,7 +27,8 @@ test.serial(
     }
     net.Socket.prototype.connect = function (...args) {
       const [options] = Array.isArray(args[0]) ? args[0] : args
-      options.lookup(options.host, { all: true }, error => {
+      const resolve = options.lookup ?? dns.lookup
+      resolve(options.host, { all: true }, error => {
         if (!error) connections++
         this.destroy(error ?? new Error('stubbed connection'))
       })

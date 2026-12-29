@@ -1,8 +1,11 @@
 'use strict'
 
+const { once } = require('events')
 const dns = require('dns')
 const http = require('http')
 const https = require('https')
+const os = require('os')
+const path = require('path')
 const { promisify } = require('util')
 const { setTimeout } = require('timers/promises')
 const got = require('got').default
@@ -20,7 +23,11 @@ const answering = address => ({
 
 test('leaves the options of a caller that controls its connections', t => {
   const agent = { http: new http.Agent(), https: new https.Agent() }
-  for (const options of [{ agent }, { dnsLookup: dns.lookup }]) {
+  for (const options of [
+    { agent },
+    { dnsLookup: dns.lookup },
+    { createConnection: () => {} }
+  ]) {
     t.is(publicGotOptions(options), options)
   }
 })
@@ -36,15 +43,59 @@ for (const [name, agent] of Object.entries({
 })) {
   test(`checks the address when the agent leaves a protocol out: ${name}`, async t => {
     const server = await listen(t, 'localhost', (_, res) => res.end('internal'))
+    const url = `http://localhost:${server.port}`
+    await got(url)
     const options = publicGotOptions({ agent, retry: { limit: 0 } })
-    for (const host of ['localhost', '[::1]']) {
-      await t.throwsAsync(got(`http://${host}:${server.port}`, options), {
+    for (const target of [url, `http://[::1]:${server.port}`]) {
+      await t.throwsAsync(got(target, options), {
         code: 'ERESERVEDADDRESSRANGE'
       })
     }
+    t.is(server.requests(), 1)
+  })
+}
+
+for (const protocol of ['http', 'https']) {
+  test(`fills in the ${protocol} agent the caller leaves out`, t => {
+    const { agent } = publicGotOptions({ agent: { [protocol]: undefined } })
+    t.is(agent[protocol], publicGotOptions().agent[protocol])
+    t.truthy(agent[protocol])
+  })
+}
+
+for (const hook of ['init', 'beforeRequest']) {
+  test(`checks the address when an ${hook} hook replaces the lookup`, async t => {
+    const server = await listen(t, 'localhost', (_, res) => res.end('internal'))
+    const useOwnLookup = options => {
+      options.dnsLookup = dns.lookup
+    }
+    const options = publicGotOptions({
+      hooks: { [hook]: [useOwnLookup] },
+      retry: { limit: 0 }
+    })
+    await t.throwsAsync(got(`http://localhost:${server.port}`, options), {
+      code: 'ERESERVEDADDRESSRANGE'
+    })
     t.is(server.connections(), 0)
   })
 }
+
+test('accepts null as no options', t => {
+  t.is(typeof publicGotOptions(null).dnsLookup, 'function')
+})
+
+test('never reaches a unix socket', async t => {
+  const socket = path.join(os.tmpdir(), `metascraper-${process.pid}.sock`)
+  const server = http.createServer((_, res) => res.end('internal'))
+  server.listen(socket)
+  await once(server, 'listening')
+  t.teardown(() => server.close())
+  const url = `http://unix${socket}:/`
+  t.is((await got(url, { enableUnixSockets: true })).body, 'internal')
+  await t.throwsAsync(got(url, publicGotOptions({ enableUnixSockets: true })), {
+    message: /UNIX/i
+  })
+})
 
 test('keeps the agent of the protocol the caller controls', t => {
   const agent = { https: new https.Agent() }
