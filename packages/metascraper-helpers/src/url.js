@@ -165,7 +165,11 @@ const url = (value, { url = '' } = {}) => {
   let sanitizedValue = value
   if (value.startsWith('data:')) {
     if (!dataUri.test(value)) return undefined
-    const [header, data] = value.split(',')
+    // Only the first comma separates the header from the data; any
+    // further commas are part of the payload (e.g. `data:text/plain,a,b`).
+    const commaIndex = value.indexOf(',')
+    const header = value.slice(0, commaIndex)
+    const data = value.slice(commaIndex + 1)
     const cleanData = data.replace(/\s+/g, '')
     sanitizedValue = `${header},${cleanData}`
   }
