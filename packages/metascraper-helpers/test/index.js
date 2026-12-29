@@ -247,6 +247,11 @@ test('.url', t => {
     ),
     'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
   )
+  t.is(url('data:text/plain,hello,world'), 'data:text/plain,hello,world')
+  t.is(
+    url('data:image/svg+xml,%3Csvg%3E%3Ctext%3Ea,b%3C/text%3E%3C/svg%3E'),
+    'data:image/svg+xml,%3Csvg%3E%3Ctext%3Ea,b%3C/text%3E%3C/svg%3E'
+  )
   t.is(
     url('magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a', {
       url: 'https://kikobeats.com/'
