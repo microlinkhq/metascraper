@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.10](https://github.com/microlinkhq/metascraper/compare/v7.0.9...v7.0.10) (2026-12-30)
+
+### Bug Fixes
+
+* **helpers:** read dates correctly with chrono-node 2.10.4 ([#997](https://github.com/microlinkhq/metascraper/issues/997)) ([4090450](https://github.com/microlinkhq/metascraper/commit/4090450ff4778e9319ab24766a70abf7cdc6f0a1))
+
 ## [7.0.9](https://github.com/microlinkhq/metascraper/compare/v7.0.8...v7.0.9) (2026-12-28)
 
 ### Bug Fixes
