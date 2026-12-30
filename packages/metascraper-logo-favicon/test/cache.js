@@ -5,7 +5,13 @@ const test = require('ava').default
 const createRules = require('..')
 const { routeTo, runServer } = require('./helpers')
 
-const { createFavicon, createGetLogo, google, resolveFaviconUrl } = createRules
+const {
+  createFavicon,
+  createGetLogo,
+  google,
+  resolveFaviconUrl,
+  resolveFaviconUrlOrThrow
+} = createRules
 
 const REQUEST_TIMEOUT = 3000
 
@@ -206,6 +212,27 @@ test('look the icon up again when a custom `resolveFaviconUrl` throws', async t 
   t.is(await getLogo(), undefined)
   isDown = false
   t.is(await getLogo(), ICO)
+})
+
+test('look the icon up again when a function around `resolveFaviconUrlOrThrow` failed', async t => {
+  const { site, getLogo } = await setup(t, status(503), {
+    resolveFaviconUrl: async (...args) => resolveFaviconUrlOrThrow(...args)
+  })
+
+  t.is(await getLogo(), undefined)
+  site.handler = icon
+  t.is(await getLogo(), ICO)
+})
+
+test('cache the absence a function around `resolveFaviconUrlOrThrow` answered', async t => {
+  const { site, getLogo } = await setup(t, status(404), {
+    resolveFaviconUrl: async (...args) => resolveFaviconUrlOrThrow(...args)
+  })
+
+  t.is(await getLogo(), undefined)
+  site.handler = icon
+  t.is(await getLogo(), undefined)
+  t.deepEqual(site.requests, [ICO, PNG])
 })
 
 test('try the next <link> icon when a custom `resolveFaviconUrl` throws', async t => {

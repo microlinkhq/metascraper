@@ -98,7 +98,18 @@ const resolveFaviconUrl = async (faviconUrl, contentTypes) => {
 }
 ```
 
-Only the default, used as is, tells the two apart. Calling `require('metascraper-logo-favicon').resolveFaviconUrl` from your own function returns `undefined` for a failed download too.
+To add a check of your own to the default, call `resolveFaviconUrlOrThrow`, which throws when the download failed:
+
+```js
+const { resolveFaviconUrlOrThrow } = require('metascraper-logo-favicon')
+
+const resolveFaviconUrl = async (...args) => {
+  const response = await resolveFaviconUrlOrThrow(...args)
+  return response?.url.includes('placeholder') ? undefined : response
+}
+```
+
+The exported `resolveFaviconUrl` returns `undefined` for a failed download too, so an absence is cached when your function calls that one.
 
 ##### rootFavicon
 

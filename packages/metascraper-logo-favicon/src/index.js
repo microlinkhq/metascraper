@@ -352,3 +352,4 @@ module.exports.createRootFavicon = createRootFavicon
 module.exports.createGetLogo = createGetLogo
 module.exports.pickBiggerSize = pickBiggerSize
 module.exports.resolveFaviconUrl = defaultResolveFaviconUrl
+module.exports.resolveFaviconUrlOrThrow = resolveOrReject
