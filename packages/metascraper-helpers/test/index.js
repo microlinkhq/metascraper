@@ -670,9 +670,47 @@ test('.date reads a day written with a dot', t => {
   t.is(date('Datum:6. August 2009'), '2009-08-06T12:00:00.000Z')
 })
 
+test('.date reads a day written with a dot and no year', t => {
+  const dateAt = value => withNow('2026-12-25T08:00:00.000Z', () => date(value))
+  t.is(dateAt('15. January'), '2027-01-15T12:00:00.000Z')
+  t.is(dateAt('31. May'), '2027-05-31T12:00:00.000Z')
+  t.is(dateAt('2. Jan'), '2027-01-02T12:00:00.000Z')
+  t.is(dateAt('5. June, 10:39 Uhr'), '2027-06-05T10:39:00.000Z')
+  t.is(dateAt('5. June 10:39'), '2027-06-05T10:39:00.000Z')
+  t.is(dateAt('5. June 5pm'), '2027-06-05T17:00:00.000Z')
+  t.is(dateAt('5. June 5 p.m.'), '2027-06-05T17:00:00.000Z')
+  t.is(dateAt('14:05, 6. August'), '2026-08-06T14:05:00.000Z')
+  t.is(dateAt('5. und 7. August'), '2026-08-05T12:00:00.000Z')
+  t.is(dateAt('30. May und 2. June'), '2027-05-30T12:00:00.000Z')
+  for (const word of ['at', 'by', 'from', 'in', 'on', 'um', 'kl', 'bis']) {
+    const value = `5. May ${word} them`
+    t.is(dateAt(value), '2027-05-05T12:00:00.000Z', value)
+  }
+})
+
+test('.date reads a year of two digits after a day with a dot', t => {
+  t.is(date('6. August 24'), '2024-08-06T12:00:00.000Z')
+  t.is(date('6. August 09'), '2009-08-06T12:00:00.000Z')
+  t.is(date('10. Jan. 24'), '2024-01-10T12:00:00.000Z')
+  t.is(date('6. August 24, 10:39 Uhr'), '2024-08-06T10:39:00.000Z')
+})
+
 test('.date does not read a list number as a day', t => {
   t.is(date('2. May I ask'), undefined)
+  t.is(date('2. may contain nuts'), undefined)
+  t.is(date('Chapters 1. and 2. May contain nuts'), undefined)
+  t.is(date('1. Jan van Eyck'), undefined)
+  t.is(date('3. Mar Vista'), undefined)
+  t.is(date('2. May I ask\n5. June 2019'), '2019-06-05T12:00:00.000Z')
+  withNow('2026-12-25T08:00:00.000Z', () => {
+    t.is(date('1. March 7'), '2027-03-07T12:00:00.000Z')
+    t.is(date('1. March 7th'), '2027-03-07T12:00:00.000Z')
+    t.is(date('1. March 7-9'), '2027-03-07T12:00:00.000Z')
+    t.is(date('1. March 17th'), '2027-03-17T12:00:00.000Z')
+    t.is(date('1. March 24-26'), '2027-03-24T12:00:00.000Z')
+  })
   t.is(date('12. - 5 May 2019'), '2019-05-05T12:00:00.000Z')
+  t.is(date('12. - 5th May 2019'), '2019-05-05T12:00:00.000Z')
   t.is(date('12. - Recap of 5. May 2019'), '2019-05-05T12:00:00.000Z')
   t.is(date('2. Marketing 2019'), undefined)
   t.is(date('News 1.\n- 2. May 2019'), '2019-05-02T12:00:00.000Z')
@@ -689,6 +727,7 @@ test('.date reads the first day of days written with a dot', t => {
     'through',
     'till',
     'and',
+    'or',
     'bis',
     'und',
     'til',
@@ -762,6 +801,9 @@ test('.date does not read the end of a time as a day', t => {
   t.is(date('14.05. May 2021'), '2021-05-01T14:05:00.000Z')
   t.is(date('14:05:06. May 2021'), '2021-05-01T14:05:06.000Z')
   t.is(date('12：06. August 2009'), '2009-08-01T12:06:00.000Z')
+  t.is(date('Published at 10:30. May 2021'), '2021-05-01T10:30:00.000Z')
+  t.is(date('10:30. - 5. May 2021'), '2021-05-05T12:00:00.000Z')
+  t.is(date('10:30., 5., 6. May 2021'), '2021-05-05T12:00:00.000Z')
 })
 
 test('.date ignores a day with a dot before a five digit number', t => {
