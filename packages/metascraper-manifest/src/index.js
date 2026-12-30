@@ -55,7 +55,7 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
         responseType: 'json',
         throwHttpErrors: true
       })
-      return withAbsoluteIconSrcs(manifest, url)
+      return withAbsoluteIconSrcs(manifest, url) || undefined
     } catch (error) {
       return isAbsent(error) ? undefined : FAILED_DOWNLOAD
     }

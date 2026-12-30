@@ -122,6 +122,7 @@ const ABSENCES = [
   ['a body that is not JSON', status(200, '<html></html>')],
   ['an empty body', status(200)],
   ['a JSON body that is null', status(200, 'null')],
+  ['a JSON body that is false', status(200, 'false')],
   ['a redirect loop', redirectLoop]
 ]
 
