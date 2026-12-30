@@ -31,6 +31,13 @@ const requirePublicAddress = dnsLookup => options => {
   options.dnsLookup = dnsLookup
 }
 
+const dropRedirectResponse = error => {
+  if (error.code === ReservedAddressRangeError.CODE) {
+    Object.defineProperty(error, 'response', { value: undefined })
+  }
+  return error
+}
+
 const toLookup = dnsCache =>
   typeof dnsCache?.lookup === 'function'
     ? dnsCache.lookup.bind(dnsCache)
@@ -63,7 +70,8 @@ module.exports = gotOpts => {
       beforeRequest: [
         ...(hooks?.beforeRequest ?? []),
         requirePublicAddress(dnsLookup)
-      ]
+      ],
+      beforeError: [dropRedirectResponse, ...(hooks?.beforeError ?? [])]
     }
   }
 }

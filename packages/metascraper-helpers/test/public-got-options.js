@@ -86,6 +86,47 @@ test('keeps the http2 agent of the caller', t => {
   t.is(agent.http2, false)
 })
 
+for (const [name, location] of Object.entries({
+  literal: 'http://[::1]:1/',
+  name: 'http://localhost:1/'
+})) {
+  test(`a refused redirect carries no response: ${name}`, async t => {
+    const server = await listen(t, '127.0.0.1', (_, res) => {
+      res.writeHead(302, { location })
+      res.end()
+    })
+    const seen = []
+    const options = publicGotOptions({
+      hooks: {
+        beforeError: [
+          error => {
+            seen.push(error.response)
+            return error
+          }
+        ]
+      },
+      retry: { limit: 0 }
+    })
+    const error = await t.throwsAsync(
+      got(`http://127.0.0.1:${server.port}`, options),
+      { code: 'ERESERVEDADDRESSRANGE' }
+    )
+    t.is(error.response, undefined)
+    t.deepEqual(seen, [undefined])
+  })
+}
+
+test('keeps the response of any other error', async t => {
+  const server = await listen(t, '127.0.0.1', (_, res) => {
+    res.writeHead(404)
+    res.end()
+  })
+  const error = await t.throwsAsync(
+    got(`http://127.0.0.1:${server.port}`, publicGotOptions())
+  )
+  t.is(error.response.statusCode, 404)
+})
+
 test('accepts null as no options', t => {
   t.is(typeof publicGotOptions(null).dnsLookup, 'function')
 })

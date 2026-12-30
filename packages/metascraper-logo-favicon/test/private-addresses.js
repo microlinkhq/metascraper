@@ -49,3 +49,29 @@ for (const [host, address] of [
     t.is(internal.connections(), 0)
   })
 }
+
+for (const location of ['http://[::1]:1/', 'http://localhost:1/']) {
+  test(`asks again after a redirect to a private address: ${location}`, async t => {
+    const redirector = await listen(t, ALLOWED_ADDRESS, (_, res) => {
+      res.writeHead(302, { location })
+      res.end()
+    })
+    const ttls = []
+    const store = new Map()
+    const set = store.set.bind(store)
+    store.set = (key, value, ttl) => {
+      ttls.push(ttl)
+      return set(key, value, ttl)
+    }
+    const getLogo = require('..').createGetLogo({
+      withFavicon: true,
+      withGoogle: false,
+      keyvOpts: { store }
+    })
+    t.is(
+      await getLogo(`http://${ALLOWED_ADDRESS}:${redirector.port}/`),
+      undefined
+    )
+    t.deepEqual(ttls, [5 * 60 * 1000])
+  })
+}
