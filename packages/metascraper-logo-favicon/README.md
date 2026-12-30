@@ -46,16 +46,16 @@ Type: `object`
 
 Any option provided here will passed to [@keyvhq/memoize#options](https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions).
 
-The icon found for a URL at `/favicon.ico`, `/favicon.png` or Google is cached, and so is its absence. A failed download is not cached as an absence, so the next call tries again:
+The icon found for a URL at `/favicon.ico`, `/favicon.png` or Google is cached, and so is its absence. A failed download is cached for 5 minutes at most, or for the `ttl` of the cache when that is shorter, so the icon is looked up again soon without asking a broken host on every call:
 
 | `/favicon.ico`, `/favicon.png` and Google | Cached |
 | ------ | ------ |
 | One of them has an icon, even if a previous one failed | the icon |
 | None has an icon: each one answered a status not listed below, such as `403`, `404` or `410`, or something other than an icon | the absence |
-| None has an icon, and one gave no answer: DNS, TLS, refused or reset connection, timeout | nothing |
-| None has an icon, and one answered `408`, `429` or `5xx` | nothing |
+| None has an icon, and one gave no answer: DNS, TLS, refused or reset connection, timeout | the absence, for 5 minutes |
+| None has an icon, and one answered `408`, `429` or `5xx` | the absence, for 5 minutes |
 
-While a host does not answer, every page that needs its favicon waits for the timeout of `/favicon.ico` and then for the one of `/favicon.png`, and a subdomain page waits for the ones of its root domain as well. Set `gotOpts.timeout` and `gotOpts.retry` to bound that wait.
+While a host does not answer, a page that needs its favicon waits, once every 5 minutes, for the timeout of `/favicon.ico` and then for the one of `/favicon.png`, and a subdomain page waits for the ones of its root domain as well. Set `gotOpts.timeout` and `gotOpts.retry` to bound that wait.
 
 The icons declared on the markup are checked on every page and never cached.
 
@@ -86,7 +86,7 @@ Type: `function`
 
 It decides whether a favicon URL is valid. It receives the favicon URL, the content types its extension allows (a frozen array, or `undefined` when the extension has none to check), and `gotOpts`. It returns the response when the URL is a valid favicon, or `undefined`.
 
-Returning `undefined` is cached as an absence, so throw when the URL could not be checked. The next candidate is tried, and if none has an icon, the next call tries again:
+Returning `undefined` is cached as an absence, so throw when the URL could not be checked. The next candidate is tried, and if none has an icon, they are tried again 5 minutes later:
 
 ```js
 const resolveFaviconUrl = async (faviconUrl, contentTypes) => {
