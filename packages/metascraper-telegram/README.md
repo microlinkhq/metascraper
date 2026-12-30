@@ -26,6 +26,10 @@ Type: `object`
 
 Any option provided here will be passed to [got 16](https://github.com/sindresorhus/got#documentation). `timeout` and `retry` are objects there, and got refuses an option it does not know, which leaves the fields that need the request empty.
 
+A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. To decide yourself which addresses are allowed, pass a `dnsLookup`, a `createConnection`, or both an `agent.http` and an `agent.https`; any of them replaces this check. With only one of the two agents, an address written in the URL is still refused on both protocols, and so is a name the agent resolves with the lookup it is given. An agent that resolves names itself, such as a proxy agent, or that reuses a socket skips that lookup, so do not share it with requests to your internal services. The same applies to a `cache`: got answers from it without connecting.
+
+The check needs its own `agent`, so these requests use HTTP/1.1 even with `http2: true`, `NODE_USE_ENV_PROXY` is not read, and `dnsCache: true` does not cache. Behind a proxy, pass its `agent`: the proxy then resolves the names, so it has to refuse the private ones. `enableUnixSockets: true` has no effect. To cache DNS answers, pass a [cacheable-lookup](https://github.com/szmarczak/cacheable-lookup) instance as `dnsCache`.
+
 ##### keyvOpts
 
 Type: `object`

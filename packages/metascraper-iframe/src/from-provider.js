@@ -1,6 +1,6 @@
 'use strict'
 
-const { memoizeOne } = require('@metascraper/helpers')
+const { memoizeOne, publicGotOptions } = require('@metascraper/helpers')
 const pReflect = require('p-reflect').default
 const oEmbed = require('oembed-spec')
 const { get } = require('lodash')
@@ -14,7 +14,7 @@ const fromProvider =
     async ({ url, iframe }) => {
       const provider = findProvider(url)
       const { value } = await pReflect(
-        fetchProvider(provider, url, iframe, gotOpts)
+        fetchProvider(provider, url, iframe, publicGotOptions(gotOpts))
       )
       return get(value, 'html')
     }

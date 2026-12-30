@@ -9,6 +9,7 @@ const {
   logo,
   parseUrl,
   normalizeUrl,
+  publicGotOptions,
   toRule,
   extension
 } = require('@metascraper/helpers')
@@ -181,7 +182,10 @@ pickBiggerSize.sortBySize = collection =>
 const resolveOrReject = async (faviconUrl, contentTypes, gotOpts) => {
   // One byte is what the check below reads, and it is the byte the range
   // request already asks for, so nothing else has to be downloaded.
-  const response = await download(faviconUrl, { maxBody: 1, ...gotOpts })
+  const response = await download(faviconUrl, {
+    maxBody: 1,
+    ...publicGotOptions(gotOpts)
+  })
   if (!reachableUrl.isReachable(response)) return undefined
 
   const contentType = response.headers['content-type']

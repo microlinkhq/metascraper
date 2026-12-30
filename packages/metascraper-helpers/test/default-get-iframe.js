@@ -12,6 +12,8 @@ const { defaultGetIframe } = require('..')
 
 const PAGE_URL = 'https://example.com'
 
+const ALLOW_LOOPBACK_PATH = path.resolve(__dirname, 'helpers/allow-loopback.js')
+
 const serve = async (t, body) => {
   const requested = []
   const server = http.createServer((req, res) => {
@@ -43,21 +45,30 @@ const HEAVY_DOCUMENTS = {
 }
 
 for (const [name, body] of Object.entries(HEAVY_DOCUMENTS)) {
-  test.serial(`stops loading once a page has too many iframe ${name}`, async t => {
-    const { origin, requested } = await serve(t, body)
-    const $ = cheerio.load('')
-    const paths = ['/1', '/2', '/3', '/4']
-    t.deepEqual(await loadInOrder($, origin, paths), ['ok', 'ok', '', ''])
-    t.deepEqual(requested, ['/1', '/2', '/3'])
-  })
+  test.serial(
+    `stops loading once a page has too many iframe ${name}`,
+    async t => {
+      const { origin, requested } = await serve(t, body)
+      const $ = cheerio.load('')
+      const paths = ['/1', '/2', '/3', '/4']
+      t.deepEqual(await loadInOrder($, origin, paths), ['ok', 'ok', '', ''])
+      t.deepEqual(requested, ['/1', '/2', '/3'])
+    }
+  )
 }
 
-test.serial('stops loading once a page has too many iframe tag names', async t => {
-  const { origin } = await serve(t, `<p>ok</p><${'a'.repeat(2.4 * 1024 * 1024)}>`)
-  const paths = ['/1', '/2', '/3', '/4', '/5']
-  const texts = await loadInOrder(cheerio.load(''), origin, paths)
-  t.deepEqual(texts, ['ok', 'ok', 'ok', 'ok', ''])
-})
+test.serial(
+  'stops loading once a page has too many iframe tag names',
+  async t => {
+    const { origin } = await serve(
+      t,
+      `<p>ok</p><${'a'.repeat(2.4 * 1024 * 1024)}>`
+    )
+    const paths = ['/1', '/2', '/3', '/4', '/5']
+    const texts = await loadInOrder(cheerio.load(''), origin, paths)
+    t.deepEqual(texts, ['ok', 'ok', 'ok', 'ok', ''])
+  }
+)
 
 test.serial('each page has its own limit', async t => {
   const { origin } = await serve(t, HEAVY_DOCUMENTS.elements)
@@ -113,7 +124,13 @@ for (const [name, body] of Object.entries(RETAINED_DOCUMENTS)) {
     const { origin } = await serve(t, body)
     const { stdout } = await promisify(execFile)(
       process.execPath,
-      ['--max-old-space-size=400', '-e', HEAP_SCRIPT],
+      [
+        '--max-old-space-size=400',
+        '--require',
+        ALLOW_LOOPBACK_PATH,
+        '-e',
+        HEAP_SCRIPT
+      ],
       {
         cwd: path.resolve(__dirname, '..'),
         env: { ...process.env, ORIGIN: origin }

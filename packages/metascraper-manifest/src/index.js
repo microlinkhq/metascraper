@@ -2,6 +2,7 @@
 
 const {
   normalizeUrl,
+  publicGotOptions,
   logo,
   url: toUrl,
   composeRule
@@ -51,7 +52,7 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
   const fetchManifest = async manifestUrl => {
     try {
       const { body: manifest, url } = await got(manifestUrl, {
-        ...gotOpts,
+        ...publicGotOptions(gotOpts),
         responseType: 'json',
         throwHttpErrors: true
       })
