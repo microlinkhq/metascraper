@@ -22,20 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v6
-        with:
-          version: latest
-      - name: Install
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm install
       - name: Lint
-        run: pnpm lint
+        uses: ./.github/actions/lint
 
   test:
     name: Test ${{ matrix.package.name }}
@@ -54,10 +42,15 @@ jobs:
           filter: ${{ matrix.package.filter }}
 
   finish:
-    needs: test
+    needs: [test, lint]
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Require lint
+        if: needs.lint.result != 'success'
+        run: exit 1
       - name: Coveralls Finished
+        if: needs.test.result == 'success'
         continue-on-error: true
         uses: coverallsapp/github-action@main
         with:

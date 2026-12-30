@@ -1,0 +1,22 @@
+name: lint
+description: Install the workspace and lint it
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: lts/*
+    - name: Setup PNPM
+      uses: pnpm/action-setup@v6
+      with:
+        version: latest
+    - name: Install
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: pnpm install
+    - name: Lint
+      shell: bash
+      run: pnpm lint
