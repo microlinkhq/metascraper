@@ -12,6 +12,11 @@ metascraperLogoFavicon({
   }
 })
 metascraperLogoFavicon({
+  resolveFaviconUrl: async () => {
+    throw new Error('try again later')
+  }
+})
+metascraperLogoFavicon({
   pickFn: async (sizes, { gotOpts, resolveFaviconUrl, pickBiggerSize }) => {
     expectAssignable<typeof gotOpts>({ timeout: 5000, retry: 0 })
     const response = await resolveFaviconUrl(sizes[0].url, undefined, gotOpts)

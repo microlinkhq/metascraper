@@ -24,7 +24,28 @@ const SIZE_REGEX_BY_X = /\d+x\d+/
 
 const SIZE_ENTRY_REGEX = /(?<![^\s,])(\d+)\s*[x×]\s*(\d+)(?![^\s,])/gi
 
+const RETRYABLE_CLIENT_ERRORS = new Set([408, 429])
+
 const toLogo = toRule(logo)
+
+class FailedDownloadError extends Error {}
+
+const ignoreFailedDownload = error => {
+  if (!(error instanceof FailedDownloadError)) throw error
+}
+
+// reachable-url answers a 404 of its own when nothing answered, and only a
+// response got received carries `isFromCache`.
+const isFailedDownload = ({ isFromCache, statusCode }) =>
+  isFromCache === undefined ||
+  statusCode >= 500 ||
+  RETRYABLE_CLIENT_ERRORS.has(statusCode)
+
+const download = async (url, opts) => {
+  const response = await reachableUrl(url, opts)
+  if (isFailedDownload(response)) throw new FailedDownloadError()
+  return response
+}
 
 const isValidContenType = (contentType, contentTypes) =>
   contentType && contentTypes.some(ct => contentType.includes(ct))
@@ -114,9 +135,12 @@ const sizeSelectors = [
 ]
 
 const firstReachable = async (domNodeSizes, resolveFaviconUrl, gotOpts) => {
+  const resolve = rejectOnFailedDownload(resolveFaviconUrl)
   for (const { url } of domNodeSizes) {
     const contentTypes = CONTENT_TYPES_BY_EXTENSION.get(extension(url))
-    const response = await resolveFaviconUrl(url, contentTypes, gotOpts)
+    const response = await resolve(url, contentTypes, gotOpts).catch(
+      ignoreFailedDownload
+    )
     if (response !== undefined) return response.url
   }
 }
@@ -150,10 +174,10 @@ const pickBiggerSize = async (
 pickBiggerSize.sortBySize = collection =>
   orderBy(collection, ['size.priority'], ['desc'])
 
-const defaultResolveFaviconUrl = async (faviconUrl, contentTypes, gotOpts) => {
+const resolveOrReject = async (faviconUrl, contentTypes, gotOpts) => {
   // One byte is what the check below reads, and it is the byte the range
   // request already asks for, so nothing else has to be downloaded.
-  const response = await reachableUrl(faviconUrl, { maxBody: 1, ...gotOpts })
+  const response = await download(faviconUrl, { maxBody: 1, ...gotOpts })
   if (!reachableUrl.isReachable(response)) return undefined
 
   const contentType = response.headers['content-type']
@@ -164,14 +188,30 @@ const defaultResolveFaviconUrl = async (faviconUrl, contentTypes, gotOpts) => {
     return undefined
   }
 
-  // An absent body is a server that announced an image and sent none of it, and
+  // reachable-url leaves the body out when the transfer stopped before the byte.
+  if (contentTypes && !response.body) throw new FailedDownloadError()
+
   // 60 is the ASCII code for '<', so the route answered with markup rather than
   // the image its content type claimed.
-  if (contentTypes && (!response.body || response.body[0] === 60)) {
-    return undefined
-  }
+  if (contentTypes && response.body[0] === 60) return undefined
 
   return response
+}
+
+const defaultResolveFaviconUrl = (...args) =>
+  resolveOrReject(...args).catch(ignoreFailedDownload)
+
+const rejectOnFailedDownload = (
+  resolveFaviconUrl = defaultResolveFaviconUrl
+) => {
+  if (resolveFaviconUrl === defaultResolveFaviconUrl) return resolveOrReject
+  return async (...args) => {
+    try {
+      return await resolveFaviconUrl(...args)
+    } catch (cause) {
+      throw new FailedDownloadError('resolveFaviconUrl failed', { cause })
+    }
+  }
 }
 
 const createFavicon = (
@@ -188,10 +228,12 @@ const createFavicon = (
   }
 }
 
-const google = async (url, { gotOpts } = {}) => {
-  const response = await reachableUrl(google.url(url), gotOpts)
+const googleOrReject = async (url, { gotOpts } = {}) => {
+  const response = await download(google.url(url), gotOpts)
   return reachableUrl.isReachable(response) ? response.url : undefined
 }
+
+const google = (...args) => googleOrReject(...args).catch(ignoreFailedDownload)
 
 google.url = (url, size = 128) =>
   `https://www.google.com/s2/favicons?domain_url=${url}&sz=${size}`
@@ -207,17 +249,29 @@ const createGetLogo = ({
 
   if (withFavicon) {
     for (const extensionAndTypes of ALLOWED_EXTENSION_CONTENT_TYPES) {
-      providers.push(createFavicon(extensionAndTypes, resolveFaviconUrl))
+      providers.push(
+        createFavicon(
+          extensionAndTypes,
+          rejectOnFailedDownload(resolveFaviconUrl)
+        )
+      )
     }
   }
 
-  if (withGoogle) providers.push(google)
+  if (withGoogle) providers.push(googleOrReject)
 
   const getLogo = async url => {
+    let failure
     for (const provider of providers) {
-      const logoUrl = await provider(url, { gotOpts })
-      if (logoUrl) return logoUrl
+      try {
+        const logoUrl = await provider(url, { gotOpts })
+        if (logoUrl) return logoUrl
+      } catch (error) {
+        ignoreFailedDownload(error)
+        failure = error
+      }
     }
+    if (failure) throw failure
   }
 
   const fn = memoize(getLogo, keyvOpts, {
@@ -225,21 +279,29 @@ const createGetLogo = ({
   })
 
   return (...args) =>
-    fn(...args).then(value => (value === null ? undefined : value))
+    fn(...args).then(
+      value => (value === null ? undefined : value),
+      ignoreFailedDownload
+    )
+}
+
+const toRootUrl = url => {
+  const urlObj = new URL(url)
+  urlObj.hostname = parseUrl(url).domain
+  return normalizeUrl(urlObj)
 }
 
 const createRootFavicon = ({ getLogo, withRootFavicon = true } = {}) => {
   if (withRootFavicon === false) return undefined
   return ({ url }) => {
-    const urlObj = new URL(url)
-    const domain = parseUrl(url).domain
-
-    if (withRootFavicon instanceof RegExp && withRootFavicon.test(domain)) {
+    if (
+      withRootFavicon instanceof RegExp &&
+      withRootFavicon.test(parseUrl(url).domain)
+    ) {
       return undefined
     }
 
-    urlObj.hostname = domain
-    return getLogo(normalizeUrl(urlObj))
+    return getLogo(toRootUrl(url))
   }
 }
 
@@ -260,6 +322,10 @@ module.exports = ({
     withGoogle
   })
   const rootFavicon = createRootFavicon({ getLogo, withRootFavicon })
+  const subdomainFavicon =
+    rootFavicon &&
+    (({ url }) =>
+      toRootUrl(url) === normalizeUrl(url) ? undefined : rootFavicon({ url }))
   const rules = {
     logo: [
       toLogo(async ($, url) => {
@@ -271,7 +337,7 @@ module.exports = ({
         })
       }),
       ({ url }) => getLogo(normalizeUrl(url)),
-      rootFavicon
+      subdomainFavicon
     ].filter(Boolean)
   }
 
