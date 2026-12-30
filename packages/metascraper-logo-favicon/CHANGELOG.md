@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.12](https://github.com/microlinkhq/metascraper/compare/v7.0.11...v7.0.12) (2026-12-30)
+
+### Bug Fixes
+
+* ask a broken icon or manifest host once every five minutes ([#998](https://github.com/microlinkhq/metascraper/issues/998)) ([24d7324](https://github.com/microlinkhq/metascraper/commit/24d73240a62b405511d0b7c010581f04c413c6a1))
+
+## [7.0.11](https://github.com/microlinkhq/metascraper/compare/v7.0.10...v7.0.11) (2026-12-30)
+
+### Bug Fixes
+
+* do not cache a failed icon or manifest download as an absence ([#996](https://github.com/microlinkhq/metascraper/issues/996)) ([ab1df85](https://github.com/microlinkhq/metascraper/commit/ab1df85d64a9fb01be38a55776214f281a6b8435))
+
+## [7.0.10](https://github.com/microlinkhq/metascraper/compare/v7.0.9...v7.0.10) (2026-12-30)
+
+**Note:** Version bump only for package metascraper-logo-favicon
+
 ## [7.0.9](https://github.com/microlinkhq/metascraper/compare/v7.0.8...v7.0.9) (2026-12-28)
 
 **Note:** Version bump only for package metascraper-logo-favicon

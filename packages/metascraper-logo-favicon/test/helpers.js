@@ -1,7 +1,7 @@
 'use strict'
 
 const { default: listen } = require('async-listen')
-const { createServer } = require('http')
+const { createServer, request } = require('http')
 
 const closeServer = server =>
   require('util').promisify(server.close.bind(server))()
@@ -39,4 +39,21 @@ const runImageServer = t =>
     res.end(PNG_SIGNATURE)
   })
 
-module.exports = { runServer, runImageServer }
+const routeTo = serverUrl => (url, options, callback) => {
+  const { hostname, port } = new URL(serverUrl)
+  return request(
+    {
+      ...options,
+      agent: undefined,
+      protocol: 'http:',
+      hostname,
+      host: hostname,
+      port,
+      path: url.pathname,
+      headers: { ...options.headers, host: url.hostname }
+    },
+    callback
+  )
+}
+
+module.exports = { routeTo, runServer, runImageServer }
