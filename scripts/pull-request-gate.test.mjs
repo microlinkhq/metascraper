@@ -25,10 +25,9 @@ const runFinish = results => {
   const needs = Object.fromEntries(
     jobNeeds.map(job => [job, { result: results[job] }])
   )
-  const evaluate = condition =>
-    runInNewContext(condition, { needs, always: () => true })
+  const evaluate = condition => runInNewContext(condition, { needs })
   const needsPassed = jobNeeds.every(job => needs[job].result === 'success')
-  if (!(jobCondition ? evaluate(jobCondition) : needsPassed)) {
+  if (jobCondition !== 'always()' && !needsPassed) {
     return { conclusion: 'skipped', ran: [] }
   }
   const ran = []
