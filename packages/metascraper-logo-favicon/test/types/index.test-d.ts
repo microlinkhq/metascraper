@@ -31,5 +31,6 @@ metascraperLogoFavicon({
     return pickBiggerSize(sizes, { gotOpts: { timeout: 5000, retry: 0 } })
   }
 })
+metascraperLogoFavicon.resolveFaviconUrlOrThrow('https://example.com/favicon.ico')
 expectError(metascraperLogoFavicon({ gotOpts: { lookup: undefined } }))
 expectError(metascraperLogoFavicon({ gotOpts: 'fast' }))

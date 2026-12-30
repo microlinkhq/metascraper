@@ -64,7 +64,7 @@ declare namespace rules {
   /**
    * The default `resolveFaviconUrl`, but it throws when the download failed.
    */
-  const resolveFaviconUrlOrThrow: ResolveFaviconUrl
+  const resolveFaviconUrlOrThrow: (faviconUrl: string, contentTypes?: readonly string[], gotOpts?: GotOptions) => ReturnType<ResolveFaviconUrl>
 }
 export = rules;
 
