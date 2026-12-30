@@ -2,7 +2,7 @@
 
 const test = require('ava').default
 
-const { resolveFaviconUrl } = require('..')
+const { resolveFaviconUrl, resolveFaviconUrlOrThrow } = require('..')
 const { runServer } = require('./helpers')
 
 const toUrl = (basename, pathname) => new URL(pathname, basename).toString()
@@ -37,6 +37,25 @@ test('undefined if body is not present', async t => {
     await resolveFaviconUrl(url, ['jpg', ['image/jpeg']], { retry: 0 }),
     undefined
   )
+})
+
+test('a download cut before the body fails without content types too', async t => {
+  const url = await runServer(t, async ({ res }) => {
+    res.writeHead(200, { 'content-type': 'image/svg+xml' })
+    res.flushHeaders()
+    setImmediate(() => res.destroy())
+  })
+  const download = [toUrl(url, 'favicon.svg'), undefined, { retry: 0 }]
+
+  t.is(await resolveFaviconUrl(...download), undefined)
+  await t.throwsAsync(resolveFaviconUrlOrThrow(...download))
+})
+
+test('an empty file without content types is a response', async t => {
+  const url = await runServer(t, async ({ res }) => res.end())
+
+  const { body } = await resolveFaviconUrlOrThrow(toUrl(url, 'favicon.svg'))
+  t.is(body.length, 0)
 })
 
 test('undefined if body is not the expected according to content type', async t => {

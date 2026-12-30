@@ -189,7 +189,7 @@ const resolveOrReject = async (faviconUrl, contentTypes, gotOpts) => {
   }
 
   // reachable-url leaves the body out when the transfer stopped before the byte.
-  if (contentTypes && !response.body) throw new FailedDownloadError()
+  if (!response.body) throw new FailedDownloadError()
 
   // 60 is the ASCII code for '<', so the route answered with markup rather than
   // the image its content type claimed.
