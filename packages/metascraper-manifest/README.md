@@ -24,13 +24,25 @@ $ npm install metascraper-manifest --save
 
 Type: `object`
 
-Any option provided here will be passed to [got 16](https://github.com/sindresorhus/got#documentation). `timeout` and `retry` are objects there, and got refuses an option it does not know, which leaves the fields that need the request empty.
+Any option provided here will be passed to [got 16](https://github.com/sindresorhus/got#documentation). `timeout` and `retry` are objects there, and got refuses an option it does not know, which leaves the fields that need the request empty. `responseType` and `throwHttpErrors` are always the ones this package needs.
 
 ##### keyvOpts
 
 Type: `object`
 
 Any option provided here will passed to [@keyvhq/memoize#options](https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions).
+
+The manifest is cached per URL, and so is its absence. A failed download is not, so the next page tries again:
+
+| Manifest download | Cached |
+| ------ | ------ |
+| A manifest | yes |
+| A status not listed below, such as `403`, `404` or `410` | yes |
+| A body that is not JSON, or a redirect loop | yes |
+| No answer: DNS, TLS, refused or reset connection, timeout | no |
+| `408`, `429` or `5xx` | no |
+
+The fields of a page share one download, also when it fails. While a host does not answer, every page that links its manifest waits for the timeout, once per attempt. Set `gotOpts.timeout` and `gotOpts.retry` to bound that wait.
 
 ## License
 

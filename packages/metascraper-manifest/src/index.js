@@ -7,7 +7,6 @@ const {
   composeRule
 } = require('@metascraper/helpers')
 const { dataUriToBuffer } = require('data-uri-to-buffer')
-const asyncMemoizeOne = require('async-memoize-one')
 const { chain, toLower } = require('lodash')
 const memoize = require('@keyvhq/memoize')
 
@@ -20,10 +19,23 @@ const parseSize = sizes =>
     .split(/\s+/)
     .reduce((max, size) => Math.max(max, Number(size.split(/x/i)[0]) || 0), 0)
 
+const ANSWERED_ERROR_CODES = new Set([
+  'ERR_BODY_PARSE_FAILURE',
+  'ERR_NON_2XX_3XX_RESPONSE',
+  'ERR_TOO_MANY_REDIRECTS'
+])
+
+const RETRYABLE_CLIENT_ERRORS = new Set([408, 429])
+
+const isAbsent = ({ code, response }) =>
+  ANSWERED_ERROR_CODES.has(code) &&
+  response.statusCode < 500 &&
+  !RETRYABLE_CLIENT_ERRORS.has(response.statusCode)
+
 const isDataUri = url => url.startsWith('data:')
 
 const withAbsoluteIconSrcs = (manifest, baseUrl) => {
-  if (!Array.isArray(manifest.icons)) return manifest
+  if (!Array.isArray(manifest?.icons)) return manifest
   const icons = manifest.icons.map(icon => ({
     ...icon,
     src: toUrl(icon?.src, { url: baseUrl })
@@ -36,17 +48,30 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
     try {
       const { body: manifest, url } = await got(manifestUrl, {
         ...gotOpts,
-        responseType: 'json'
+        responseType: 'json',
+        throwHttpErrors: true
       })
       return withAbsoluteIconSrcs(manifest, url)
-    } catch (_) {}
+    } catch (error) {
+      if (!isAbsent(error)) throw error
+    }
   }
 
-  return asyncMemoizeOne(
-    memoize(fetchManifest, keyvOpts, {
-      value: value => (value === undefined ? null : value)
-    })
-  )
+  const memoized = memoize(fetchManifest, keyvOpts, {
+    value: value => (value === undefined ? null : value)
+  })
+
+  const downloads = new WeakMap()
+
+  return (extraction, manifestUrl) => {
+    if (!downloads.has(extraction)) {
+      downloads.set(
+        extraction,
+        memoized(manifestUrl).catch(() => undefined)
+      )
+    }
+    return downloads.get(extraction)
+  }
 }
 
 module.exports = opts => {
@@ -57,7 +82,8 @@ module.exports = opts => {
     return href && normalizeUrl(url, href)
   }
 
-  const toManifest = ($, url) => {
+  const toManifest = extraction => {
+    const { htmlDom: $, url } = extraction
     const manifestUrl = manifestUrlOf($, url)
     if (!manifestUrl) return
 
@@ -72,17 +98,19 @@ module.exports = opts => {
       }
     }
 
-    return fetchManifest(manifestUrl)
+    return fetchManifest(extraction, manifestUrl)
   }
 
-  const manifest = composeRule(toManifest)
+  const manifest = field => extraction =>
+    composeRule(() => toManifest(extraction))(field)(extraction)
 
   const rules = {
     lang: manifest({ from: 'lang' }),
     description: manifest({ from: 'description' }),
     publisher: [manifest({ from: 'short_name', to: 'publisher' })],
-    logo: async ({ htmlDom, url }) => {
-      const manifest = await toManifest(htmlDom, url)
+    logo: async extraction => {
+      const { htmlDom, url } = extraction
+      const manifest = await toManifest(extraction)
       if (!manifest) return
 
       const iconSrc = chain(manifest)
