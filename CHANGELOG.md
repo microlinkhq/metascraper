@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.13](https://github.com/microlinkhq/metascraper/compare/v7.0.12...v7.0.13) (2026-12-30)
+
+### Bug Fixes
+
+* **helpers:** declare got for its tests, and lint pull requests ([#1000](https://github.com/microlinkhq/metascraper/issues/1000)) ([212c924](https://github.com/microlinkhq/metascraper/commit/212c924f66f98917d5cea2c35fbb39a3af4c7938)), references [#999](https://github.com/microlinkhq/metascraper/issues/999)
+* refuse private addresses in the requests a page can name ([#999](https://github.com/microlinkhq/metascraper/issues/999)) ([490b690](https://github.com/microlinkhq/metascraper/commit/490b6907c59991f7015d445c72a8af4bc6379f43))
+
 ## [7.0.12](https://github.com/microlinkhq/metascraper/compare/v7.0.11...v7.0.12) (2026-12-30)
 
 ### Bug Fixes
