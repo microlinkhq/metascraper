@@ -46,7 +46,19 @@ const redirectLoop = (req, res) => {
   res.end()
 }
 
-const setup = async (t, handler, { gotOpts, rules = [] } = {}) => {
+const FIVE_MINUTES = 5 * 60 * 1000
+
+const expireAfter = (store, ms) => {
+  for (const [key, raw] of store) {
+    const { value, expires } = JSON.parse(raw)
+    store.set(
+      key,
+      JSON.stringify({ value, expires: expires && expires - ms - 1 })
+    )
+  }
+}
+
+const setup = async (t, handler, { gotOpts, ttl, rules = [] } = {}) => {
   const site = { handler, requests: [] }
   const server = createServer((req, res) => {
     site.requests.push(req.url)
@@ -65,7 +77,7 @@ const setup = async (t, handler, { gotOpts, rules = [] } = {}) => {
         timeout: { request: REQUEST_TIMEOUT },
         ...gotOpts
       },
-      keyvOpts: { store }
+      keyvOpts: { store, ttl }
     }),
     ...rules
   ])
@@ -91,13 +103,14 @@ const FAILURES = [
 ]
 
 for (const [name, handler] of FAILURES) {
-  test(`the next page downloads the manifest again after ${name}`, async t => {
+  test(`download the manifest again five minutes after ${name}`, async t => {
     const { found, site, store, scrape } = await setup(t, handler)
 
     t.deepEqual(await scrape(), EMPTY)
-    t.is(site.requests.length, 1)
-    t.is(store.size, 0)
     site.handler = manifest
+    t.deepEqual(await scrape(), EMPTY)
+    t.is(site.requests.length, 1)
+    expireAfter(store, FIVE_MINUTES)
     t.deepEqual(await scrape(), found)
   })
 }
@@ -109,15 +122,17 @@ const ABSENCES = [
   ['a body that is not JSON', status(200, '<html></html>')],
   ['an empty body', status(200)],
   ['a JSON body that is null', status(200, 'null')],
+  ['a JSON body that is false', status(200, 'false')],
   ['a redirect loop', redirectLoop]
 ]
 
 for (const [name, handler] of ABSENCES) {
   test(`cache the absence after ${name}`, async t => {
-    const { site, scrape } = await setup(t, handler)
+    const { site, store, scrape } = await setup(t, handler)
 
     t.deepEqual(await scrape(), EMPTY)
     site.handler = manifest
+    expireAfter(store, FIVE_MINUTES)
     site.requests = []
     t.deepEqual(await scrape(), EMPTY)
     t.deepEqual(site.requests, [])
@@ -158,14 +173,25 @@ test('a manifest that failed leaves the other fields as they are', async t => {
 })
 
 test('a failure is not taken for a manifest when `throwHttpErrors` is off', async t => {
-  const { found, site, scrape } = await setup(
+  const { found, site, store, scrape } = await setup(
     t,
     status(503, '{"description":"try later"}'),
     { gotOpts: { throwHttpErrors: false } }
   )
 
   t.deepEqual(await scrape(), EMPTY)
+  expireAfter(store, FIVE_MINUTES)
   site.handler = manifest
+  t.deepEqual(await scrape(), found)
+})
+
+test('a failed download never outlives the `ttl` of the cache', async t => {
+  const ttl = 60 * 1000
+  const { found, site, store, scrape } = await setup(t, status(503), { ttl })
+
+  t.deepEqual(await scrape(), EMPTY)
+  site.handler = manifest
+  expireAfter(store, ttl)
   t.deepEqual(await scrape(), found)
 })
 
@@ -181,10 +207,11 @@ test('a page parsed once and read under another URL gets the manifest of that UR
 })
 
 test('a page parsed once and read again downloads a manifest that failed', async t => {
-  const { found, site, scrape } = await setup(t, status(503))
+  const { found, site, store, scrape } = await setup(t, status(503))
   const htmlDom = load(PAGE)
 
   t.deepEqual(await scrape({ htmlDom }), EMPTY)
+  expireAfter(store, FIVE_MINUTES)
   site.handler = manifest
   t.deepEqual(await scrape({ htmlDom }), found)
 })

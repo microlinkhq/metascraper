@@ -27,6 +27,10 @@ const ANSWERED_ERROR_CODES = new Set([
 
 const RETRYABLE_CLIENT_ERRORS = new Set([408, 429])
 
+const FAILED_DOWNLOAD = false
+
+const FAILED_DOWNLOAD_TTL = 5 * 60 * 1000
+
 const isAbsent = ({ code, response }) =>
   ANSWERED_ERROR_CODES.has(code) &&
   response.statusCode < 500 &&
@@ -51,14 +55,18 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
         responseType: 'json',
         throwHttpErrors: true
       })
-      return withAbsoluteIconSrcs(manifest, url)
+      return withAbsoluteIconSrcs(manifest, url) || undefined
     } catch (error) {
-      if (!isAbsent(error)) throw error
+      return isAbsent(error) ? undefined : FAILED_DOWNLOAD
     }
   }
 
   const memoized = memoize(fetchManifest, keyvOpts, {
-    value: value => (value === undefined ? null : value)
+    value: value => (value === undefined ? null : value),
+    ttl: value =>
+      value === FAILED_DOWNLOAD
+        ? Math.min(FAILED_DOWNLOAD_TTL, keyvOpts?.ttl || Infinity)
+        : undefined
   })
 
   const downloads = new WeakMap()

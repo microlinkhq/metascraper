@@ -32,17 +32,17 @@ Type: `object`
 
 Any option provided here will passed to [@keyvhq/memoize#options](https://github.com/microlinkhq/keyv/tree/master/packages/memoize#keyvoptions).
 
-The manifest is cached per URL, and so is its absence. A failed download is not, so the next page tries again:
+The manifest is cached per URL, and so is its absence. A failed download is cached for 5 minutes at most, or for the `ttl` of the cache when that is shorter, so the manifest is read again soon without asking a broken host on every page:
 
 | Manifest download | Cached |
 | ------ | ------ |
 | A manifest | yes |
 | A status not listed below, such as `403`, `404` or `410` | yes |
 | A body that is not JSON, or a redirect loop | yes |
-| No answer: DNS, TLS, refused or reset connection, timeout | no |
-| `408`, `429` or `5xx` | no |
+| No answer: DNS, TLS, refused or reset connection, timeout | for 5 minutes |
+| `408`, `429` or `5xx` | for 5 minutes |
 
-The fields of a page share one download, also when it fails. While a host does not answer, every page that links its manifest waits for the timeout, once per attempt. Set `gotOpts.timeout` and `gotOpts.retry` to bound that wait.
+The fields of a page share one download, also when it fails. While a host does not answer, a page that links its manifest waits for the timeout once every 5 minutes, once per attempt. Set `gotOpts.timeout` and `gotOpts.retry` to bound that wait.
 
 ## License
 

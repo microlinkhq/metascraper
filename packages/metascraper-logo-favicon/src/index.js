@@ -26,6 +26,10 @@ const SIZE_ENTRY_REGEX = /(?<![^\s,])(\d+)\s*[x×]\s*(\d+)(?![^\s,])/gi
 
 const RETRYABLE_CLIENT_ERRORS = new Set([408, 429])
 
+const FAILED_DOWNLOAD = false
+
+const FAILED_DOWNLOAD_TTL = 5 * 60 * 1000
+
 const toLogo = toRule(logo)
 
 class FailedDownloadError extends Error {}
@@ -261,28 +265,28 @@ const createGetLogo = ({
   if (withGoogle) providers.push(googleOrReject)
 
   const getLogo = async url => {
-    let failure
+    let notFound
     for (const provider of providers) {
       try {
         const logoUrl = await provider(url, { gotOpts })
         if (logoUrl) return logoUrl
       } catch (error) {
         ignoreFailedDownload(error)
-        failure = error
+        notFound = FAILED_DOWNLOAD
       }
     }
-    if (failure) throw failure
+    return notFound
   }
 
   const fn = memoize(getLogo, keyvOpts, {
-    value: value => (value === undefined ? null : value)
+    value: value => (value === undefined ? null : value),
+    ttl: value =>
+      value === FAILED_DOWNLOAD
+        ? Math.min(FAILED_DOWNLOAD_TTL, keyvOpts?.ttl || Infinity)
+        : undefined
   })
 
-  return (...args) =>
-    fn(...args).then(
-      value => (value === null ? undefined : value),
-      ignoreFailedDownload
-    )
+  return (...args) => fn(...args).then(value => value || undefined)
 }
 
 const toRootUrl = url => {

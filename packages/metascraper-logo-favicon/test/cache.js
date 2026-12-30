@@ -71,6 +71,18 @@ const runSite = async (t, handler) => {
   return site
 }
 
+const FIVE_MINUTES = 5 * 60 * 1000
+
+const expireAfter = (store, ms) => {
+  for (const [key, raw] of store) {
+    const { value, expires } = JSON.parse(raw)
+    store.set(
+      key,
+      JSON.stringify({ value, expires: expires && expires - ms - 1 })
+    )
+  }
+}
+
 const setup = async (t, handler, opts) => {
   const site = await runSite(t, handler)
   const store = new Map()
@@ -95,12 +107,15 @@ const FAILURES = [
 ]
 
 for (const [name, handler] of FAILURES) {
-  test(`look the icon up again after ${name}`, async t => {
+  test(`look the icon up again five minutes after ${name}`, async t => {
     const { site, store, getLogo } = await setup(t, handler)
 
     t.is(await getLogo(), undefined)
-    t.is(store.size, 0)
     site.handler = icon
+    site.requests = []
+    t.is(await getLogo(), undefined)
+    t.deepEqual(site.requests, [])
+    expireAfter(store, FIVE_MINUTES)
     t.is(await getLogo(), ICO)
   })
 }
@@ -116,10 +131,11 @@ const ABSENCES = [
 
 for (const [name, handler] of ABSENCES) {
   test(`cache the absence after ${name}`, async t => {
-    const { site, getLogo } = await setup(t, handler)
+    const { site, store, getLogo } = await setup(t, handler)
 
     t.is(await getLogo(), undefined)
     site.handler = icon
+    expireAfter(store, FIVE_MINUTES)
     site.requests = []
     t.is(await getLogo(), undefined)
     t.deepEqual(site.requests, [])
@@ -131,12 +147,13 @@ for (const [failed, absent] of [
   [PNG, ICO]
 ]) {
   test(`look the icon up again when ${failed} failed and ${absent} is absent`, async t => {
-    const { site, getLogo } = await setup(
+    const { site, store, getLogo } = await setup(
       t,
       byUrl({ [failed]: status(503), [absent]: status(404) })
     )
 
     t.is(await getLogo(), undefined)
+    expireAfter(store, FIVE_MINUTES)
     site.handler = byUrl({ [failed]: icon, [absent]: status(404) })
     t.is(await getLogo(), failed)
   })
@@ -157,13 +174,14 @@ test('cache the icon a fallback answers when a better candidate failed', async t
 })
 
 test('look the icon up again when only google failed', async t => {
-  const { site, getLogo } = await setup(
+  const { site, store, getLogo } = await setup(
     t,
     byUrl({ [GOOGLE]: status(503) }, status(404)),
     { withGoogle: true }
   )
 
   t.is(await getLogo(), undefined)
+  expireAfter(store, FIVE_MINUTES)
   site.handler = byUrl({ [GOOGLE]: icon }, status(404))
   t.is(await getLogo(), google.url(SITE))
 })
@@ -180,9 +198,12 @@ test('cache the absence when google has no icon either', async t => {
 })
 
 test('look the icon up again when the default `resolveFaviconUrl` is passed', async t => {
-  const { site, getLogo } = await setup(t, status(503), { resolveFaviconUrl })
+  const { site, store, getLogo } = await setup(t, status(503), {
+    resolveFaviconUrl
+  })
 
   t.is(await getLogo(), undefined)
+  expireAfter(store, FIVE_MINUTES)
   site.handler = icon
   t.is(await getLogo(), ICO)
 })
@@ -202,7 +223,7 @@ test('cache the absence when a custom `resolveFaviconUrl` returns undefined', as
 
 test('look the icon up again when a custom `resolveFaviconUrl` throws', async t => {
   let isDown = true
-  const { getLogo } = await setup(t, icon, {
+  const { store, getLogo } = await setup(t, icon, {
     resolveFaviconUrl: async url => {
       if (isDown) throw new TypeError('fetch failed')
       return { url }
@@ -211,15 +232,17 @@ test('look the icon up again when a custom `resolveFaviconUrl` throws', async t 
 
   t.is(await getLogo(), undefined)
   isDown = false
+  expireAfter(store, FIVE_MINUTES)
   t.is(await getLogo(), ICO)
 })
 
 test('look the icon up again when a function around `resolveFaviconUrlOrThrow` failed', async t => {
-  const { site, getLogo } = await setup(t, status(503), {
+  const { site, store, getLogo } = await setup(t, status(503), {
     resolveFaviconUrl: async (...args) => resolveFaviconUrlOrThrow(...args)
   })
 
   t.is(await getLogo(), undefined)
+  expireAfter(store, FIVE_MINUTES)
   site.handler = icon
   t.is(await getLogo(), ICO)
 })
@@ -233,6 +256,19 @@ test('cache the absence a function around `resolveFaviconUrlOrThrow` answered', 
   site.handler = icon
   t.is(await getLogo(), undefined)
   t.deepEqual(site.requests, [ICO, PNG])
+})
+
+test('a failed download never outlives the `ttl` of the cache', async t => {
+  const store = new Map()
+  const ttl = 60 * 1000
+  const { site, getLogo } = await setup(t, status(503), {
+    keyvOpts: { store, ttl }
+  })
+
+  t.is(await getLogo(), undefined)
+  site.handler = icon
+  expireAfter(store, ttl)
+  t.is(await getLogo(), ICO)
 })
 
 test('try the next <link> icon when a custom `resolveFaviconUrl` throws', async t => {
