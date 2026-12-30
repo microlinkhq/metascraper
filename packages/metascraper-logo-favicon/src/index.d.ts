@@ -60,6 +60,12 @@ type Options = {
 }
 
 declare function rules(options?: Options): import('metascraper').Rules;
+declare namespace rules {
+  /**
+   * The default `resolveFaviconUrl`, but it throws when the download failed.
+   */
+  const resolveFaviconUrlOrThrow: ResolveFaviconUrl
+}
 export = rules;
 
 

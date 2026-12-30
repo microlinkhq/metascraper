@@ -17,6 +17,13 @@ metascraperLogoFavicon({
   }
 })
 metascraperLogoFavicon({
+  resolveFaviconUrl: async (faviconUrl, contentTypes, gotOpts) => {
+    const response = await metascraperLogoFavicon.resolveFaviconUrlOrThrow(faviconUrl, contentTypes, gotOpts)
+    expectType<Buffer | string | undefined>(response?.body)
+    return response
+  }
+})
+metascraperLogoFavicon({
   pickFn: async (sizes, { gotOpts, resolveFaviconUrl, pickBiggerSize }) => {
     expectAssignable<typeof gotOpts>({ timeout: 5000, retry: 0 })
     const response = await resolveFaviconUrl(sizes[0].url, undefined, gotOpts)

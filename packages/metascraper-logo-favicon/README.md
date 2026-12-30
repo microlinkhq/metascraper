@@ -91,7 +91,8 @@ Returning `undefined` is cached as an absence, so throw when the URL could not b
 ```js
 const resolveFaviconUrl = async (faviconUrl, contentTypes) => {
   const response = await fetch(faviconUrl)
-  if (response.status >= 500) throw new Error('try again later')
+  const isFailure = [408, 429].includes(response.status) || response.status >= 500
+  if (isFailure) throw new Error('try again later')
   const contentType = response.headers.get('content-type') ?? ''
   const isIcon = contentTypes?.some(type => contentType.includes(type)) ?? true
   return response.ok && isIcon ? response : undefined

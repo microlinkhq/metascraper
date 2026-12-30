@@ -1,6 +1,7 @@
 'use strict'
 
 const { createServer } = require('http')
+const { load } = require('cheerio')
 const { once } = require('events')
 const test = require('ava').default
 
@@ -168,22 +169,32 @@ test('a failure is not taken for a manifest when `throwHttpErrors` is off', asyn
   t.deepEqual(await scrape(), found)
 })
 
-test('a page parsed once and read under another URL gets the manifest of that URL', async t => {
-  let htmlDom
-  const { site, scrape, url } = await setup(t, manifest, {
-    rules: [
-      {
-        title: [
-          input => {
-            htmlDom = input.htmlDom
-          }
-        ]
-      }
-    ]
-  })
-  const html = '<link rel="manifest" href="manifest.json">'
+const PAGE = '<link rel="manifest" href="manifest.json">'
 
-  await scrape({ html })
+test('a page parsed once and read under another URL gets the manifest of that URL', async t => {
+  const { site, scrape, url } = await setup(t, manifest)
+  const htmlDom = load(PAGE)
+
+  await scrape({ htmlDom })
   await scrape({ htmlDom, url: `${url}blog/` })
   t.deepEqual(site.requests, ['/manifest.json', '/blog/manifest.json'])
+})
+
+test('a page parsed once and read again downloads a manifest that failed', async t => {
+  const { found, site, scrape } = await setup(t, status(503))
+  const htmlDom = load(PAGE)
+
+  t.deepEqual(await scrape({ htmlDom }), EMPTY)
+  site.handler = manifest
+  t.deepEqual(await scrape({ htmlDom }), found)
+})
+
+test('a page parsed once and read again after the cache expired gets the new manifest', async t => {
+  const { site, store, scrape } = await setup(t, manifest)
+  const htmlDom = load(PAGE)
+
+  await scrape({ htmlDom })
+  store.clear()
+  await scrape({ htmlDom })
+  t.is(site.requests.length, 2)
 })

@@ -63,12 +63,14 @@ const createFetchManifest = ({ gotOpts, keyvOpts } = {}) => {
 
   const downloads = new WeakMap()
 
-  return ($, manifestUrl) => {
-    const last = downloads.get($)
-    if (last?.manifestUrl === manifestUrl) return last.manifest
-    const manifest = memoized(manifestUrl).catch(() => undefined)
-    downloads.set($, { manifestUrl, manifest })
-    return manifest
+  return (extraction, manifestUrl) => {
+    if (!downloads.has(extraction)) {
+      downloads.set(
+        extraction,
+        memoized(manifestUrl).catch(() => undefined)
+      )
+    }
+    return downloads.get(extraction)
   }
 }
 
@@ -80,7 +82,8 @@ module.exports = opts => {
     return href && normalizeUrl(url, href)
   }
 
-  const toManifest = ($, url) => {
+  const toManifest = extraction => {
+    const { htmlDom: $, url } = extraction
     const manifestUrl = manifestUrlOf($, url)
     if (!manifestUrl) return
 
@@ -95,17 +98,19 @@ module.exports = opts => {
       }
     }
 
-    return fetchManifest($, manifestUrl)
+    return fetchManifest(extraction, manifestUrl)
   }
 
-  const manifest = composeRule(toManifest)
+  const manifest = field => extraction =>
+    composeRule(() => toManifest(extraction))(field)(extraction)
 
   const rules = {
     lang: manifest({ from: 'lang' }),
     description: manifest({ from: 'description' }),
     publisher: [manifest({ from: 'short_name', to: 'publisher' })],
-    logo: async ({ htmlDom, url }) => {
-      const manifest = await toManifest(htmlDom, url)
+    logo: async extraction => {
+      const { htmlDom, url } = extraction
+      const manifest = await toManifest(extraction)
       if (!manifest) return
 
       const iconSrc = chain(manifest)
