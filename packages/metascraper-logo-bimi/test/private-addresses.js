@@ -18,6 +18,10 @@ const extract = async logoUrl => {
   return logo
 }
 
+test('needs no options', t => {
+  t.notThrows(() => require('..')())
+})
+
 test('connects to an address that is not refused', async t => {
   const server = await listen(t, '127.0.0.1', () => {})
   await extract(`https://127.0.0.1:${server.port}/logo.svg`)

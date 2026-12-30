@@ -39,7 +39,8 @@ for (const [name, agent] of Object.entries({
   'http2 only': { http2: undefined },
   'https only': { https: new https.Agent() },
   'http only': { http: new http.Agent() },
-  false: false
+  false: false,
+  null: null
 })) {
   test(`checks the address when the agent leaves a protocol out: ${name}`, async t => {
     const server = await listen(t, 'localhost', (_, res) => res.end('internal'))
@@ -102,10 +103,12 @@ test('never reaches a unix socket', async t => {
   })
 })
 
-test('keeps the agent of the protocol the caller controls', t => {
-  const agent = { https: new https.Agent() }
-  t.is(publicGotOptions({ agent }).agent.https, agent.https)
-})
+for (const [protocol, { Agent }] of Object.entries({ http, https })) {
+  test(`keeps the ${protocol} agent of the caller`, t => {
+    const agent = { [protocol]: new Agent() }
+    t.is(publicGotOptions({ agent }).agent[protocol], agent[protocol])
+  })
+}
 
 test('closes a socket the server leaves idle', async t => {
   const server = await listen(t, '127.0.0.1', (_, res) => res.end('ok'))
