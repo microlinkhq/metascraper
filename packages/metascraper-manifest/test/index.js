@@ -29,8 +29,9 @@ test('provide `keyvOpts`', async t => {
   t.truthy(metadataOne.logo)
   t.is(cache.size, 1)
 
+  const { origin } = await serve(t, {})
   const metadataTwo = await metascraper({
-    url: 'https://lolwerhere.com',
+    url: origin,
     html: createHtml(['<link rel="manifest" href="/" importance="low">'])
   })
 
