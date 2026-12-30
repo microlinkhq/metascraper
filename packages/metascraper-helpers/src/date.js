@@ -41,7 +41,7 @@ const SPACE = '[^\\S\\n]?'
 const MONTH_AFTER_DAY = `(?:-|/|${SPACE}(?:of${SPACE})?)${MONTH}`
 
 const CONNECTOR_WORD =
-  '(?:to|until|through|till|and|' +
+  '(?:to|until|through|till|and|or|' +
   '(?:bis|und|til|og)(?:[^\\S\\n](?:zum|am|den))?)'
 
 const DAY_CONNECTOR = `${SPACE}(?:[-–—/+&,]|${CONNECTOR_WORD})${SPACE}`
@@ -60,7 +60,9 @@ const FIVE_DIGITS_AFTER_MONTH = `${MONTH_AFTER_DAY}(?:-|/|,?${SPACE})\\d{5}`
 
 const ORDINAL_DAY = `${DAY}(?:st|nd|rd|th)?`
 
-const DAY_AFTER_MONTH = `${MONTH_AFTER_DAY}${SPACE}${ORDINAL_DAY}(?![\\d:]|${SPACE}[ap]\\.?m\\b)`
+const NOT_A_YEAR = `(?:[1-9]|${DAY}(?:st|nd|rd|th)|${DAY}(?=[-–]\\d))`
+
+const DAY_AFTER_MONTH = `${MONTH_AFTER_DAY}${SPACE}${NOT_A_YEAR}(?![\\d:]|${SPACE}[ap]\\.?m\\b)`
 
 const DAY_WITHOUT_DOT = `${DAY_CONNECTOR}${ORDINAL_DAY}${MONTH_AFTER_DAY}`
 

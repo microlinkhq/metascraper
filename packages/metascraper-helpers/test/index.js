@@ -688,6 +688,13 @@ test('.date reads a day written with a dot and no year', t => {
   }
 })
 
+test('.date reads a year of two digits after a day with a dot', t => {
+  t.is(date('6. August 24'), '2024-08-06T12:00:00.000Z')
+  t.is(date('6. August 09'), '2009-08-06T12:00:00.000Z')
+  t.is(date('10. Jan. 24'), '2024-01-10T12:00:00.000Z')
+  t.is(date('6. August 24, 10:39 Uhr'), '2024-08-06T10:39:00.000Z')
+})
+
 test('.date does not read a list number as a day', t => {
   t.is(date('2. May I ask'), undefined)
   t.is(date('2. may contain nuts'), undefined)
@@ -699,6 +706,8 @@ test('.date does not read a list number as a day', t => {
     t.is(date('1. March 7'), '2027-03-07T12:00:00.000Z')
     t.is(date('1. March 7th'), '2027-03-07T12:00:00.000Z')
     t.is(date('1. March 7-9'), '2027-03-07T12:00:00.000Z')
+    t.is(date('1. March 17th'), '2027-03-17T12:00:00.000Z')
+    t.is(date('1. March 24-26'), '2027-03-24T12:00:00.000Z')
   })
   t.is(date('12. - 5 May 2019'), '2019-05-05T12:00:00.000Z')
   t.is(date('12. - 5th May 2019'), '2019-05-05T12:00:00.000Z')
@@ -718,6 +727,7 @@ test('.date reads the first day of days written with a dot', t => {
     'through',
     'till',
     'and',
+    'or',
     'bis',
     'und',
     'til',
