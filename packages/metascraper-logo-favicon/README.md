@@ -40,7 +40,7 @@ Type: `object`
 
 Any option provided here will be passed to [reachable-url](https://github.com/Kikobeats/reachable-url), which forwards it to [got 16](https://github.com/sindresorhus/got#documentation). got refuses an option it does not know, and the URL then counts as a failed download.
 
-A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. To decide yourself which addresses are allowed, pass a `dnsLookup`, a `createConnection` or an `agent`; any of them replaces this check. An `agent` replaces it only for the protocols it holds, `http` or `https`, so do not share that agent with requests to your internal services.
+A URL on a private, loopback or link-local address, or one that redirects there, is not requested, so a scraped page cannot reach your internal network. To decide yourself which addresses are allowed, pass a `dnsLookup`, a `createConnection` or an `agent`; any of them replaces this check. An `agent` replaces it only for the protocols it holds, `http` or `https`, so do not share that agent with requests to your internal services. The same applies to a `cache`: got answers from it without connecting.
 
 The check needs its own `agent`, so these requests use HTTP/1.1 even with `http2: true`, `NODE_USE_ENV_PROXY` is not read, and `dnsCache: true` does not cache. Behind a proxy, pass its `agent`: the proxy then resolves the names, so it has to refuse the private ones. `enableUnixSockets: true` has no effect. To cache DNS answers, pass a [cacheable-lookup](https://github.com/szmarczak/cacheable-lookup) instance as `dnsCache`.
 
@@ -90,6 +90,8 @@ If you don't specific it, the favicon with the bigger size will be picked.
 Type: `function`
 
 It decides whether a favicon URL is valid. It receives the favicon URL, the content types its extension allows (a frozen array, or `undefined` when the extension has none to check), and `gotOpts`. It returns the response when the URL is a valid favicon, or `undefined`.
+
+The URL comes from the page, and a function of your own that requests it, like the next one, has no private address check. Call `resolveFaviconUrlOrThrow`, as further below, to keep it.
 
 Returning `undefined` is cached as an absence, so throw when the URL could not be checked. The next candidate is tried, and if none has an icon, they are tried again 5 minutes later:
 

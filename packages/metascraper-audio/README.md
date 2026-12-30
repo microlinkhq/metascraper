@@ -27,6 +27,8 @@ Default: loads the iframe in a worker, up to 5 MB, without running its scripts a
 
 An iframe on a private, loopback or link-local address, or one that redirects there, gives no result, so a scraped page cannot reach your internal network. To read players hosted on your own network, pass a `getIframe` that allows them.
 
+The default connects directly: `NODE_USE_ENV_PROXY` is not read. Behind a proxy, pass a `getIframe` that uses it and refuses private addresses.
+
 A player that sets its media address by script gives no result with the default. To support one, pass a `getIframe` that renders the page in an isolated browser. Never run the scripts of a page with jsdom: it is not a sandbox, so they can reach Node.js.
 
 It will be called as `getIframe(url, $, { src })` to load the document behind an iframe or `twitter:player` URL present into the HTML, where `src` is that absolute URL. It returns a cheerio instance, or a `Promise` of one. Each `src` is loaded once per page by this plugin instance; another plugin, such as metascraper-video, loads it again.

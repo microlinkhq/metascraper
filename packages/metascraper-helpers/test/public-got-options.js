@@ -80,6 +80,11 @@ for (const hook of ['init', 'beforeRequest']) {
   })
 }
 
+test('keeps the http2 agent of the caller', t => {
+  const { agent } = publicGotOptions({ agent: { http2: false } })
+  t.is(agent.http2, false)
+})
+
 test('accepts null as no options', t => {
   t.is(typeof publicGotOptions(null).dnsLookup, 'function')
 })
