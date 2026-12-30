@@ -2,19 +2,16 @@
 
 const dns = require('node:dns')
 const { Agent, buildConnector, fetch } = require('undici')
-const {
-  ReservedAddressRangeError,
-  createLookup,
-  isReserved,
-  literalAddresses
-} = require('@kikobeats/got-guard')
+const { createLookup } = require('@kikobeats/got-guard')
+
+const reservedLiteralError = require('../reserved-literal-error')
 
 const connectToPublicName = buildConnector({ lookup: createLookup(dns.lookup) })
 
 const connect = (options, callback) => {
-  const { hostname } = options
-  if (literalAddresses(hostname)?.some(address => isReserved(address))) {
-    callback(new ReservedAddressRangeError({ url: hostname }), null)
+  const error = reservedLiteralError(options.hostname)
+  if (error) {
+    callback(error, null)
     return
   }
   return connectToPublicName(options, callback)

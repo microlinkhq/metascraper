@@ -5,10 +5,10 @@ const http = require('node:http')
 const https = require('node:https')
 const {
   ReservedAddressRangeError,
-  createLookup,
-  isReserved,
-  literalAddresses
+  createLookup
 } = require('@kikobeats/got-guard')
+
+const reservedLiteralError = require('./reserved-literal-error')
 
 const IDLE_SOCKET_TIMEOUT = 5000
 
@@ -24,10 +24,8 @@ const publicAgent = {
 }
 
 const requirePublicAddress = dnsLookup => options => {
-  const { hostname } = options.url
-  if (literalAddresses(hostname)?.some(address => isReserved(address))) {
-    throw new ReservedAddressRangeError({ url: hostname })
-  }
+  const error = reservedLiteralError(options.url.hostname)
+  if (error) throw error
   options.dnsLookup = dnsLookup
 }
 
@@ -50,10 +48,10 @@ const controlsConnections = gotOpts =>
       (gotOpts?.agent?.http && gotOpts.agent.https)
   )
 
-const withPublicAgent = ({ http, https, ...agent } = {}) => ({
+const withPublicAgent = agent => ({
   ...agent,
-  http: http || publicAgent.http,
-  https: https || publicAgent.https
+  http: agent?.http || publicAgent.http,
+  https: agent?.https || publicAgent.https
 })
 
 module.exports = gotOpts => {
@@ -62,7 +60,7 @@ module.exports = gotOpts => {
   const dnsLookup = createLookup(toLookup(dnsCache))
   return {
     ...options,
-    agent: withPublicAgent(agent || undefined),
+    agent: withPublicAgent(agent),
     dnsLookup,
     enableUnixSockets: false,
     hooks: {
