@@ -63,6 +63,7 @@
   "devDependencies": {
     "ava": "8",
     "file-extension": "~4.0.5",
+    "got": "~16.3.2",
     "smartquotes": "~2.3.2",
     "url-regex-safe": "~4.0.0"
   },
