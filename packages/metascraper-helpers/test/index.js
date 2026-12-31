@@ -575,6 +575,8 @@ test('.lang', t => {
   t.is(lang('est-EE'), 'et')
   t.is(lang('fil'), undefined)
   t.is(lang('fil-PH'), undefined)
+  t.is(lang('română'), 'ro')
+  t.is(lang('amárico'.normalize('NFD')), 'am')
 })
 
 const withNow = (now, fn) => {
