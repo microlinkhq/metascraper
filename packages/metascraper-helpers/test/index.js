@@ -569,6 +569,12 @@ test('.lang', t => {
   t.is(lang('en_GB'), 'en')
   t.is(lang('en_US'), 'en')
   t.is(lang('spa'), 'es')
+  t.is(lang('spa-ES'), 'es')
+  t.is(lang('spa_ES'), 'es')
+  t.is(lang('swe-SE'), 'sv')
+  t.is(lang('est-EE'), 'et')
+  t.is(lang('fil'), undefined)
+  t.is(lang('fil-PH'), undefined)
 })
 
 const withNow = (now, fn) => {

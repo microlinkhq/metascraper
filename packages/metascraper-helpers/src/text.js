@@ -22,6 +22,8 @@ const REGEX_LOCATION = /^[A-Z\s]+\s[-—–]\s/
 
 const REGEX_TITLE_SEPARATOR = /^[^|\-/•—]+/
 
+const REGEX_LANG_SEPARATOR = /[^a-z]/
+
 const AUTHOR_MAX_LENGTH = 128
 
 const iso6393Values = Object.values(iso6393)
@@ -104,7 +106,7 @@ const title = (value, { removeSeparator = false, ...opts } = {}) =>
 
 const lang = input => {
   if (isEmpty(input) || !isString(input)) return
-  const key = toLower(condenseWhitespace(input))
+  const [key] = toLower(condenseWhitespace(input)).split(REGEX_LANG_SEPARATOR)
   if (key.length === 3) return iso6393[key]
   const code = key.substring(0, 2)
   return iso6393Values.includes(code) ? code : undefined
