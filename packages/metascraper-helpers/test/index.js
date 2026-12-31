@@ -266,6 +266,10 @@ test('.url', t => {
     url('data:text/plain;charset=utf-8;BASE64,aGVs bG8='),
     'data:text/plain;charset=utf-8;BASE64,aGVsbG8='
   )
+  t.is(url('data:text/plain,a\u00a0'), 'data:text/plain,a%C2%A0')
+  t.is(url('data:text/plain,a\u0001 '), 'data:text/plain,a')
+  t.is(url('data:text/plain, \u0001'), 'data:text/plain,')
+  t.is(url('data:;base64,aGk=\u0001'), 'data:;base64,aGk=')
   t.is(
     url('magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a', {
       url: 'https://kikobeats.com/'

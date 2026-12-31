@@ -158,14 +158,19 @@ const normalizeUrl = (baseUrl, relativePath, opts) => {
   } catch (_) {}
 }
 
+const trimEndC0OrSpace = value => {
+  let end = value.length
+  while (end > 0 && value.charCodeAt(end - 1) <= 0x20) end--
+  return value.slice(0, end)
+}
+
 const sanitizeDataUri = value => {
   const commaIndex = value.indexOf(',')
   const header = value.slice(0, commaIndex)
-  const data = value.slice(commaIndex + 1)
+  const data = trimEndC0OrSpace(value.slice(commaIndex + 1))
   const cleanData = REGEX_BASE64_HEADER.test(header)
     ? data.replace(REGEX_WHITESPACE, '')
     : data
-      .trimEnd()
       .replace(REGEX_URL_TAB_OR_NEWLINE, '')
       .replace(REGEX_WHITESPACE, encodeURIComponent)
   return `${header},${cleanData}`
