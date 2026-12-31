@@ -1,6 +1,7 @@
 'use strict'
 
 const { iso6393To1: iso6393 } = require('iso-639-3/iso6393-to-1.js')
+const { iso6393To2B } = require('iso-639-3/iso6393-to-2b.js')
 const condenseWhitespace = require('condense-whitespace').default
 const capitalize = require('microsoft-capitalize')
 const {
@@ -27,6 +28,13 @@ const REGEX_LANG_SEPARATOR = /[^\p{L}\p{M}]/u
 const AUTHOR_MAX_LENGTH = 128
 
 const iso6393Values = Object.values(iso6393)
+
+const iso6392B = Object.fromEntries(
+  Object.entries(iso6393To2B).map(([code, bibliographic]) => [
+    bibliographic,
+    iso6393[code]
+  ])
+)
 
 const toTitle = str =>
   capitalize(str, [
@@ -110,7 +118,7 @@ const lang = input => {
     REGEX_LANG_SEPARATOR,
     1
   )
-  if (key.length === 3) return iso6393[key]
+  if (key.length === 3) return iso6393[key] || iso6392B[key]
   const code = key.substring(0, 2)
   return iso6393Values.includes(code) ? code : undefined
 }
