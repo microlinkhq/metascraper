@@ -270,6 +270,7 @@ test('.url', t => {
   t.is(url('data:text/plain,a\u0001 '), 'data:text/plain,a')
   t.is(url('data:text/plain, \u0001'), 'data:text/plain,')
   t.is(url('data:;base64,aGk=\u0001'), 'data:;base64,aGk=')
+  t.is(url('data:base64,a b'), 'data:base64,a%20b')
   t.is(
     url('magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a', {
       url: 'https://kikobeats.com/'
