@@ -1,5 +1,7 @@
 'use strict'
 
+const { iso6393To1 } = require('iso-639-3/iso6393-to-1.js')
+const { iso6393To2B } = require('iso-639-3/iso6393-to-2b.js')
 const cheerio = require('cheerio')
 
 const test = require('ava').default
@@ -569,6 +571,23 @@ test('.lang', t => {
   t.is(lang('en_GB'), 'en')
   t.is(lang('en_US'), 'en')
   t.is(lang('spa'), 'es')
+  t.is(lang('spa-ES'), 'es')
+  t.is(lang('spa_ES'), 'es')
+  t.is(lang('swe-SE'), 'sv')
+  t.is(lang('est-EE'), 'et')
+  t.is(lang('fil'), undefined)
+  t.is(lang('fil-PH'), undefined)
+  t.is(lang('română'), 'ro')
+  t.is(lang('amárico'.normalize('NFD')), 'am')
+})
+
+test('.lang reads every ISO 639-2/B code that has a two-letter code', t => {
+  for (const [code, bibliographic] of Object.entries(iso6393To2B)) {
+    const expected = iso6393To1[code]
+    if (!expected) continue
+    t.is(lang(bibliographic), expected, bibliographic)
+    t.is(lang(`${bibliographic}-XX`), expected, `${bibliographic}-XX`)
+  }
 })
 
 const withNow = (now, fn) => {
