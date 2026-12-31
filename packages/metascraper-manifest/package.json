@@ -2,7 +2,7 @@
   "name": "metascraper-manifest",
   "description": "Metascraper integration for detecting PWA web app manifests and related icons.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-manifest",
-  "version": "7.0.9",
+  "version": "7.0.14",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -33,7 +33,6 @@
   "dependencies": {
     "@keyvhq/memoize": "~2.3.0",
     "@metascraper/helpers": "workspace:*",
-    "async-memoize-one": "~1.2.1",
     "data-uri-to-buffer": "~5.0.1",
     "got": "~16.3.2",
     "lodash": "~4.18.1"
@@ -41,6 +40,7 @@
   "devDependencies": {
     "@types/node": "latest",
     "ava": "8",
+    "cheerio": "latest",
     "metascraper": "workspace:*",
     "tsd": "latest"
   },
@@ -64,5 +64,10 @@
       "module": "node16"
     },
     "directory": "test/types"
+  },
+  "ava": {
+    "nodeArguments": [
+      "--require=../metascraper-helpers/test/helpers/allow-loopback.js"
+    ]
   }
 }

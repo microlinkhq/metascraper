@@ -40,29 +40,60 @@ const SPACE = '[^\\S\\n]?'
 
 const MONTH_AFTER_DAY = `(?:-|/|${SPACE}(?:of${SPACE})?)${MONTH}`
 
-const DAY_CONNECTOR =
-  `${SPACE}(?:[-–—/+&,]|to|until|through|till|and|` +
-  `(?:bis|und|til|og)(?:[^\\S\\n](?:zum|am|den))?)${SPACE}`
+const CONNECTOR_WORD =
+  '(?:to|until|through|till|and|or|' +
+  '(?:bis|und|til|og)(?:[^\\S\\n](?:zum|am|den))?)'
+
+const DAY_CONNECTOR = `${SPACE}(?:[-–—/+&,]|${CONNECTOR_WORD})${SPACE}`
 
 const MAX_DAYS_IN_MONTH = 31
 
 const REGEX_MONTH_AFTER_DAY = new RegExp(MONTH_AFTER_DAY, 'i')
 
-// chrono-node reads "6. August 2009" as "August 2009", dropping the day.
-const REGEX_DAY_DOT = new RegExp(
-  `(?<!\\d[:.,：])\\b(${DAY})\\.` +
-    `(?:(?:${MONTH_AFTER_DAY})?` +
-    `(?:${DAY_CONNECTOR}${DAY}\\.(?:${MONTH_AFTER_DAY})?){0,${MAX_DAYS_IN_MONTH}}?` +
-    `${DAY_CONNECTOR}(${DAY})\\.)?` +
-    `(?=${MONTH_AFTER_DAY}(?:-|/|,?${SPACE})\\d{4}(?!\\d))`,
+const NOT_AFTER_TIME = '(?<!\\d[:.,：])\\b'
+
+const WORD_AFTER_DATE = `(?:${CONNECTOR_WORD}|at|by|from|in|on|um|kl)\\b`
+
+const VERB_OR_NAME = `${SPACE}(?:may|jan|mar)[^\\S\\n](?!${WORD_AFTER_DATE})[a-z]`
+
+const FIVE_DIGITS_AFTER_MONTH = `${MONTH_AFTER_DAY}(?:-|/|,?${SPACE})\\d{5}`
+
+const ORDINAL_DAY = `${DAY}(?:st|nd|rd|th)?`
+
+const NOT_A_YEAR = `(?:[1-9]|${DAY}(?:st|nd|rd|th)|${DAY}(?=[-–]\\d))`
+
+const DAY_AFTER_MONTH = `${MONTH_AFTER_DAY}${SPACE}${NOT_A_YEAR}(?![\\d:]|${SPACE}[ap]\\.?m\\b)`
+
+const DAY_WITHOUT_DOT = `${DAY_CONNECTOR}${ORDINAL_DAY}${MONTH_AFTER_DAY}`
+
+const REGEX_DOT_AFTER_OTHER_NUMBER = new RegExp(
+  '(?<=\\d)(?:' +
+    `(?<!${NOT_AFTER_TIME}${DAY})\\.(?=(?:${DAY_CONNECTOR}${DAY}\\.)?${MONTH_AFTER_DAY})|` +
+    `\\.(?=${VERB_OR_NAME}|${FIVE_DIGITS_AFTER_MONTH}|` +
+    `${DAY_AFTER_MONTH}|${DAY_WITHOUT_DOT})` +
+    ')',
   'gi'
 )
 
-const removeDayDot = (match, firstDay, lastDay) => {
-  if (!lastDay) return firstDay
+const REGEX_DAYS_WITH_DOT = new RegExp(
+  `${NOT_AFTER_TIME}(${DAY})\\.` +
+    `(?:${MONTH_AFTER_DAY})?` +
+    `(?:${DAY_CONNECTOR}${DAY}\\.(?:${MONTH_AFTER_DAY})?){0,${MAX_DAYS_IN_MONTH}}` +
+    `${DAY_CONNECTOR}(${DAY})\\.(?=${MONTH_AFTER_DAY})`,
+  'gi'
+)
+
+const toDayRange = (match, firstDay, lastDay) => {
   const [firstMonth = ''] = match.match(REGEX_MONTH_AFTER_DAY) ?? []
   return `${firstDay}${firstMonth} - ${lastDay}`
 }
+
+// chrono-node reads the number in "10:30. May 2021" or "2. May I ask" as a day.
+// A comma prevents that, and still joins a time to the date after it.
+const normalizeDayDots = text =>
+  text
+    .replace(REGEX_DOT_AFTER_OTHER_NUMBER, ',')
+    .replace(REGEX_DAYS_WITH_DOT, toDayRange)
 
 // chrono-node fills what a text doesn't say from the clock, so a time on its
 // own ("5:11 AM", "9:00 - 18:00") would be read as today at that time.
@@ -108,7 +139,7 @@ const timestampToMilliseconds = value => {
 }
 
 const parseFirstDateByLine = (value, allowTimeOnly) => {
-  const text = value.replace(REGEX_DAY_DOT, removeDayDot)
+  const text = normalizeDayDots(value)
   for (const line of text.split('\n').filter(Boolean)) {
     const isoDate = getISODate(parseFirstDate(line, allowTimeOnly))
     if (isoDate) return isoDate

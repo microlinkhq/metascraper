@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.14](https://github.com/microlinkhq/metascraper/compare/v7.0.13...v7.0.14) (2026-12-31)
+
+**Note:** Version bump only for package metascraper-telegram
+
+## [7.0.13](https://github.com/microlinkhq/metascraper/compare/v7.0.12...v7.0.13) (2026-12-30)
+
+### Bug Fixes
+
+* refuse private addresses in the requests a page can name ([#999](https://github.com/microlinkhq/metascraper/issues/999)) ([490b690](https://github.com/microlinkhq/metascraper/commit/490b6907c59991f7015d445c72a8af4bc6379f43))
+
+## [7.0.10](https://github.com/microlinkhq/metascraper/compare/v7.0.9...v7.0.10) (2026-12-30)
+
+**Note:** Version bump only for package metascraper-telegram
+
 ## [7.0.9](https://github.com/microlinkhq/metascraper/compare/v7.0.8...v7.0.9) (2026-12-28)
 
 **Note:** Version bump only for package metascraper-telegram

@@ -144,6 +144,11 @@ const cases = [
     expected: undefined
   },
   {
+    name: 'date of list numbers before a verb that is also a month',
+    fn: () => date('2. May I '.repeat(LONG / 5)),
+    expected: undefined
+  },
+  {
     name: 'date of a month long list of days with a dot without a year',
     fn: () => date('1.' + ' 2. maybe -'.repeat(31) + ' x'),
     expected: undefined

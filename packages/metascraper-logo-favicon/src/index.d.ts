@@ -48,6 +48,7 @@ type Options = {
 
   /**
    * It will be used to determine if a favicon URL is valid.
+   * Returning `undefined` is cached as an absence. Throw when the URL could not be checked, and it is tried again.
    */
   resolveFaviconUrl?: ResolveFaviconUrl,
 
@@ -59,6 +60,12 @@ type Options = {
 }
 
 declare function rules(options?: Options): import('metascraper').Rules;
+declare namespace rules {
+  /**
+   * The default `resolveFaviconUrl`, but it throws when the download failed.
+   */
+  const resolveFaviconUrlOrThrow: (faviconUrl: string, contentTypes?: readonly string[], gotOpts?: GotOptions) => ReturnType<ResolveFaviconUrl>
+}
 export = rules;
 
 

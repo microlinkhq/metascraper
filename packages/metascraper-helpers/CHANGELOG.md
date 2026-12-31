@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.14](https://github.com/microlinkhq/metascraper/compare/v7.0.13...v7.0.14) (2026-12-31)
+
+### Bug Fixes
+
+* **helpers:** read three-letter language codes that have a region ([#1001](https://github.com/microlinkhq/metascraper/issues/1001)) ([13cd11a](https://github.com/microlinkhq/metascraper/commit/13cd11a99761acc436f93d59ac863f3db7ecbcea))
+
+## [7.0.13](https://github.com/microlinkhq/metascraper/compare/v7.0.12...v7.0.13) (2026-12-30)
+
+### Bug Fixes
+
+* **helpers:** declare got for its tests, and lint pull requests ([#1000](https://github.com/microlinkhq/metascraper/issues/1000)) ([212c924](https://github.com/microlinkhq/metascraper/commit/212c924f66f98917d5cea2c35fbb39a3af4c7938)), references [#999](https://github.com/microlinkhq/metascraper/issues/999)
+* refuse private addresses in the requests a page can name ([#999](https://github.com/microlinkhq/metascraper/issues/999)) ([490b690](https://github.com/microlinkhq/metascraper/commit/490b6907c59991f7015d445c72a8af4bc6379f43))
+
+## [7.0.10](https://github.com/microlinkhq/metascraper/compare/v7.0.9...v7.0.10) (2026-12-30)
+
+### Bug Fixes
+
+* **helpers:** read dates correctly with chrono-node 2.10.4 ([#997](https://github.com/microlinkhq/metascraper/issues/997)) ([4090450](https://github.com/microlinkhq/metascraper/commit/4090450ff4778e9319ab24766a70abf7cdc6f0a1))
+
 ## [7.0.9](https://github.com/microlinkhq/metascraper/compare/v7.0.8...v7.0.9) (2026-12-28)
 
 ### Bug Fixes

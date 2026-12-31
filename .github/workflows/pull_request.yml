@@ -17,6 +17,14 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Lint
+        uses: ./.github/actions/lint
+
   test:
     name: Test ${{ matrix.package.name }}
     needs: matrix
@@ -34,10 +42,15 @@ jobs:
           filter: ${{ matrix.package.filter }}
 
   finish:
-    needs: test
+    needs: [test, lint]
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Require lint
+        if: needs.lint.result != 'success'
+        run: exit 1
       - name: Coveralls Finished
+        if: needs.test.result == 'success'
         continue-on-error: true
         uses: coverallsapp/github-action@main
         with:

@@ -8,6 +8,7 @@ const {
   isUrlOnDomains,
   logo,
   memoizeOne,
+  publicGotOptions,
   sanetizeUrl,
   toRule
 } = require('@metascraper/helpers')
@@ -33,7 +34,9 @@ const createGetIframe = gotOpts => async (url, $) => {
   const src = iframe.attr('src')
   if (!src || !src.startsWith('http')) return ''
 
-  const { value: response } = await pReflect(got(src, gotOpts))
+  const { value: response } = await pReflect(
+    got(src, publicGotOptions(gotOpts))
+  )
   if (!response) return ''
 
   return response.body

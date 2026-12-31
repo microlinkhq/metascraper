@@ -54,6 +54,7 @@ const {
   loadIframe,
   withIframe
 } = require('./iframe')
+const publicGotOptions = require('./public-got-options')
 
 module.exports = {
   $filter,
@@ -94,6 +95,7 @@ module.exports = {
   normalizeUrl,
   parseUrl,
   protocol,
+  publicGotOptions,
   publisher,
   reuseSearches,
   sanetizeUrl,

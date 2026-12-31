@@ -2,7 +2,7 @@
   "name": "@metascraper/helpers",
   "description": "Shared helper utilities used across metascraper rules for parsing and normalizing metadata.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-helpers",
-  "version": "7.0.9",
+  "version": "7.0.14",
   "main": "src/index.js",
   "author": {
     "email": "hello@microlink.io",
@@ -31,9 +31,10 @@
   ],
   "dependencies": {
     "@exodus/bytes": "~1.16.0",
+    "@kikobeats/got-guard": "~1.0.0",
     "audio-extensions": "0.0.0",
     "cheerio": "~1.2.0",
-    "chrono-node": "~2.10.2",
+    "chrono-node": "~2.10.4",
     "condense-whitespace": "~3.0.0",
     "data-uri-utils": "~1.0.15",
     "debug-logfmt": "~1.4.15",
@@ -56,11 +57,13 @@
     "re2": "~1.27.0",
     "tlds": "~1.261.0",
     "tldts": "~7.6.1",
+    "undici": "~8.14.1",
     "video-extensions": "2"
   },
   "devDependencies": {
     "ava": "8",
     "file-extension": "~4.0.5",
+    "got": "~16.3.2",
     "smartquotes": "~2.3.2",
     "url-regex-safe": "~4.0.0"
   },
@@ -76,5 +79,14 @@
   "license": "MIT",
   "publishConfig": {
     "access": "public"
+  },
+  "ava": {
+    "files": [
+      "test/**/*.js",
+      "!test/helpers/**"
+    ],
+    "nodeArguments": [
+      "--require=./test/helpers/allow-loopback.js"
+    ]
   }
 }

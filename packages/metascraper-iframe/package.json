@@ -2,7 +2,7 @@
   "name": "metascraper-iframe",
   "description": "Metascraper rule to resolve oEmbed iframes for embedding third-party URL representations.",
   "homepage": "https://github.com/microlinkhq/metascraper/packages/metascraper-iframe",
-  "version": "7.0.9",
+  "version": "7.0.14",
   "types": "src/index.d.ts",
   "main": "src/index.js",
   "author": {
@@ -64,6 +64,9 @@
     "files": [
       "test/**/*.js",
       "!test/helpers.js"
+    ],
+    "nodeArguments": [
+      "--require=../metascraper-helpers/test/helpers/allow-loopback.js"
     ]
   },
   "tsd": {
