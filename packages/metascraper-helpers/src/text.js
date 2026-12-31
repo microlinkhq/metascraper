@@ -106,7 +106,7 @@ const title = (value, { removeSeparator = false, ...opts } = {}) =>
 
 const lang = input => {
   if (isEmpty(input) || !isString(input)) return
-  const [key] = toLower(condenseWhitespace(input)).split(REGEX_LANG_SEPARATOR)
+  const [key] = toLower(condenseWhitespace(input)).split(REGEX_LANG_SEPARATOR, 1)
   if (key.length === 3) return iso6393[key]
   const code = key.substring(0, 2)
   return iso6393Values.includes(code) ? code : undefined
