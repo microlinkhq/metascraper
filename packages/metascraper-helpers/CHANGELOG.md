@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.15](https://github.com/microlinkhq/metascraper/compare/v7.0.14...v7.0.15) (2026-12-31)
+
+### Bug Fixes
+
+* **helpers:** keep commas in data URI payloads in url() ([#995](https://github.com/microlinkhq/metascraper/issues/995)) ([e253359](https://github.com/microlinkhq/metascraper/commit/e2533598e4f9f89a0d6db0e7c291dac7cf49c32c))
+
 ## [7.0.14](https://github.com/microlinkhq/metascraper/compare/v7.0.13...v7.0.14) (2026-12-31)
 
 ### Bug Fixes
