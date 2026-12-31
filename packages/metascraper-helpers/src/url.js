@@ -12,6 +12,10 @@ const { urlRegexForTest } = require('./url-regex')
 
 const REGEX_URL_TAB_OR_NEWLINE = /[\t\n\r]/g
 
+const REGEX_WHITESPACE = /\s/g
+
+const REGEX_BASE64_HEADER = /;base64$/i
+
 const REGEX_STRINGIFIED_NULLISH = /^[\s\p{Cc}]*(?:undefined|null)[\s\p{Cc}]*$/u
 
 const PARSE_URL_CACHE_SIZE = 1000
@@ -154,6 +158,19 @@ const normalizeUrl = (baseUrl, relativePath, opts) => {
   } catch (_) {}
 }
 
+const sanitizeDataUri = value => {
+  const commaIndex = value.indexOf(',')
+  const header = value.slice(0, commaIndex)
+  const data = value.slice(commaIndex + 1)
+  const cleanData = REGEX_BASE64_HEADER.test(header)
+    ? data.replace(REGEX_WHITESPACE, '')
+    : data
+      .trimEnd()
+      .replace(REGEX_URL_TAB_OR_NEWLINE, '')
+      .replace(REGEX_WHITESPACE, encodeURIComponent)
+  return `${header},${cleanData}`
+}
+
 const url = (value, { url = '' } = {}) => {
   if (!isString(value) || isEmpty(value)) return
   // `isUri` below accepts any scheme, so keep `javascript:` out here too
@@ -165,13 +182,7 @@ const url = (value, { url = '' } = {}) => {
   let sanitizedValue = value
   if (value.startsWith('data:')) {
     if (!dataUri.test(value)) return undefined
-    // Only the first comma separates the header from the data; any
-    // further commas are part of the payload (e.g. `data:text/plain,a,b`).
-    const commaIndex = value.indexOf(',')
-    const header = value.slice(0, commaIndex)
-    const data = value.slice(commaIndex + 1)
-    const cleanData = data.replace(/\s+/g, '')
-    sanitizedValue = `${header},${cleanData}`
+    sanitizedValue = sanitizeDataUri(value)
   }
 
   return isUri(sanitizedValue) ? sanitizedValue : undefined

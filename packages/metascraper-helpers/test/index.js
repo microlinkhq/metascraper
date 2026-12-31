@@ -255,6 +255,18 @@ test('.url', t => {
     'data:image/svg+xml,%3Csvg%3E%3Ctext%3Ea,b%3C/text%3E%3C/svg%3E'
   )
   t.is(
+    url('data:text/plain,hello world, bye'),
+    'data:text/plain,hello%20world,%20bye'
+  )
+  t.is(
+    url('data:text/plain, hello\n\tworld \n'),
+    'data:text/plain,%20helloworld'
+  )
+  t.is(
+    url('data:text/plain;charset=utf-8;BASE64,aGVs bG8='),
+    'data:text/plain;charset=utf-8;BASE64,aGVsbG8='
+  )
+  t.is(
     url('magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a', {
       url: 'https://kikobeats.com/'
     }),
