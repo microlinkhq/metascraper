@@ -170,6 +170,30 @@ test('closes a curly quotation wherever it opens', t => {
   t.is(smartquotes('é x“Route 66" ici'), 'é x“Route 66” ici')
 })
 
+test('reads a quote after any kana as a quotation', t => {
+  t.is(smartquotes('これは"本"です'), 'これは“本”です')
+  t.is(smartquotes('カメラ"新"です'), 'カメラ“新”です')
+})
+
+test('reads the accent of a decomposed letter as part of the word', t => {
+  t.is(smartquotes('cafe\u0301"新"的'), 'cafe\u0301“新”的')
+  t.is(smartquotes('e\u0301 अभी"क"'), 'e\u0301 अभी”क”')
+  t.is(smartquotes('é a_"b"'), 'é a_”b”')
+})
+
+test('opens an unfinished quotation before anything a quotation starts with', t => {
+  for (const start of ['a', '1', '🔥', '(', '«', '¿', '¡', '#', '@', '…']) {
+    t.is(smartquotes(`é "${start}a`), `é “${start}a`)
+  }
+})
+
+test('leaves a closing quote alone before what only follows one', t => {
+  const followers = [' ', ')', '»', '、', '。', '，', '；', '：']
+  for (const follower of [...followers, ', ', '. ', '; ', ': ']) {
+    t.is(smartquotes(`é fim."${follower}x "Rui"`), `é fim.”${follower}x “Rui”`)
+  }
+})
+
 test('keeps inches next to a quotation', t => {
   t.is(smartquotes('"Été" sur écran 24"'), '“Été” sur écran 24″')
 })

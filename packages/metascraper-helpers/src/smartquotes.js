@@ -86,7 +86,7 @@ const REGEX_TOUCHES_SPACELESS = new RegExp(
 const REGEX_BEFORE_QUOTATION = /"(?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])/uy
 
 const REGEX_BEFORE_CLOSED_QUOTATION =
-  /"(?![\s\p{Pe}\p{Pf}、。，；：]|[,.;:](?:\s|$))(?=[^"\u201c\u201d]*")/uy
+  /"(?![\s\p{Pe}\p{Pf}、。，；：]|[,.;:]\s)(?=[^"\u201c\u201d]*")/uy
 
 const matchesAt = (regex, str, index) => {
   regex.lastIndex = index
