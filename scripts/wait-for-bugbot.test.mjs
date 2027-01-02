@@ -6,7 +6,10 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 
-import { run as runScript, waitForBugbot } from '../.github/workflows/wait-for-bugbot.mjs'
+import {
+  waitForBugbot,
+  waitForBugbotOnGitHub
+} from '../.github/workflows/wait-for-bugbot.mjs'
 
 const MINUTE = 60_000
 const TOO_LARGE = {
@@ -239,7 +242,7 @@ test('reads every page of comments', async t => {
     if (url === commentsPath(2)) return [200, [TOO_LARGE]]
     return [200, REFUSED_DIFF]
   })
-  const result = await runScript(env, fakeClock())
+  const result = await waitForBugbotOnGitHub(env, fakeClock())
   assert.equal(result.passed, true)
   assert.deepEqual(requests.slice(-3), [
     commentsPath(1),
@@ -254,7 +257,7 @@ test('retries when GitHub answers with an error', async t => {
       ? [502, { check_runs: [bugbot('completed', 'failure')] }]
       : [200, { check_runs: [bugbot('completed', 'success')] }]
   )
-  const result = await runScript(env, fakeClock())
+  const result = await waitForBugbotOnGitHub(env, fakeClock())
   assert.equal(result.passed, true)
   assert.equal(requests.length, 2)
 })

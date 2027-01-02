@@ -20,6 +20,17 @@ const isTooLargeNotice = ({ user, body }) =>
 const refusedLines = ({ body }) =>
   Number(body.match(REFUSED_LINES)?.[1].replaceAll(',', ''))
 
+const isTooLargeForBugbot = async ({ getComments, getPullRequest, log }) => {
+  const notice = (await getComments()).findLast(isTooLargeNotice)
+  if (!notice) return false
+  const { additions, deletions } = await getPullRequest()
+  const covered = additions + deletions >= refusedLines(notice)
+  if (!covered) {
+    log('Bugbot refused a larger diff. Comment `bugbot run` for a review')
+  }
+  return covered
+}
+
 export const waitForBugbot = async ({
   getChecks,
   getComments,
@@ -40,15 +51,12 @@ export const waitForBugbot = async ({
           reason: `Bugbot finished: ${check.conclusion}`
         }
       }
-      if (!check && now() - startedAt >= TOO_LARGE_GRACE) {
-        const notice = (await getComments()).findLast(isTooLargeNotice)
-        if (notice) {
-          const { additions, deletions } = await getPullRequest()
-          if (additions + deletions >= refusedLines(notice)) {
-            return { passed: true, reason: 'Bugbot says the diff is too large' }
-          }
-          log('Bugbot refused a larger diff. Comment `bugbot run` for a review')
-        }
+      if (
+        !check &&
+        now() - startedAt >= TOO_LARGE_GRACE &&
+        (await isTooLargeForBugbot({ getComments, getPullRequest, log }))
+      ) {
+        return { passed: true, reason: 'Bugbot says the diff is too large' }
       }
       log(check ? `Bugbot is ${check.status}` : 'Bugbot has not started')
     } catch (error) {
@@ -84,7 +92,7 @@ const getAllComments = async (api, number) => {
   }
 }
 
-export const run = (env, options) => {
+export const waitForBugbotOnGitHub = (env, options) => {
   const api = createApi(env)
   const checksPath = `commits/${env.HEAD_SHA}/check-runs?app_id=${BUGBOT_APP_ID}`
   return waitForBugbot({
@@ -96,7 +104,7 @@ export const run = (env, options) => {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { passed, reason } = await run(process.env)
+  const { passed, reason } = await waitForBugbotOnGitHub(process.env)
   console.log(reason)
   process.exitCode = passed ? 0 : 1
 }
