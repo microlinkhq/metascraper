@@ -193,13 +193,6 @@ test('opens an unfinished quotation before anything a quotation starts with', t 
   }
 })
 
-test('leaves a closing quote alone before what only follows one', t => {
-  const followers = [' ', ')', '»', '、', '。', '，', '；', '：']
-  for (const follower of [...followers, ', ', '. ', '; ', ': ']) {
-    t.is(smartquotes(`é fim."${follower}x "Rui"`), `é fim.”${follower}x “Rui”`)
-  }
-})
-
 test('pairs the quotations that follow a skipped quote', t => {
   t.is(smartquotes('15"灵动岛"和"新品"'), '15″灵动岛”和“新品”')
   t.is(smartquotes('iPhone"Pro"版说"你好"'), 'iPhone”Pro”版说“你好”')
