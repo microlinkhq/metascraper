@@ -212,6 +212,7 @@ test('pairs the quotations that follow a skipped quote', t => {
 
 test('opens before punctuation only a quotation that is closed', t => {
   t.is(smartquotes('é "...fim'), 'é ”...fim')
+  t.is(smartquotes('é “a” "...fim" ok'), 'é “a” “...fim” ok')
   t.is(smartquotes('é " fim" ok'), 'é ” fim” ok')
 })
 
