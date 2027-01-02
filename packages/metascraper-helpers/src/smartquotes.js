@@ -87,7 +87,7 @@ const REGEX_BEFORE_QUOTATION = /"(?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])/uy
 
 const REGEX_BEFORE_TEXT = /"(?=\S)/y
 
-const REGEX_AT_BOUNDARY = /(?<=^|[\s\p{Ps}\p{Pi}])"/uy
+const REGEX_AT_BOUNDARY = /(?<=[\s\p{Ps}\p{Pi}])"/uy
 
 const matchesAt = (regex, str, index) => {
   regex.lastIndex = index
