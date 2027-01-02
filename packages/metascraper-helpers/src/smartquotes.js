@@ -64,7 +64,7 @@ const REGEX_NON_ASCII_LETTER = /[¿¡]|(?![a-z])\p{L}/iu
 // the scripts that have no spaces between words. Inside a word of the others
 // the quote is part of it, like in the Hebrew "צה"ל".
 const REGEX_QUOTATION =
-  /(?<=^|[^\p{L}\p{M}\p{N}_]|[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}])"(?=[\p{L}\p{N}¿¡])([^"]*)("?)/gu
+  /(?<=^|[^\p{L}\p{M}\p{N}_]|[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}])["\u201c](?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])([^"\u201c\u201d]*)("?)/gu
 
 // What is left after a digit isn't part of a quotation.
 const REGEX_INCHES = /(?<=\d)"/g

@@ -129,6 +129,20 @@ test('keeps inches next to a quotation', t => {
   t.is(smartquotes('"Été" sur écran 24"'), '“Été” sur écran 24″')
 })
 
+test('pairs straight quotes with curly ones', t => {
+  t.is(smartquotes('"Hello” and "World" café'), '“Hello” and “World” café')
+  t.is(smartquotes('“你好"然后走了'), '“你好”然后走了')
+  t.is(smartquotes('“Route 66" à Paris'), '“Route 66” à Paris')
+  t.is(smartquotes('„Über uns“ und "Welt"'), '„Über uns“ und “Welt”')
+})
+
+test('opens a quotation before punctuation and symbols', t => {
+  t.is(smartquotes('他说"《书》"和"新品"上市'), '他说“《书》”和“新品”上市')
+  t.is(smartquotes('"(Não)" disse'), '“(Não)” disse')
+  t.is(smartquotes('"#Été" ici'), '“#Été” ici')
+  t.is(smartquotes('"🔥 Día" hoy'), '“🔥 Día” hoy')
+})
+
 test('an abbreviated year spans up to its last closing quote', t => {
   t.is(
     smartquotes('\u201812 \u2018a \u2018b\u2019'),
