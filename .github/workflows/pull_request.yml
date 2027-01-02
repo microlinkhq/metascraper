@@ -25,6 +25,29 @@ jobs:
       - name: Lint
         uses: ./.github/actions/lint
 
+  bugbot:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      checks: read
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Wait for Bugbot
+        run: node .github/workflows/wait-for-bugbot.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
   test:
     name: Test ${{ matrix.package.name }}
     needs: matrix
