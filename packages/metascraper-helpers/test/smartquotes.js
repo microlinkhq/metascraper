@@ -148,6 +148,7 @@ test('opens a closed quotation before any punctuation', t => {
 test('does not turn a closing quote into an opening one', t => {
   t.is(smartquotes('iPhone 15"灵动岛"功能'), 'iPhone 15″灵动岛”功能')
   t.is(smartquotes('55"屏幕和"新品'), '55″屏幕和”新品')
+  t.is(smartquotes('é fim."—disse'), 'é fim.”—disse')
   t.is(smartquotes('发布iPhone"Pro"版'), '发布iPhone”Pro”版')
   t.is(smartquotes('é fim.", disse "Rui"'), 'é fim.”, disse “Rui”')
   t.is(smartquotes('é (fim)") e "Rui"'), 'é (fim)”) e “Rui”')
@@ -156,6 +157,9 @@ test('does not turn a closing quote into an opening one', t => {
 })
 
 test('opens a quotation left open at the end of the text', t => {
+  t.is(smartquotes('55"屏幕和"新品"'), '55″屏幕和“新品”')
+  t.is(smartquotes('55"屏幕和"新品"和"旧'), '55″屏幕和“新品”和“旧')
+  t.is(smartquotes('”他说"你好'), '”他说“你好')
   t.is(smartquotes('他说"你好'), '他说“你好')
   t.is(smartquotes('"iPhone"和"新品'), '“iPhone”和“新品')
 })
@@ -173,6 +177,9 @@ test('closes a curly quotation wherever it opens', t => {
 test('reads a quote after any kana as a quotation', t => {
   t.is(smartquotes('これは"本"です'), 'これは“本”です')
   t.is(smartquotes('カメラ"新"です'), 'カメラ“新”です')
+  t.is(smartquotes('これは"AI"です'), 'これは“AI”です')
+  t.is(smartquotes('カメラ"AI"です'), 'カメラ“AI”です')
+  t.is(smartquotes('葛\u{e0100}"AI"的'), '葛\u{e0100}“AI”的')
 })
 
 test('reads the accent of a decomposed letter as part of the word', t => {
@@ -182,7 +189,7 @@ test('reads the accent of a decomposed letter as part of the word', t => {
 })
 
 test('opens an unfinished quotation before anything a quotation starts with', t => {
-  for (const start of ['a', '1', '🔥', '(', '«', '¿', '¡', '#', '@', '…']) {
+  for (const start of ['a', '١', '🔥', '(', '«', '¿', '¡', '#', '@', '…']) {
     t.is(smartquotes(`é "${start}a`), `é “${start}a`)
   }
 })
