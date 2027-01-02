@@ -56,8 +56,88 @@ const abbreviatedYears = str => {
   return output + str.slice(copied)
 }
 
+const REGEX_NON_ASCII_LETTER = /[¿¡]|(?![a-z])\p{L}/iu
+
+const SPACELESS_SCRIPTS = [
+  'Han',
+  'Hiragana',
+  'Katakana',
+  'Thai',
+  'Lao',
+  'Khmer',
+  'Myanmar'
+]
+
+const toScriptProperty = script => `\\p{scx=${script}}`
+
+const SPACELESS = `[${SPACELESS_SCRIPTS.map(toScriptProperty).join('')}]`
+
+const REGEX_DOUBLE_QUOTE = /["\u201c\u201d\u201e]/g
+
+const REGEX_AFTER_WORD = /(?<=[\p{L}\p{M}\p{N}_])"/uy
+
+const REGEX_AFTER_DIGIT = /(?<=\d)"/y
+
+const REGEX_TOUCHES_SPACELESS = new RegExp(
+  `(?<=${SPACELESS}\\p{M}*)"|(?<=\\p{L}\\p{M}*)"(?=${SPACELESS})`,
+  'uy'
+)
+
+const REGEX_BEFORE_QUOTATION = /"(?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])/uy
+
+const REGEX_BEFORE_TEXT = /"(?=\S)/y
+
+const REGEX_AT_BOUNDARY = /(?<=[\s\p{Ps}\p{Pi}])"/uy
+
+const matchesAt = (regex, str, index) => {
+  regex.lastIndex = index
+  return regex.test(str)
+}
+
+const opensQuotation = (str, index, { hasPartner, hasSkippedQuote }) => {
+  const follower = hasPartner ? REGEX_BEFORE_TEXT : REGEX_BEFORE_QUOTATION
+  if (!matchesAt(follower, str, index)) return false
+  if (matchesAt(REGEX_AT_BOUNDARY, str, index)) return true
+  if (hasSkippedQuote && !hasPartner) return false
+  return (
+    !matchesAt(REGEX_AFTER_WORD, str, index) ||
+    matchesAt(REGEX_TOUCHES_SPACELESS, str, index)
+  )
+}
+
+const quotations = str => {
+  if (!REGEX_NON_ASCII_LETTER.test(str)) return str
+  let openedBy = ''
+  let hasSkippedQuote = false
+  let laterStraightQuotes = str.split('"').length - 1
+  return str.replace(REGEX_DOUBLE_QUOTE, (quote, index) => {
+    if (quote === '\u201e') {
+      openedBy = quote
+      return quote
+    }
+    if (quote === '\u201c') {
+      openedBy = openedBy === '\u201e' ? '' : quote
+      return quote
+    }
+    if (quote === '"') laterStraightQuotes -= 1
+    const isClosing = openedBy !== ''
+    openedBy = ''
+    if (quote === '\u201d') return quote
+    if (isClosing) return '\u201d'
+    const hasPartner = laterStraightQuotes % 2 === 1
+    if (opensQuotation(str, index, { hasPartner, hasSkippedQuote })) {
+      openedBy = quote
+      hasSkippedQuote = false
+      return '\u201c'
+    }
+    hasSkippedQuote = true
+    return matchesAt(REGEX_AFTER_DIGIT, str, index) ? '\u2033' : quote
+  })
+}
+
 const REPLACEMENTS = [
   [/'''/g, '\u2034'],
+  quotations,
   [/(\W|^)"(\w)/g, '$1\u201c$2'],
   [/(\u201c[^\u201c"]*)"([^"]*$|[^\u201c"]*\u201c)/g, '$1\u201d$2'],
   [/([^0-9])"/g, '$1\u201d'],

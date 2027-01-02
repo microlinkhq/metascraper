@@ -30,6 +30,8 @@ const QUOTE_HEAVY_INPUTS = {
   'a closing quote after every word': n => '"a\''.repeat(n / 3),
   'an opening single quote after every word': n => "a 'b".repeat(n / 4),
   'unclosed double quotes': n => '-"a'.repeat(n / 3),
+  'unclosed non-ASCII double quotes': n => '-"é'.repeat(n / 3),
+  'quotes after combining marks': n => 'ก\u0e48"ก'.repeat(n / 4),
   'unclosed abbreviated years': n => " '12x".repeat(n / 5) + '\u20191'
 }
 
