@@ -68,9 +68,9 @@ const SPACELESS_SCRIPTS = [
   'Myanmar'
 ]
 
-const SPACELESS = `[${SPACELESS_SCRIPTS.map(name => `\\p{scx=${name}}`).join(
-  ''
-)}]`
+const toScriptProperty = script => `\\p{scx=${script}}`
+
+const SPACELESS = `[${SPACELESS_SCRIPTS.map(toScriptProperty).join('')}]`
 
 const REGEX_DOUBLE_QUOTE = /["\u201c\u201d\u201e]/g
 
