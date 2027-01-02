@@ -185,6 +185,17 @@ test('only a too large notice with a size lets the diff pass', async () => {
   }
 })
 
+test('reads the pull request only after a notice', async () => {
+  let reads = 0
+  await waitForBugbot({
+    ...fakeClock(),
+    getChecks: async () => [],
+    getComments: async () => [],
+    getPullRequest: async () => reads++
+  })
+  assert.equal(reads, 0)
+})
+
 test('retries when GitHub fails', async () => {
   const result = await run({
     checksAt: elapsed => {
