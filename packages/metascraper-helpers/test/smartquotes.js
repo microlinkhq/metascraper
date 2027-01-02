@@ -177,9 +177,9 @@ test('closes a curly quotation wherever it opens', t => {
 test('reads a quote after any kana as a quotation', t => {
   t.is(smartquotes('これは"本"です'), 'これは“本”です')
   t.is(smartquotes('カメラ"新"です'), 'カメラ“新”です')
-  t.is(smartquotes('これは"AI"です'), 'これは“AI”です')
-  t.is(smartquotes('カメラ"AI"です'), 'カメラ“AI”です')
-  t.is(smartquotes('葛\u{e0100}"AI"的'), '葛\u{e0100}“AI”的')
+  t.is(smartquotes('これは"Über"です'), 'これは“Über”です')
+  t.is(smartquotes('カメラ"Über"です'), 'カメラ“Über”です')
+  t.is(smartquotes('葛\u{e0100}"Über"的'), '葛\u{e0100}“Über”的')
 })
 
 test('reads the accent of a decomposed letter as part of the word', t => {
