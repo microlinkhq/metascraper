@@ -85,28 +85,31 @@ const REGEX_TOUCHES_SPACELESS = new RegExp(
 
 const REGEX_BEFORE_QUOTATION = /"(?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])/uy
 
-const REGEX_BEFORE_CLOSED_QUOTATION =
-  /"(?![\s\p{Pe}\p{Pf}、。，；：]|[,.;:]\s)(?=[^"\u201c\u201d]*")/uy
+const REGEX_BEFORE_TEXT = /"(?=\S)/y
+
+const REGEX_AT_BOUNDARY = /(?<=^|[\s\p{Ps}\p{Pi}])"/uy
 
 const matchesAt = (regex, str, index) => {
   regex.lastIndex = index
   return regex.test(str)
 }
 
-const opensQuotation = (str, index, hasSkippedQuote) => {
-  const isFollowedByQuotation =
-    matchesAt(REGEX_BEFORE_QUOTATION, str, index) ||
-    matchesAt(REGEX_BEFORE_CLOSED_QUOTATION, str, index)
-  if (!isFollowedByQuotation) return false
-  if (!matchesAt(REGEX_AFTER_WORD, str, index)) return true
-  if (!matchesAt(REGEX_TOUCHES_SPACELESS, str, index)) return false
-  return !hasSkippedQuote || str.includes('"', index + 1)
+const opensQuotation = (str, index, { hasPartner, hasSkippedQuote }) => {
+  const follower = hasPartner ? REGEX_BEFORE_TEXT : REGEX_BEFORE_QUOTATION
+  if (!matchesAt(follower, str, index)) return false
+  if (matchesAt(REGEX_AT_BOUNDARY, str, index)) return true
+  if (hasSkippedQuote && !hasPartner) return false
+  return (
+    !matchesAt(REGEX_AFTER_WORD, str, index) ||
+    matchesAt(REGEX_TOUCHES_SPACELESS, str, index)
+  )
 }
 
 const quotations = str => {
   if (!REGEX_NON_ASCII_LETTER.test(str)) return str
   let openedBy = ''
   let hasSkippedQuote = false
+  let laterStraightQuotes = str.split('"').length - 1
   return str.replace(REGEX_DOUBLE_QUOTE, (quote, index) => {
     if (quote === '\u201e') {
       openedBy = quote
@@ -116,11 +119,13 @@ const quotations = str => {
       openedBy = openedBy === '\u201e' ? '' : quote
       return quote
     }
+    if (quote === '"') laterStraightQuotes -= 1
     const isClosing = openedBy !== ''
     openedBy = ''
     if (quote === '\u201d') return quote
     if (isClosing) return '\u201d'
-    if (opensQuotation(str, index, hasSkippedQuote)) {
+    const hasPartner = laterStraightQuotes % 2 === 1
+    if (opensQuotation(str, index, { hasPartner, hasSkippedQuote })) {
       openedBy = quote
       hasSkippedQuote = false
       return '\u201c'

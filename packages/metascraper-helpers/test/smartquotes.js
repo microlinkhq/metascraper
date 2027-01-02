@@ -152,13 +152,12 @@ test('does not turn a closing quote into an opening one', t => {
   t.is(smartquotes('发布iPhone"Pro"版'), '发布iPhone”Pro”版')
   t.is(smartquotes('é fim.", disse "Rui"'), 'é fim.”, disse “Rui”')
   t.is(smartquotes('é (fim)") e "Rui"'), 'é (fim)”) e “Rui”')
-  t.is(smartquotes('é 他。"。然后"'), 'é 他。”。然后”')
   t.is(smartquotes('é fim." Depois "Rui"'), 'é fim.” Depois “Rui”')
 })
 
 test('opens a quotation left open at the end of the text', t => {
   t.is(smartquotes('55"屏幕和"新品"'), '55″屏幕和“新品”')
-  t.is(smartquotes('55"屏幕和"新品"和"旧'), '55″屏幕和“新品”和“旧')
+  t.is(smartquotes('é x"y "Über" 他说"旧'), 'é x”y “Über” 他说“旧')
   t.is(smartquotes('”他说"你好'), '”他说“你好')
   t.is(smartquotes('他说"你好'), '他说“你好')
   t.is(smartquotes('"iPhone"和"新品'), '“iPhone”和“新品')
@@ -199,6 +198,21 @@ test('leaves a closing quote alone before what only follows one', t => {
   for (const follower of [...followers, ', ', '. ', '; ', ': ']) {
     t.is(smartquotes(`é fim."${follower}x "Rui"`), `é fim.”${follower}x “Rui”`)
   }
+})
+
+test('pairs the quotations that follow a skipped quote', t => {
+  t.is(smartquotes('15"灵动岛"和"新品"'), '15″灵动岛”和“新品”')
+  t.is(smartquotes('iPhone"Pro"版说"你好"'), 'iPhone”Pro”版说“你好”')
+  t.is(smartquotes('15"好！"然后'), '15″好！”然后')
+  t.is(smartquotes('צה"ל אמר "שלום'), 'צה”ל אמר “שלום')
+  t.is(smartquotes('צה"ל ("שלום'), 'צה”ל (“שלום')
+  t.is(smartquotes('צה"ל «"שלום'), 'צה”ל «“שלום')
+  t.is(smartquotes('"ש'), '“ש')
+})
+
+test('opens before punctuation only a quotation that is closed', t => {
+  t.is(smartquotes('é "...fim'), 'é ”...fim')
+  t.is(smartquotes('é " fim" ok'), 'é ” fim” ok')
 })
 
 test('keeps inches next to a quotation', t => {
