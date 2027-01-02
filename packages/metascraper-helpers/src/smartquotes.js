@@ -56,8 +56,32 @@ const abbreviatedYears = str => {
   return output + str.slice(copied)
 }
 
+// The replacements below only know ASCII letters, so a double quote before any
+// other letter ("Über", "Москва", "你好") would not open a quotation.
+const REGEX_NON_ASCII_LETTER = /[¿¡]|(?![a-z])\p{L}/iu
+
+// A quotation starts after something that isn't part of a word, or anywhere in
+// the scripts that have no spaces between words. Inside a word of the others
+// the quote is part of it, like in the Hebrew "צה"ל".
+const REGEX_QUOTATION =
+  /(?<=^|[^\p{L}\p{M}\p{N}_]|[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}])"(?=[\p{L}\p{N}¿¡])([^"]*)("?)/gu
+
+// What is left after a digit isn't part of a quotation.
+const REGEX_INCHES = /(?<=\d)"/g
+
+const quotations = str =>
+  REGEX_NON_ASCII_LETTER.test(str)
+    ? str
+      .replace(
+        REGEX_QUOTATION,
+        (_, text, closing) => `\u201c${text}${closing && '\u201d'}`
+      )
+      .replace(REGEX_INCHES, '\u2033')
+    : str
+
 const REPLACEMENTS = [
   [/'''/g, '\u2034'],
+  quotations,
   [/(\W|^)"(\w)/g, '$1\u201c$2'],
   [/(\u201c[^\u201c"]*)"([^"]*$|[^\u201c"]*\u201c)/g, '$1\u201d$2'],
   [/([^0-9])"/g, '$1\u201d'],

@@ -77,8 +77,12 @@ const inputs = [
   ...Array.from({ length: GENERATED_INPUTS }, generateInput)
 ]
 
+// upstream doesn't open a quotation before a letter that isn't ASCII
+const isDifferent = input => input.includes('"') && input.includes('\u00e9')
+
 const findMismatch = () => {
   for (const input of inputs) {
+    if (isDifferent(input)) continue
     const actual = smartquotes(input)
     const expected = upstreamSmartquotes(input)
     if (actual !== expected) return { input, actual, expected }
@@ -100,6 +104,29 @@ test('converts quotes to their typographic form', t => {
     'Rock \u2018n\u2019 roll since \u201993'
   )
   t.is(smartquotes('He is 6\'2" tall'), 'He is 6\u20322\u2033 tall')
+})
+
+test('opens a quotation before any letter', t => {
+  t.is(smartquotes('Das Buch "Über uns"'), 'Das Buch “Über uns”')
+  t.is(smartquotes('"École 42" ouvre'), '“École 42” ouvre')
+  t.is(smartquotes('Фильм "Москва" вышел'), 'Фильм “Москва” вышел')
+  t.is(smartquotes('"¿Que pasa?" dijo'), '“¿Que pasa?” dijo')
+  t.is(smartquotes('영화 "기생충"의 감독'), '영화 “기생충”의 감독')
+})
+
+test('pairs quotes in scripts without spaces between words', t => {
+  t.is(smartquotes('他说"你好"然后走了'), '他说“你好”然后走了')
+  t.is(smartquotes('"iPhone"和"新品"上市'), '“iPhone”和“新品”上市')
+  t.is(smartquotes('映画"千と千尋"の曲'), '映画“千と千尋”の曲')
+  t.is(smartquotes('เพลง"รัก"ใหม่'), 'เพลง“รัก”ใหม่')
+})
+
+test('does not open a quotation inside a word', t => {
+  t.is(smartquotes('צה"ל וארה"ב'), 'צה”ל וארה”ב')
+})
+
+test('keeps inches next to a quotation', t => {
+  t.is(smartquotes('"Été" sur écran 24"'), '“Été” sur écran 24″')
 })
 
 test('an abbreviated year spans up to its last closing quote', t => {
