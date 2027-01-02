@@ -76,15 +76,18 @@ const getAllComments = async (api, number) => {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { HEAD_SHA, PR_NUMBER } = process.env
-  const api = createApi(process.env)
-  const { passed, reason } = await waitForBugbot({
-    getChecks: async () =>
-      (await api(`commits/${HEAD_SHA}/check-runs?app_id=${BUGBOT_APP_ID}`))
-        .check_runs,
-    getComments: () => getAllComments(api, PR_NUMBER)
+export const run = (env, options) => {
+  const api = createApi(env)
+  const checksPath = `commits/${env.HEAD_SHA}/check-runs?app_id=${BUGBOT_APP_ID}`
+  return waitForBugbot({
+    ...options,
+    getChecks: async () => (await api(checksPath)).check_runs,
+    getComments: () => getAllComments(api, env.PR_NUMBER)
   })
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { passed, reason } = await run(process.env)
   console.log(reason)
   process.exitCode = passed ? 0 : 1
 }
