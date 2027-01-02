@@ -56,28 +56,79 @@ const abbreviatedYears = str => {
   return output + str.slice(copied)
 }
 
-// The replacements below only know ASCII letters, so a double quote before any
-// other letter ("Über", "Москва", "你好") would not open a quotation.
 const REGEX_NON_ASCII_LETTER = /[¿¡]|(?![a-z])\p{L}/iu
 
-// A quotation starts after something that isn't part of a word, or anywhere in
-// the scripts that have no spaces between words. Inside a word of the others
-// the quote is part of it, like in the Hebrew "צה"ל".
-const REGEX_QUOTATION =
-  /(?<=^|[^\p{L}\p{M}\p{N}_]|[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}])["\u201c](?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])([^"\u201c\u201d]*)("?)/gu
+const SPACELESS_SCRIPTS = [
+  'Han',
+  'Hiragana',
+  'Katakana',
+  'Thai',
+  'Lao',
+  'Khmer',
+  'Myanmar'
+]
 
-// What is left after a digit isn't part of a quotation.
-const REGEX_INCHES = /(?<=\d)"/g
+const SPACELESS = `[${SPACELESS_SCRIPTS.map(name => `\\p{scx=${name}}`).join(
+  ''
+)}]`
 
-const quotations = str =>
-  REGEX_NON_ASCII_LETTER.test(str)
-    ? str
-      .replace(
-        REGEX_QUOTATION,
-        (_, text, closing) => `\u201c${text}${closing && '\u201d'}`
-      )
-      .replace(REGEX_INCHES, '\u2033')
-    : str
+const REGEX_DOUBLE_QUOTE = /["\u201c\u201d\u201e]/g
+
+const REGEX_AFTER_WORD = /(?<=[\p{L}\p{M}\p{N}_])"/uy
+
+const REGEX_AFTER_DIGIT = /(?<=\d)"/y
+
+const REGEX_TOUCHES_SPACELESS = new RegExp(
+  `(?<=${SPACELESS}\\p{M}*)"|(?<=\\p{L}\\p{M}*)"(?=${SPACELESS})`,
+  'uy'
+)
+
+const REGEX_BEFORE_QUOTATION = /"(?=[\p{L}\p{N}\p{S}\p{Ps}\p{Pi}¿¡#@…])/uy
+
+const REGEX_BEFORE_CLOSED_QUOTATION =
+  /"(?![\s\p{Pe}\p{Pf}、。，；：]|[,.;:](?:\s|$))(?=[^"\u201c\u201d]*")/uy
+
+const matchesAt = (regex, str, index) => {
+  regex.lastIndex = index
+  return regex.test(str)
+}
+
+const opensQuotation = (str, index, hasSkippedQuote) => {
+  const isFollowedByQuotation =
+    matchesAt(REGEX_BEFORE_QUOTATION, str, index) ||
+    matchesAt(REGEX_BEFORE_CLOSED_QUOTATION, str, index)
+  if (!isFollowedByQuotation) return false
+  if (!matchesAt(REGEX_AFTER_WORD, str, index)) return true
+  if (!matchesAt(REGEX_TOUCHES_SPACELESS, str, index)) return false
+  return !hasSkippedQuote || str.includes('"', index + 1)
+}
+
+const quotations = str => {
+  if (!REGEX_NON_ASCII_LETTER.test(str)) return str
+  let openedBy = ''
+  let hasSkippedQuote = false
+  return str.replace(REGEX_DOUBLE_QUOTE, (quote, index) => {
+    if (quote === '\u201e') {
+      openedBy = quote
+      return quote
+    }
+    if (quote === '\u201c') {
+      openedBy = openedBy === '\u201e' ? '' : quote
+      return quote
+    }
+    const isClosing = openedBy !== ''
+    openedBy = ''
+    if (quote === '\u201d') return quote
+    if (isClosing) return '\u201d'
+    if (opensQuotation(str, index, hasSkippedQuote)) {
+      openedBy = quote
+      hasSkippedQuote = false
+      return '\u201c'
+    }
+    hasSkippedQuote = true
+    return matchesAt(REGEX_AFTER_DIGIT, str, index) ? '\u2033' : quote
+  })
+}
 
 const REPLACEMENTS = [
   [/'''/g, '\u2034'],

@@ -125,6 +125,51 @@ test('does not open a quotation inside a word', t => {
   t.is(smartquotes('צה"ל וארה"ב'), 'צה”ל וארה”ב')
 })
 
+test('pairs quotes in every script without spaces between words', t => {
+  t.is(smartquotes('ເພງ"ຮັກ"ໃໝ່'), 'ເພງ“ຮັກ”ໃໝ່')
+  t.is(smartquotes('ចម្រៀង"ស្នេហ៍"ថ្មី'), 'ចម្រៀង“ស្នេហ៍”ថ្មី')
+  t.is(smartquotes('သီချင်း"အချစ်"အသစ်'), 'သီချင်း“အချစ်”အသစ်')
+  t.is(smartquotes('葛\u{e0100}"新"的'), '葛\u{e0100}“新”的')
+})
+
+test('opens a quotation between a word and a script without spaces', t => {
+  t.is(smartquotes('发布iPhone"灵动岛"功能'), '发布iPhone“灵动岛”功能')
+  t.is(smartquotes('支持5G"快充"功能'), '支持5G“快充”功能')
+})
+
+test('opens a closed quotation before any punctuation', t => {
+  t.is(smartquotes('他说"...然后"和"新品"上市'), '他说“...然后”和“新品”上市')
+  t.is(smartquotes('他说"——好"和"新品"上市'), '他说“——好”和“新品”上市')
+  t.is(smartquotes('他说"！好"和"新品"上市'), '他说“！好”和“新品”上市')
+  t.is(smartquotes('他说"-5度"和"新品"上市'), '他说“-5度”和“新品”上市')
+  t.is(smartquotes('"...Não" disse'), '“...Não” disse')
+})
+
+test('does not turn a closing quote into an opening one', t => {
+  t.is(smartquotes('iPhone 15"灵动岛"功能'), 'iPhone 15″灵动岛”功能')
+  t.is(smartquotes('55"屏幕和"新品'), '55″屏幕和”新品')
+  t.is(smartquotes('发布iPhone"Pro"版'), '发布iPhone”Pro”版')
+  t.is(smartquotes('é fim.", disse "Rui"'), 'é fim.”, disse “Rui”')
+  t.is(smartquotes('é (fim)") e "Rui"'), 'é (fim)”) e “Rui”')
+  t.is(smartquotes('é 他。"。然后"'), 'é 他。”。然后”')
+  t.is(smartquotes('é fim." Depois "Rui"'), 'é fim.” Depois “Rui”')
+})
+
+test('opens a quotation left open at the end of the text', t => {
+  t.is(smartquotes('他说"你好'), '他说“你好')
+  t.is(smartquotes('"iPhone"和"新品'), '“iPhone”和“新品')
+})
+
+test('keeps the closing quote of a German quotation', t => {
+  t.is(smartquotes('„Wow!“🔥 "Über"'), '„Wow!“🔥 “Über”')
+  t.is(smartquotes('„Ja!“(Bild) "Über"'), '„Ja!“(Bild) “Über”')
+  t.is(smartquotes('„Wow!"🔥 "Über"'), '„Wow!”🔥 “Über”')
+})
+
+test('closes a curly quotation wherever it opens', t => {
+  t.is(smartquotes('é x“Route 66" ici'), 'é x“Route 66” ici')
+})
+
 test('keeps inches next to a quotation', t => {
   t.is(smartquotes('"Été" sur écran 24"'), '“Été” sur écran 24″')
 })
