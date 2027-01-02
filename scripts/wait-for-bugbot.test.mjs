@@ -11,8 +11,9 @@ import { run as runScript, waitForBugbot } from '../.github/workflows/wait-for-b
 const MINUTE = 60_000
 const TOO_LARGE = {
   user: { login: 'cursor[bot]' },
-  body: '<!-- BUGBOT_TOO_LARGE_TO_REVIEW -->\nThis PR is too large'
+  body: '<!-- BUGBOT_TOO_LARGE_TO_REVIEW -->\nIt changes 1,548 lines and 9 characters.'
 }
+const REFUSED_DIFF = { additions: 1000, deletions: 548 }
 
 const bugbot = (status, conclusion = null) => ({
   name: 'Cursor Bugbot',
@@ -31,12 +32,13 @@ const fakeClock = () => {
   }
 }
 
-const run = async ({ checksAt, comments = [] }) => {
+const run = async ({ checksAt, comments = [], diff = REFUSED_DIFF }) => {
   const clock = fakeClock()
   const result = await waitForBugbot({
     ...clock,
     getChecks: async () => checksAt(clock.now()),
-    getComments: async () => comments
+    getComments: async () => comments,
+    getPullRequest: async () => diff
   })
   return { passed: result.passed, minutes: clock.now() / MINUTE }
 }
@@ -145,6 +147,44 @@ test('ignores the other checks of Bugbot', async () => {
   assert.equal(result.passed, false)
 })
 
+test('a notice covers a diff at least as large as the refused one', async () => {
+  for (const [diff, passed] of [
+    [{ additions: 1000, deletions: 548 }, true],
+    [{ additions: 2000, deletions: 548 }, true],
+    [{ additions: 1000, deletions: 547 }, false]
+  ]) {
+    const result = await run({
+      checksAt: () => [],
+      comments: [TOO_LARGE],
+      diff
+    })
+    assert.equal(result.passed, passed, JSON.stringify(diff))
+  }
+})
+
+test('the latest notice is the one that counts', async () => {
+  const grown = {
+    ...TOO_LARGE,
+    body: TOO_LARGE.body.replace('1,548', '9,000')
+  }
+  const result = await run({
+    checksAt: () => [],
+    comments: [TOO_LARGE, grown]
+  })
+  assert.equal(result.passed, false)
+})
+
+test('only a too large notice with a size lets the diff pass', async () => {
+  for (const body of [
+    'It changes 1,548 lines',
+    '<!-- BUGBOT_TOO_LARGE_TO_REVIEW -->'
+  ]) {
+    const comments = [{ ...TOO_LARGE, body }]
+    const result = await run({ checksAt: () => [], comments })
+    assert.equal(result.passed, false, body)
+  }
+})
+
 test('retries when GitHub fails', async () => {
   const result = await run({
     checksAt: elapsed => {
@@ -185,11 +225,16 @@ test('reads every page of comments', async t => {
   const { env, requests } = await startGitHub(t, url => {
     if (url === CHECKS_PATH) return [200, { check_runs: [] }]
     if (url === commentsPath(1)) return [200, Array(100).fill(other)]
-    return [200, [TOO_LARGE]]
+    if (url === commentsPath(2)) return [200, [TOO_LARGE]]
+    return [200, REFUSED_DIFF]
   })
   const result = await runScript(env, fakeClock())
   assert.equal(result.passed, true)
-  assert.deepEqual(requests.slice(-2), [commentsPath(1), commentsPath(2)])
+  assert.deepEqual(requests.slice(-3), [
+    commentsPath(1),
+    commentsPath(2),
+    `${REPO_PATH}/pulls/7`
+  ])
 })
 
 test('retries when GitHub answers with an error', async t => {

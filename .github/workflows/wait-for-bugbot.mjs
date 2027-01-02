@@ -5,6 +5,7 @@ const BUGBOT_APP_ID = 1210556
 const BUGBOT_CHECK = 'Cursor Bugbot'
 const BUGBOT_LOGIN = 'cursor[bot]'
 const TOO_LARGE_MARKER = 'BUGBOT_TOO_LARGE_TO_REVIEW'
+const REFUSED_LINES = /changes ([\d,]+) lines/
 const PASSING_CONCLUSIONS = ['success', 'neutral', 'skipped']
 
 const POLL_INTERVAL = 15_000
@@ -16,9 +17,13 @@ const COMMENTS_PER_PAGE = 100
 const isTooLargeNotice = ({ user, body }) =>
   user?.login === BUGBOT_LOGIN && body.includes(TOO_LARGE_MARKER)
 
+const refusedLines = ({ body }) =>
+  Number(body.match(REFUSED_LINES)?.[1].replaceAll(',', ''))
+
 export const waitForBugbot = async ({
   getChecks,
   getComments,
+  getPullRequest,
   now = Date.now,
   sleep = sleepFor,
   log = console.log
@@ -35,12 +40,15 @@ export const waitForBugbot = async ({
           reason: `Bugbot finished: ${check.conclusion}`
         }
       }
-      if (
-        !check &&
-        now() - startedAt >= TOO_LARGE_GRACE &&
-        (await getComments()).some(isTooLargeNotice)
-      ) {
-        return { passed: true, reason: 'Bugbot says the diff is too large' }
+      if (!check && now() - startedAt >= TOO_LARGE_GRACE) {
+        const notice = (await getComments()).findLast(isTooLargeNotice)
+        if (notice) {
+          const { additions, deletions } = await getPullRequest()
+          if (additions + deletions >= refusedLines(notice)) {
+            return { passed: true, reason: 'Bugbot says the diff is too large' }
+          }
+          log('Bugbot refused a larger diff. Comment `bugbot run` for a review')
+        }
       }
       log(check ? `Bugbot is ${check.status}` : 'Bugbot has not started')
     } catch (error) {
@@ -82,7 +90,8 @@ export const run = (env, options) => {
   return waitForBugbot({
     ...options,
     getChecks: async () => (await api(checksPath)).check_runs,
-    getComments: () => getAllComments(api, env.PR_NUMBER)
+    getComments: () => getAllComments(api, env.PR_NUMBER),
+    getPullRequest: () => api(`pulls/${env.PR_NUMBER}`)
   })
 }
 
